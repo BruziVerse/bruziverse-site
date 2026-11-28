@@ -308,7 +308,8 @@ def load_new():
     A post whose date is still in the future is skipped, so it appears on the first publish run after that date."""
     import markdown
     root = os.path.join(CONTENT, "new")
-    now = dt.datetime.now()
+    ist = dt.timezone(dt.timedelta(hours=5, minutes=30))  # WordPress dates carry a timezone; new posts are IST
+    now = dt.datetime.now(ist)
     out = []
     for d, _, files in os.walk(root):
         for f in sorted(files):
@@ -325,6 +326,8 @@ def load_new():
                     k, v = line.split(":", 1)
                     meta[k.strip().lower()] = v.strip().strip('"')
             date = dt.datetime.fromisoformat(meta.get("date", "2000-01-01"))
+            if date.tzinfo is None:
+                date = date.replace(tzinfo=ist)
             if date > now:
                 continue
             cat = meta.get("category", "Life")

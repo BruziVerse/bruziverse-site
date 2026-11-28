@@ -5,6 +5,7 @@ $ErrorActionPreference = "Continue"  # git prints harmless warnings on stderr; P
 Set-Location $PSScriptRoot
 $env:Path = "C:\Program Files\Git\cmd;C:\Program Files\GitHub CLI;" + $env:Path
 & ..\AI-Diet-Video\.venv\Scripts\python.exe build.py
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path docs\index.html)) { Write-Host "BUILD FAILED - nothing published."; exit 1 }
 git add -A
 git diff --cached --quiet
 if ($LASTEXITCODE -eq 0) { Write-Host "Nothing changed."; exit 0 }
