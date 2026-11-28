@@ -1,0 +1,30 @@
+[
+ {
+  "id": 2,
+  "title": "About",
+  "slug": "about",
+  "date": "2017-11-24T12:55:41+00:00",
+  "modified": "2018-07-09T06:49:23+07:00",
+  "content": "<p>Bruzi blog is a collection of information about fashion,health,food,social cause, business and much more</p>\n<p>WHY BRUZI BLOG?</p>\n<p>Bruzi blog, is strive to give you all top class information about fashion, health,food,social cause, business and much more. The information is the key to success.</p>\n<p>Explore the Unique experience at bruzi blog.</p>\n<p>Feel the information!</p>\n<p>&nbsp;</p>\n<p>&nbsp;</p>\n",
+  "excerpt": "<p>Bruzi blog is a collection of information about fashion,health,food,social cause, business and much more WHY BRUZI BLOG? Bruzi blog, is strive to give you all top class information about fashion, health,food,social cause, business and much more. The information is the key to success. Explore the Unique experience at bruzi blog. Feel the information! &nbsp; &nbsp;</p>\n",
+  "url": "https://bruziblog.wordpress.com/about/",
+  "categories": [
+   "Uncategorized"
+  ],
+  "tags": [],
+  "featured_image": ""
+ },
+ {
+  "id": 3,
+  "title": "Contact",
+  "slug": "contact",
+  "date": "2017-11-24T12:55:40+00:00",
+  "modified": "2017-11-30T22:44:29+07:00",
+  "content": "<p>This is a contact page with some basic contact information and a contact form.</p>\n\n",
+  "excerpt": "<p>This is a contact page with some basic contact information and a contact form.</p>\n",
+  "url": "https://bruziblog.wordpress.com/contact/",
+  "categories": [],
+  "tags": [],
+  "featured_image": ""
+ }
+]

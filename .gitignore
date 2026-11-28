@@ -1,0 +1,5 @@
+# build inputs / caches that don't belong in the published repo
+cache/
+__pycache__/
+content/images.json
+tools/inspect*.py
