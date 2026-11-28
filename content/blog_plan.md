@@ -23,6 +23,10 @@ AI & Tech, Business, Food, Health & Fitness, Style, Love & Life, Social Media, T
 - Work in batches of 2 categories (20 posts) per usage window; keep a checklist below.
 
 ## Progress
-- [ ] AI & Tech   - [ ] Business   - [ ] Food   - [ ] Health & Fitness
+- [x] AI & Tech   - [x] Business   - [ ] Food   - [ ] Health & Fitness
 - [ ] Style       - [ ] Love & Life - [ ] Social Media - [ ] Travel
-- [ ] build.py Markdown support + future-date hiding   - [ ] first publish
+- [x] build.py Markdown support + future-date hiding   - [ ] first publish
+- Dates: tools/assign_dates.py (3 a day from 30 Nov 2026, categories mixed). Check: tools/check_new.py.
+- Batch 1 (29-11, AI & Tech + Business) came out 534-836 words per post, under the 800-1200 target; ask user
+  whether to expand them / keep ~600-900 for the rest. -> User 29-11: "Keep them as is" (no expansion);
+  later batches aim for 850-1000 words.

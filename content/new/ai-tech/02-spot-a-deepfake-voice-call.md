@@ -1,8 +1,8 @@
 ---
-title: "It Sounded Exactly Like My Cousin": How to Spot a Deepfake Voice Call
+title: It Sounded Exactly Like My Cousin: How to Spot a Deepfake Voice Call
 slug: spot-a-deepfake-voice-call
 category: AI & Tech
-date: auto
+date: 2026-11-29T00:16:00
 excerpt: Voice-cloning scams use a few seconds of audio to fake a loved one in trouble. Here's how they work and a family plan to beat them.
 tags: deepfake, scams, voice cloning, online safety, family
 ---

@@ -23,6 +23,8 @@ for c, folder in enumerate(ORDER):
         stamp = f"{day:%Y-%m-%d}T{TIMES[n % 3]}:00"
         p = os.path.join(d, f)
         text = open(p, encoding="utf-8").read()
+        if not re.search(r"(?m)^date:\s*auto\s*$", text):
+            continue  # already dated (e.g. published) - never move it
         text = re.sub(r"(?m)^date:.*$", f"date: {stamp}", text, count=1)
         open(p, "w", encoding="utf-8", newline="\n").write(text)
         print(folder, f, stamp)

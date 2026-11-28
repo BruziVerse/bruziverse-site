@@ -2,7 +2,7 @@
 title: 7 Jobs a Small Shop Owner Can Hand to AI Today (No Tech Team Needed)
 slug: ai-for-small-shops
 category: AI & Tech
-date: auto
+date: 2026-11-29T00:48:00
 excerpt: You don't need a tech team to use AI. Seven practical, low-cost jobs a small shop or home business can give to AI this week.
 tags: AI for business, small business, shop owners, WhatsApp, productivity
 ---

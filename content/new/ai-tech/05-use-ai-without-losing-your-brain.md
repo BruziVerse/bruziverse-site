@@ -2,7 +2,7 @@
 title: How to Use AI Every Day Without Losing Your Own Thinking
 slug: use-ai-without-losing-your-brain
 category: AI & Tech
-date: auto
+date: 2026-11-29T01:04:00
 excerpt: Leaning on AI for everything can quietly weaken your own skills. Simple habits to stay sharp while still saving time.
 tags: AI habits, critical thinking, productivity, digital wellbeing
 ---

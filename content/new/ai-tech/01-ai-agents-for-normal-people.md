@@ -2,7 +2,7 @@
 title: AI Agents for Normal People: What They Can (and Can't) Do for You
 slug: ai-agents-for-normal-people
 category: AI & Tech
-date: auto
+date: 2026-11-29T00:00:00
 excerpt: Everyone is talking about AI agents. Here's a plain-English guide to what they actually do, where they help, and where you still need your own brain.
 tags: AI agents, productivity, AI tools, beginners
 ---

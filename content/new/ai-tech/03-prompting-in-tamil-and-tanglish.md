@@ -2,7 +2,7 @@
 title: Prompting in Tamil and Tanglish: Getting Better Answers From AI in Your Own Language
 slug: prompting-in-tamil-and-tanglish
 category: AI & Tech
-date: auto
+date: 2026-11-29T00:32:00
 excerpt: AI understands Tamil and Tanglish better than you think. Here's how to write prompts that get natural, useful answers in your language.
 tags: AI prompts, Tamil, Tanglish, ChatGPT, Claude
 ---
