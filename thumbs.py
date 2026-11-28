@@ -6,6 +6,7 @@ Design: dark BruziVerse space background tinted with the category colour, a big 
 the category label, the title, and the BruziVerse logo + bruziverse.com.
 """
 import hashlib
+import math
 import os
 import random
 import re
@@ -77,84 +78,145 @@ def wrap(draw, text, fnt, width, max_lines):
     return lines
 
 
+
+class Scene:
+    """all the pieces of one thumbnail; frame(t) draws it at time t in [0, 1) - the loop is seamless"""
+
+    def __init__(self, title, cat):
+        self.col = col = CAT_COLOR.get(cat, (168, 85, 247))
+        rnd = random.Random(title)
+        bg = Image.new("RGB", (W, H), (11, 7, 22))
+        glow = Image.new("RGB", (W, H), (0, 0, 0))
+        g = ImageDraw.Draw(glow)
+        g.ellipse((-200, -260, 700, 560), fill=tuple(int(c * 0.55) for c in col))
+        g.ellipse((760, 330, 1450, 960), fill=(110, 40, 140))
+        self.bg = Image.blend(bg, glow.filter(ImageFilter.GaussianBlur(140)), 0.75)
+        self.stars = [(rnd.randrange(W), rnd.randrange(H), rnd.choice((1, 1, 1, 2)), rnd.randrange(120, 255), rnd.random())
+                      for _ in range(170)]
+        self.cx, self.cy, self.R = 250, 300, 170
+        emo = topic_emoji(title, cat)
+        ef = font("emoji", 109)
+        d0 = ImageDraw.Draw(Image.new("RGBA", (4, 4)))
+        eb = d0.textbbox((0, 0), emo, font=ef, embedded_color=True)
+        tile = Image.new("RGBA", (eb[2] - eb[0] + 10, eb[3] - eb[1] + 10), (0, 0, 0, 0))
+        ImageDraw.Draw(tile).text((5 - eb[0], 5 - eb[1]), emo, font=ef, embedded_color=True)
+        box = tile.getchannel("A").getbbox()  # crop to the visible glyph so every emoji sits centred in the circle
+        if box:
+            tile = tile.crop(box)
+        sc = 200 / max(tile.width, tile.height)
+        self.tile = tile.resize((int(tile.width * sc), int(tile.height * sc)), Image.LANCZOS)
+        # text layer (drawn once): category pill, title, logo + site, bottom bar
+        txt = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(txt)
+        x0, tw = 480, 640
+        pf = font("bold", 30)
+        label = cat.upper()
+        pw = d.textlength(label, font=pf) + 44
+        d.rounded_rectangle((x0, 118, x0 + pw, 170), radius=26, fill=col + (255,))
+        d.text((x0 + 22, 144), label, font=pf, fill=(18, 10, 30), anchor="lm")
+        for size in (66, 60, 54, 48, 44):
+            tf = font("title", size)
+            lines = wrap(d, title, tf, tw, 4)
+            if len(lines) <= 4 and not lines[-1].endswith("…"):
+                break
+        y = 200
+        for ln in lines:
+            d.text((x0, y), ln, font=tf, fill=(255, 255, 255))
+            y += int(size * 1.18)
+        try:
+            lg = Image.open(LOGO).convert("RGBA").resize((64, 64), Image.LANCZOS)
+            m = Image.new("L", (64, 64), 0)
+            ImageDraw.Draw(m).ellipse((0, 0, 63, 63), fill=255)
+            lg.putalpha(m)
+            txt.alpha_composite(lg, (x0, 565))
+        except Exception:
+            pass
+        d.text((x0 + 80, 578), "BRUZIVERSE", font=font("title", 30), fill=(255, 255, 255))
+        d.text((x0 + 80, 612), "bruziverse.com", font=font("bold", 22), fill=(200, 190, 230))
+        d.rectangle((0, H - 8, W, H), fill=col + (255,))
+        self.txt = txt
+
+    def frame(self, t):
+        s = math.sin(2 * math.pi * t)
+        img = self.bg.copy()
+        d = ImageDraw.Draw(img)
+        for x, y, r, v, ph in self.stars:  # twinkling stars
+            k = 0.55 + 0.45 * math.sin(2 * math.pi * (t + ph))
+            b = int(v * k)
+            d.ellipse((x, y, x + r, y + r), fill=(b, b, min(255, b + 20)))
+        cx, cy, R, col = self.cx, self.cy, self.R, self.col
+        pulse = 0.5 + 0.5 * math.sin(2 * math.pi * t - math.pi / 2)  # 0..1, starts low
+        halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        grow = int(26 + 18 * pulse)
+        ImageDraw.Draw(halo).ellipse((cx - R - grow, cy - R - grow, cx + R + grow, cy + R + grow),
+                                     fill=col + (int(70 + 70 * pulse),))
+        halo = halo.filter(ImageFilter.GaussianBlur(28))
+        img = img.convert("RGBA")
+        img.alpha_composite(halo)
+        d = ImageDraw.Draw(img)
+        d.ellipse((cx - R, cy - R, cx + R, cy + R), fill=(26, 17, 48, 255), outline=col + (255,), width=6)
+        # orbiting spark on the ring
+        a = 2 * math.pi * t - math.pi / 2
+        sx, sy = cx + R * math.cos(a), cy + R * math.sin(a)
+        d.ellipse((sx - 9, sy - 9, sx + 9, sy + 9), fill=(255, 255, 255, 235))
+        # floating emoji
+        tile = self.tile
+        zoom = 1 + 0.04 * s
+        if abs(zoom - 1) > 0.002:
+            tile = tile.resize((int(tile.width * zoom), int(tile.height * zoom)), Image.LANCZOS)
+        img.alpha_composite(tile, (int(cx - tile.width / 2), int(cy - tile.height / 2 - 12 * s)))
+        img.alpha_composite(self.txt)
+        return img.convert("RGB")
+
+
 def render(title, cat):
-    col = CAT_COLOR.get(cat, (168, 85, 247))
-    rnd = random.Random(title)
-    img = Image.new("RGB", (W, H), (11, 7, 22))
-    glow = Image.new("RGB", (W, H), (0, 0, 0))
-    g = ImageDraw.Draw(glow)
-    g.ellipse((-200, -260, 700, 560), fill=tuple(int(c * 0.55) for c in col))
-    g.ellipse((760, 330, 1450, 960), fill=(110, 40, 140))
-    img = Image.blend(img, glow.filter(ImageFilter.GaussianBlur(140)), 0.75)
-    d = ImageDraw.Draw(img)
-    for _ in range(170):  # star field
-        x, y, r = rnd.randrange(W), rnd.randrange(H), rnd.choice((1, 1, 1, 2))
-        v = rnd.randrange(120, 255)
-        d.ellipse((x, y, x + r, y + r), fill=(v, v, min(255, v + 20)))
-    # emoji in a glowing circle (left)
-    cx, cy, R = 250, 300, 170
-    halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(halo).ellipse((cx - R - 30, cy - R - 30, cx + R + 30, cy + R + 30), fill=col + (90,))
-    img.paste(halo.filter(ImageFilter.GaussianBlur(28)), (0, 0), halo.filter(ImageFilter.GaussianBlur(28)))
-    d = ImageDraw.Draw(img)
-    d.ellipse((cx - R, cy - R, cx + R, cy + R), fill=(26, 17, 48), outline=col, width=6)
-    emo = topic_emoji(title, cat)
-    ef = font("emoji", 109)
-    eb = d.textbbox((0, 0), emo, font=ef, embedded_color=True)
-    tile = Image.new("RGBA", (eb[2] - eb[0] + 10, eb[3] - eb[1] + 10), (0, 0, 0, 0))
-    ImageDraw.Draw(tile).text((5 - eb[0], 5 - eb[1]), emo, font=ef, embedded_color=True)
-    box = tile.getchannel("A").getbbox()  # crop to the visible glyph so every emoji sits centred in the circle
-    if box:
-        tile = tile.crop(box)
-    scale = 200 / max(tile.width, tile.height)
-    tile = tile.resize((int(tile.width * scale), int(tile.height * scale)), Image.LANCZOS)
-    img.paste(tile, (cx - tile.width // 2, cy - tile.height // 2), tile)
-    # category pill
-    d = ImageDraw.Draw(img)
-    x0, tw = 480, 640
-    pf = font("bold", 30)
-    label = cat.upper()
-    pw = d.textlength(label, font=pf) + 44
-    d.rounded_rectangle((x0, 118, x0 + pw, 170), radius=26, fill=col)
-    d.text((x0 + 22, 144), label, font=pf, fill=(18, 10, 30), anchor="lm")
-    # title, auto-sized
-    for size in (66, 60, 54, 48, 44):
-        tf = font("title", size)
-        lines = wrap(d, title, tf, tw, 4)
-        if len(lines) <= 4 and not lines[-1].endswith("…"):
-            break
-    y = 200
-    for ln in lines:
-        d.text((x0, y), ln, font=tf, fill=(255, 255, 255))
-        y += int(size * 1.18)
-    # footer: logo + site
-    try:
-        lg = Image.open(LOGO).convert("RGB").resize((64, 64), Image.LANCZOS)
-        m = Image.new("L", (64, 64), 0)
-        ImageDraw.Draw(m).ellipse((0, 0, 63, 63), fill=255)
-        img.paste(lg, (x0, 565), m)
-    except Exception:
-        pass
-    d.text((x0 + 80, 578), "BRUZIVERSE", font=font("title", 30), fill=(255, 255, 255))
-    d.text((x0 + 80, 612), "bruziverse.com", font=font("bold", 22), fill=(200, 190, 230))
-    d.rectangle((0, H - 8, W, H), fill=col)
-    return img
+    return Scene(title, cat).frame(0.25)  # still image: emoji at the top of its float
+
+
+def _key(title, cat):
+    return hashlib.md5(f"{VERSION}|{title}|{cat}".encode("utf-8")).hexdigest()[:8]
+
+
+def _clean(prefix, keep):
+    for old in os.listdir(CACHE):
+        if old.startswith(prefix) and old != keep:
+            os.remove(os.path.join(CACHE, old))
 
 
 def make(slug, title, cat):
+    """still JPG (cards fallback, social previews)"""
     os.makedirs(CACHE, exist_ok=True)
-    key = hashlib.md5(f"{VERSION}|{title}|{cat}".encode("utf-8")).hexdigest()[:8]
-    path = os.path.join(CACHE, f"{slug}-{key}.jpg")
+    name = f"{slug}-{_key(title, cat)}.jpg"
+    path = os.path.join(CACHE, name)
     if not os.path.exists(path):
         for old in os.listdir(CACHE):
-            if old.startswith(slug + "-"):
+            if old.startswith(slug + "-") and old.endswith(".jpg") and old != name:
                 os.remove(os.path.join(CACHE, old))
         render(title, cat).save(path, quality=86, optimize=True)
     return path
 
 
+ANIM_W, ANIM_H, FRAMES, MS = 800, 450, 30, 80  # 2.4 s seamless loop
+
+
+def make_anim(slug, title, cat):
+    """animated WebP (cards + post header): floating emoji, pulsing glow, orbiting spark, twinkling stars"""
+    os.makedirs(CACHE, exist_ok=True)
+    name = f"{slug}-{_key(title, cat)}.webp"
+    path = os.path.join(CACHE, name)
+    if not os.path.exists(path):
+        for old in os.listdir(CACHE):
+            if old.startswith(slug + "-") and old.endswith(".webp") and old != name:
+                os.remove(os.path.join(CACHE, old))
+        sc = Scene(title, cat)
+        frames = [sc.frame(i / FRAMES).resize((ANIM_W, ANIM_H), Image.LANCZOS) for i in range(FRAMES)]
+        frames[0].save(path, save_all=True, append_images=frames[1:], duration=MS, loop=0, quality=72, method=4)
+    return path
+
+
 if __name__ == "__main__":
     import sys
-    p = make("test-thumb", sys.argv[1] if len(sys.argv) > 1 else "It Sounded Exactly Like My Cousin: How to Spot a Deepfake Voice Call",
-             sys.argv[2] if len(sys.argv) > 2 else "AI & Tech")
-    print(p)
+    t = sys.argv[1] if len(sys.argv) > 1 else "It Sounded Exactly Like My Cousin: How to Spot a Deepfake Voice Call"
+    c = sys.argv[2] if len(sys.argv) > 2 else "AI & Tech"
+    print(make("test-thumb", t, c))
+    print(make_anim("test-thumb", t, c))

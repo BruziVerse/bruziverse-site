@@ -179,6 +179,9 @@ a.topic:hover { border-color: rgba(168, 85, 247, .55); background: rgba(168, 85,
   opacity: 0; pointer-events: none; transition: .25s; z-index: 40; }
 .to-top.show { opacity: 1; pointer-events: auto; } .to-top:hover { color: #160b26; transform: translateY(-2px); }
 .card .thumb { background-size: cover; background-position: center; }
+.card .thumb.anim { background-image: var(--a); }
+@media (prefers-reduced-motion: reduce) { .card .thumb.anim { background-image: var(--s); } }
+.post-hero picture, .post-hero img { display: block; width: 100%; height: auto; }
 
 .comments { max-width: var(--read); margin: 46px auto 0; }
 .comments h2 { margin: 0 0 6px; font-size: 24px; } .comments p { color: var(--muted); margin: 0 0 18px; }

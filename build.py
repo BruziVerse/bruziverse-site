@@ -245,8 +245,12 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 
 
 def card(p, big=False):
-    thumb = (f'<div class="thumb" style="background-image:url(\'{esc(p["thumb"])}\')"></div>' if p["thumb"]
-             else f'<div class="thumb noimg">{ICONS.get(p["cat"], "✨")}</div>')
+    if p.get("anim"):  # animated topic thumbnail; the still one for people who turn off motion
+        thumb = f'<div class="thumb anim" style="--a:url(\'{esc(p["anim"])}\');--s:url(\'{esc(p["thumb"])}\')"></div>'
+    elif p["thumb"]:
+        thumb = f'<div class="thumb" style="background-image:url(\'{esc(p["thumb"])}\')"></div>'
+    else:
+        thumb = f'<div class="thumb noimg">{ICONS.get(p["cat"], "✨")}</div>'
     return (f'<a class="card{" big" if big else ""}" href="/blog/{p["slug"]}/" data-cat="{esc(p["cat"])}" '
             f'data-q="{esc((p["title"] + " " + p["excerpt"]).lower())}">{thumb}<div class="body">'
             f'<span class="cat">{esc(p["cat"])}</span><h3>{esc(p["title"])}</h3><p>{esc(p["excerpt"])}</p>'
@@ -379,11 +383,12 @@ def build():
     n_gen = 0
     for p in posts:
         if not (p["thumb"] and p["thumb"].startswith("/images/")):
-            src = thumbs.make(p["slug"], p["title"], p["cat"])
-            shutil.copyfile(src, os.path.join(SITE, "images", "thumbs", os.path.basename(src)))
-            p["thumb"] = "/images/thumbs/" + os.path.basename(src)
+            for key, fn in (("thumb", thumbs.make), ("anim", thumbs.make_anim)):  # still JPG + animated WebP
+                src = fn(p["slug"], p["title"], p["cat"])
+                shutil.copyfile(src, os.path.join(SITE, "images", "thumbs", os.path.basename(src)))
+                p[key] = "/images/thumbs/" + os.path.basename(src)
             n_gen += 1
-    print(f"  {n_gen} topic thumbnails")
+    print(f"  {n_gen} topic thumbnails (still + animated)")
     cats = {}
     for p in posts:
         cats.setdefault(p["cat"], []).append(p)
@@ -492,7 +497,11 @@ if (want) document.querySelectorAll('.filters button').forEach(b => {{ if (b.dat
     for i, p in enumerate(posts):
         newer, older = (posts[i - 1] if i else None), (posts[i + 1] if i + 1 < len(posts) else None)
         rel = [q for q in cats[p["cat"]] if q is not p][:3]
-        hero = f'<div class="post-hero"><img src="{esc(p["thumb"])}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>' if p["thumb"] and p["thumb"].startswith("/images/") else ""
+        if p.get("anim"):
+            hero = (f'<div class="post-hero"><picture><source srcset="{esc(p["thumb"])}" media="(prefers-reduced-motion: reduce)">'
+                    f'<img src="{esc(p["anim"])}" alt="{esc(p["title"])}" width="800" height="450"></picture></div>')
+        else:
+            hero = f'<div class="post-hero"><img src="{esc(p["thumb"])}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>' if p["thumb"] and p["thumb"].startswith("/images/") else ""
         pager = '<div class="pager">' + (f'<a href="/blog/{newer["slug"]}/"><small>← Newer</small>{esc(newer["title"])}</a>' if newer else "<span></span>") + \
                 (f'<a class="next" href="/blog/{older["slug"]}/"><small>Older →</small>{esc(older["title"])}</a>' if older else "<span></span>") + "</div>"
         tags = ('<div class="tags">' + "".join(f'<span class="pill">#{esc(t)}</span>' for t in p["tags"]) + "</div>") if p["tags"] else ""
