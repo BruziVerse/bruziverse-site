@@ -1,0 +1,28 @@
+# New BruziVerse blog posts (requested 29-11-2026, 00:50)
+
+User: "write 10 blog posts for each category in my website with new [non-cliché] ideas with trendy topics".
+Start only after the Claude usage window refreshes (5-hour limit reset ~02:10 IST on 29-11-2026).
+
+## Categories (the 8 blog sections on bruziverse.com) -> 10 posts each = 80 posts
+AI & Tech, Business, Food, Health & Fitness, Style, Love & Life, Social Media, Travel
+
+## Rules for every post
+- Fresh, specific angle on a topic people search for in 2026-27 (not generic "10 tips" clichés);
+  India / Chennai flavour where it fits; practical and honest; written as Bruzi (Mohamed Fahim), first person where natural.
+- 800-1200 words, H2/H3 sections, a short intro hook, a clear takeaway, no filler. Original writing only:
+  no copied text, no fake statistics or invented quotes; health/money posts add a sensible "check with a professional" line.
+- Front matter per file: title, slug, category (one of the 8), date, excerpt (<=160 chars), tags (3-6).
+- No images from other websites (cards fall back to the category gradient + icon).
+
+## Files and publishing
+- One Markdown file per post: content/new/<category-slug>/<slug>.md
+- build.py: add support for content/new/**/*.md (Markdown -> HTML), merged with the WordPress posts;
+  posts with a date in the future stay hidden until a later publish run.
+- Recommended pacing (Google "scaled content" policy): give the 80 posts dates spread over ~4 weeks
+  (about 3 per day) instead of publishing all at once; publish.ps1 then rebuilds + pushes.
+- Work in batches of 2 categories (20 posts) per usage window; keep a checklist below.
+
+## Progress
+- [ ] AI & Tech   - [ ] Business   - [ ] Food   - [ ] Health & Fitness
+- [ ] Style       - [ ] Love & Life - [ ] Social Media - [ ] Travel
+- [ ] build.py Markdown support + future-date hiding   - [ ] first publish

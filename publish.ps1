@@ -1,7 +1,7 @@
 # Rebuild the BruziVerse website and publish it to bruziverse.com (GitHub Pages, branch gh-pages = the site/ folder).
 # Usage (PowerShell, in this folder):  .\publish.ps1 "what changed"
 param([string]$Message = "Update site")
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"  # git prints harmless warnings on stderr; PowerShell 5.1 would treat them as fatal
 Set-Location $PSScriptRoot
 $env:Path = "C:\Program Files\Git\cmd;C:\Program Files\GitHub CLI;" + $env:Path
 & ..\AI-Diet-Video\.venv\Scripts\python.exe build.py

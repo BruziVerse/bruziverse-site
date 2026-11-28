@@ -29,7 +29,7 @@ URL = "https://bruziverse.com"
 NAME = "BruziVerse"
 TAGLINE = "Life Outside the Wall"
 EMAIL = "email@bruziverse.com"
-YOUTUBE = "https://www.youtube.com/@fahimbruzi"
+YOUTUBE = "https://www.youtube.com/@BruziVerse"
 INSTAGRAM = "https://www.instagram.com/bruziverse"
 FACEBOOK = "https://www.facebook.com/profile.php?id=61596713894389"
 OWN_HOSTS = ("bruziblog.files.wordpress.com", "bruziblog.wordpress.com")
@@ -234,7 +234,7 @@ def card(p, big=False):
 
 def social_block():
     return f"""<div class="socials">
-  <a class="social" href="{YOUTUBE}" target="_blank" rel="noopener"><span class="dot" style="background:#ff0033">▶</span><span>YouTube<small>@fahimbruzi</small></span></a>
+  <a class="social" href="{YOUTUBE}" target="_blank" rel="noopener"><span class="dot" style="background:#ff0033">▶</span><span>YouTube<small>@BruziVerse</small></span></a>
   <a class="social" href="{INSTAGRAM}" target="_blank" rel="noopener"><span class="dot" style="background:linear-gradient(45deg,#f59e0b,#ec4899,#a855f7)">◎</span><span>Instagram<small>@bruziverse</small></span></a>
   <a class="social" href="{FACEBOOK}" target="_blank" rel="noopener"><span class="dot" style="background:#1877f2">f</span><span>Facebook<small>BruziVerse</small></span></a>
   <a class="social" href="mailto:{EMAIL}"><span class="dot" style="background:#3b2a63">✉</span><span>Email<small>{EMAIL}</small></span></a>
