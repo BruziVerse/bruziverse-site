@@ -21,7 +21,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONTENT = os.path.join(HERE, "content")
-SITE = os.path.join(HERE, "site")
+SITE = os.path.join(HERE, "docs")  # GitHub Pages serves main:/docs (pushes to a gh-pages branch kept timing out)
 CACHE = os.path.join(HERE, "cache", "images")
 BRANDING = os.path.join(HERE, "..", "AI-Diet-Video", "claude_series", "output", "branding")
 
@@ -295,8 +295,50 @@ def load():
                     "cat": cat, "body": body, "mins": max(1, round(words / 220)), "thumb": thumb,
                     "excerpt": plain(p["excerpt"] or body), "tags": [html.unescape(t) for t in p["tags"]][:8],
                     "old_url": p["url"]})
+    out += load_new()
     out.sort(key=lambda x: x["date"], reverse=True)
     return out, hidden
+
+
+NEW_CATS = {"AI & Tech", "Business", "Food", "Health & Fitness", "Style", "Love & Life", "Social Media", "Travel"}
+
+
+def load_new():
+    """new posts written for BruziVerse (content/new/<category>/<slug>.md, front matter between --- lines).
+    A post whose date is still in the future is skipped, so it appears on the first publish run after that date."""
+    import markdown
+    root = os.path.join(CONTENT, "new")
+    now = dt.datetime.now()
+    out = []
+    for d, _, files in os.walk(root):
+        for f in sorted(files):
+            if not f.endswith(".md"):
+                continue
+            text = open(os.path.join(d, f), encoding="utf-8").read()
+            m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", text, re.S)
+            if not m:
+                print("  no front matter:", f)
+                continue
+            meta = {}
+            for line in m.group(1).splitlines():
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    meta[k.strip().lower()] = v.strip().strip('"')
+            date = dt.datetime.fromisoformat(meta.get("date", "2000-01-01"))
+            if date > now:
+                continue
+            cat = meta.get("category", "Life")
+            if cat not in NEW_CATS:
+                print("  unknown category:", cat, f)
+            body = markdown.markdown(m.group(2), extensions=["extra", "sane_lists"])
+            body = re.sub(r"<h1>(.*?)</h1>", r"<h2>\1</h2>", body)
+            words = len(m.group(2).split())
+            out.append({"slug": meta.get("slug") or f[:-3], "title": meta.get("title", f[:-3]), "date": date,
+                        "date_h": date.strftime("%d %b %Y"), "cat": cat, "body": body,
+                        "mins": max(1, round(words / 220)), "thumb": None,
+                        "excerpt": meta.get("excerpt") or plain(body),
+                        "tags": [t.strip() for t in meta.get("tags", "").split(",") if t.strip()][:8], "old_url": ""})
+    return out
 
 
 def build():
