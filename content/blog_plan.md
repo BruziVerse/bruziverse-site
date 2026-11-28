@@ -25,7 +25,9 @@ AI & Tech, Business, Food, Health & Fitness, Style, Love & Life, Social Media, T
 ## Progress
 - [x] AI & Tech   - [x] Business   - [ ] Food   - [ ] Health & Fitness
 - [ ] Style       - [ ] Love & Life - [ ] Social Media - [ ] Travel
-- [x] build.py Markdown support + future-date hiding   - [ ] first publish
+- [x] build.py Markdown support + future-date hiding   - [x] first publish (29-11: 20 posts, dated 29-11 00:00-02:32)
+- User 29-11 "UPLOAD IT IN WEBSITE": publish each batch right after writing it (date = day of writing), not the
+  4-week schedule. Site output is now docs/ on main (GitHub Pages source main:/docs).
 - Dates: tools/assign_dates.py (3 a day from 30 Nov 2026, categories mixed). Check: tools/check_new.py.
 - Batch 1 (29-11, AI & Tech + Business) came out 534-836 words per post, under the 800-1200 target; ask user
   whether to expand them / keep ~600-900 for the rest. -> User 29-11: "Keep them as is" (no expansion);

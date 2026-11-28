@@ -47,7 +47,14 @@ ICONS = {"Style": "👔", "Food": "🍛", "Health & Fitness": "💪", "Business"
          "Social Media": "📱", "Love & Life": "💜", "Travel": "🌴", "Life": "✨"}
 
 
+FOOT_CATS = ["AI & Tech", "Business", "Food", "Health & Fitness", "Style", "Love & Life", "Social Media", "Travel"]
+
+
 # ---------------------------------------------------------------- helpers
+def cat_slug(c):
+    return re.sub(r"[^a-z0-9]+", "-", c.lower()).strip("-")
+
+
 def esc(s):
     return html.escape(s, quote=True)
 
@@ -197,6 +204,9 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0716">
 <link rel="icon" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="twitter:image" content="{esc(img_abs)}">
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -214,10 +224,13 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 <footer class="site-foot"><div class="wrap">
   <div><a class="brand" href="/"><img src="/assets/logo.jpg" alt="" width="40" height="40"><span>BRUZIVERSE</span></a>
     <p style="color:var(--muted);margin:12px 0 0">{TAGLINE}. AI &amp; tech, food, fitness and everyday life, by Mohamed Fahim (Bruzi).</p></div>
-  <div><h5>Explore</h5><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a></div>
-  <div><h5>Follow</h5><a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a><a href="mailto:{EMAIL}">{EMAIL}</a></div>
-  <div class="copy">© {year} BruziVerse · Mohamed Fahim</div>
+  <div><h5>Topics</h5>{"".join(f'<a href="/category/{cat_slug(c)}/">{ICONS.get(c, "")} {esc(c)}</a>' for c in FOOT_CATS)}</div>
+  <div><h5>Explore</h5><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a>
+    <h5 style="margin-top:16px">Follow</h5><a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a><a href="mailto:{EMAIL}">{EMAIL}</a></div>
+  <div class="copy">© {year} BruziVerse · Mohamed Fahim · <a href="/privacy/" style="display:inline">Privacy</a></div>
 </div></footer>
+<a href="#" class="to-top" aria-label="Back to top" onclick="scrollTo({{top:0,behavior:'smooth'}});return false">↑</a>
+<script>const tt=document.querySelector('.to-top');addEventListener('scroll',()=>tt.classList.toggle('show',scrollY>700),{{passive:true}});</script>
 </body>
 </html>
 """
@@ -256,6 +269,8 @@ def assets():
     pic = Image.open(os.path.join(BRANDING, "profile_picture.jpg")).convert("RGB")
     pic.resize((256, 256), Image.LANCZOS).save(os.path.join(a, "logo.jpg"), quality=88)
     pic.resize((96, 96), Image.LANCZOS).save(os.path.join(a, "favicon.png"))
+    for s in (192, 512):
+        pic.resize((s, s), Image.LANCZOS).save(os.path.join(a, f"icon-{s}.png"))
     ban = Image.open(os.path.join(BRANDING, "banner.jpg")).convert("RGB")
     ban.resize((1600, 900), Image.LANCZOS).save(os.path.join(a, "hero.jpg"), quality=82, optimize=True)
     w, h = ban.size
@@ -350,6 +365,17 @@ def build():
     os.makedirs(SITE, exist_ok=True)
     assets()
     posts, hidden = load()
+    # every post without its own picture gets a branded topic thumbnail (also used as hero + share image)
+    import thumbs
+    os.makedirs(os.path.join(SITE, "images", "thumbs"), exist_ok=True)
+    n_gen = 0
+    for p in posts:
+        if not (p["thumb"] and p["thumb"].startswith("/images/")):
+            src = thumbs.make(p["slug"], p["title"], p["cat"])
+            shutil.copyfile(src, os.path.join(SITE, "images", "thumbs", os.path.basename(src)))
+            p["thumb"] = "/images/thumbs/" + os.path.basename(src)
+            n_gen += 1
+    print(f"  {n_gen} topic thumbnails")
     cats = {}
     for p in posts:
         cats.setdefault(p["cat"], []).append(p)
@@ -420,6 +446,35 @@ if (want) document.querySelectorAll('.filters button').forEach(b => {{ if (b.dat
 </script>"""
     write("blog/index.html", shell("Blog", blog, desc="All BruziVerse blog posts.", path="/blog/", nav="Blog"))
 
+    # one page per topic: /category/<slug>/
+    others = "".join(f'<a class="pill" href="/category/{cat_slug(c)}/">{ICONS.get(c, "")} {esc(c)}</a>' for c in cats)
+    for c, items in cats.items():
+        cpage = f"""<section class="section"><div class="wrap">
+  <nav class="crumbs"><a href="/">Home</a> › <a href="/blog/">Blog</a> › {esc(c)}</nav>
+  <div class="section-head"><div><h2>{ICONS.get(c, "")} {esc(c)}</h2><p>{len(items)} posts</p></div></div>
+  <div class="grid">{"".join(card(q) for q in items)}</div>
+  <h3 style="margin:48px 0 14px">More topics</h3><div class="pills">{others}</div>
+</div></section>"""
+        write(f"category/{cat_slug(c)}/index.html", shell(c, cpage, desc=f"BruziVerse posts about {c}.",
+                                                          path=f"/category/{cat_slug(c)}/", nav="Blog"))
+
+    write("privacy/index.html", shell("Privacy", f"""<section class="section"><div class="wrap page-box"><div class="prose" style="margin:0">
+  <h1>Privacy policy</h1><p>Last updated: {dt.date.today():%d %B %Y}</p>
+  <p>BruziVerse (bruziverse.com) is a personal blog by Mohamed Fahim. This page explains what happens to your information when you visit.</p>
+  <h2>What we collect</h2><p>This website does not ask you to log in, does not use cookies of its own and does not run advertising or tracking scripts.
+  The site is hosted on GitHub Pages, which may keep standard server logs (such as IP addresses) for security; see GitHub's privacy statement.
+  Fonts are loaded from Google Fonts.</p>
+  <h2>Links and sharing</h2><p>Share buttons are plain links. Nothing is sent to social networks unless you click one. Links to YouTube, Instagram,
+  Facebook and other sites are covered by those sites' own privacy policies.</p>
+  <h2>Contact</h2><p>Questions? Email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+  <h2>Changes</h2><p>If we add features such as comments, analytics or ads, this page will be updated first.</p>
+</div></div></section>""", desc="BruziVerse privacy policy.", path="/privacy/"))
+
+    write("site.webmanifest", json.dumps({"name": "BruziVerse", "short_name": "BruziVerse", "start_url": "/",
+                                          "display": "standalone", "background_color": "#0b0716", "theme_color": "#0b0716",
+                                          "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                                                    {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
+
     # posts
     for i, p in enumerate(posts):
         newer, older = (posts[i - 1] if i else None), (posts[i + 1] if i + 1 < len(posts) else None)
@@ -428,20 +483,51 @@ if (want) document.querySelectorAll('.filters button').forEach(b => {{ if (b.dat
         pager = '<div class="pager">' + (f'<a href="/blog/{newer["slug"]}/"><small>← Newer</small>{esc(newer["title"])}</a>' if newer else "<span></span>") + \
                 (f'<a class="next" href="/blog/{older["slug"]}/"><small>Older →</small>{esc(older["title"])}</a>' if older else "<span></span>") + "</div>"
         tags = ('<div class="tags">' + "".join(f'<span class="pill">#{esc(t)}</span>' for t in p["tags"]) + "</div>") if p["tags"] else ""
+        # table of contents from the H2 headings (ids added to the headings)
+        heads, used = [], set()
+
+        def _hid(m):
+            txt = re.sub(r"<[^>]+>", "", m.group(1)).strip()
+            hid = re.sub(r"[^a-z0-9]+", "-", html.unescape(txt).lower()).strip("-")[:60] or "section"
+            while hid in used:
+                hid += "-x"
+            used.add(hid)
+            heads.append((hid, txt))
+            return f'<h2 id="{hid}">{m.group(1)}</h2>'
+        p_body = re.sub(r"<h2>(.*?)</h2>", _hid, p["body"], flags=re.S)
+        toc = ('<nav class="toc"><strong>In this post</strong><ol>' + "".join(
+            f'<li><a href="#{h}">{t}</a></li>' for h, t in heads) + "</ol></nav>") if len(heads) >= 3 else ""
+        purl = urllib.parse.quote(f"{URL}/blog/{p['slug']}/", safe="")
+        ptxt = urllib.parse.quote(p["title"], safe="")
+        share = f"""<div class="share"><span>Share</span>
+  <a href="https://wa.me/?text={ptxt}%20{purl}" target="_blank" rel="noopener" style="--b:#25d366">WhatsApp</a>
+  <a href="https://www.facebook.com/sharer/sharer.php?u={purl}" target="_blank" rel="noopener" style="--b:#1877f2">Facebook</a>
+  <a href="https://twitter.com/intent/tweet?text={ptxt}&url={purl}" target="_blank" rel="noopener" style="--b:#111">X</a>
+  <a href="https://www.linkedin.com/sharing/share-offsite/?url={purl}" target="_blank" rel="noopener" style="--b:#0a66c2">LinkedIn</a>
+  <a href="https://t.me/share/url?url={purl}&text={ptxt}" target="_blank" rel="noopener" style="--b:#229ed9">Telegram</a>
+  <button onclick="navigator.clipboard.writeText(location.href);this.textContent='Link copied ✓'">Copy link</button></div>"""
+        crumbs = (f'<nav class="crumbs"><a href="/">Home</a> › <a href="/blog/">Blog</a> › '
+                  f'<a href="/category/{cat_slug(p["cat"])}/">{esc(p["cat"])}</a></nav>')
         ld = json.dumps({"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"],
                          "datePublished": p["date"].isoformat(), "author": {"@type": "Person", "name": "Mohamed Fahim"},
                          "publisher": {"@type": "Organization", "name": NAME}, "mainEntityOfPage": f"{URL}/blog/{p['slug']}/"})
-        body = f"""<article class="wrap">
+        body = f"""<div class="progress" id="progress"></div>
+<article class="wrap">
+  {crumbs}
   <header class="post-head"><div class="cat">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</div><h1>{esc(p["title"])}</h1>
   <div class="meta">By Bruzi · {p["date_h"]} · {p["mins"]} min read</div></header>
   {hero}
-  <div class="prose">{p["body"]}</div>
+  {share}
+  {toc}
+  <div class="prose">{p_body}</div>
   {tags}
+  {share}
   <div class="post-foot"><img src="/assets/logo.jpg" alt=""><div><strong>Mohamed Fahim (Bruzi)</strong>
   <p>Creator of BruziVerse. New videos every day on <a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>, plus Reels on <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>.</p></div></div>
   {pager}
 </article>
-{f'<section class="section"><div class="wrap"><div class="section-head"><div><h2>More {esc(p["cat"])}</h2></div></div><div class="grid">{"".join(card(q) for q in rel)}</div></div></section>' if rel else ""}"""
+{f'<section class="section"><div class="wrap"><div class="section-head"><div><h2>More {esc(p["cat"])}</h2></div></div><div class="grid">{"".join(card(q) for q in rel)}</div></div></section>' if rel else ""}
+<script>addEventListener('scroll',()=>{{const h=document.documentElement,b=document.getElementById('progress');if(b)b.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+'%';}},{{passive:true}});</script>"""
         write(f"blog/{p['slug']}/index.html", shell(p["title"], body, desc=p["excerpt"], path=f"/blog/{p['slug']}/",
                                                     image=p["thumb"] if p["thumb"] and p["thumb"].startswith("/images/") else None,
                                                     nav="Blog", kind="article",
@@ -487,7 +573,8 @@ if (want) document.querySelectorAll('.filters button').forEach(b => {{ if (b.dat
 <pubDate>{format_datetime(p["date"])}</pubDate><description>{esc(p["excerpt"])}</description></item>""" for p in posts[:30])
     write("feed.xml", f"""<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><link>{URL}/</link>
 <description>{TAGLINE}</description><language>en</language>{items}</channel></rss>""")
-    urls = ["/", "/blog/", "/about/", "/contact/"] + [f"/blog/{p['slug']}/" for p in posts]
+    urls = (["/", "/blog/", "/about/", "/contact/", "/privacy/"] + [f"/category/{cat_slug(c)}/" for c in cats]
+            + [f"/blog/{p['slug']}/" for p in posts])
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
           + "".join(f"<url><loc>{URL}{u}</loc></url>" for u in urls) + "</urlset>")
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n")
