@@ -47,6 +47,13 @@ ICONS = {"Style": "👔", "Food": "🍛", "Health & Fitness": "💪", "Business"
          "Social Media": "📱", "Love & Life": "💜", "Travel": "🌴", "Life": "✨"}
 
 
+# free add-ons (user 29-11: "Yes, add both")
+# comments: giscus = GitHub Discussions of the site repo (readers sign in with GitHub to comment)
+GISCUS = dict(repo="BruziVerse/bruziverse-site", repo_id="R_kgDOV_flTw",
+              category="Announcements", category_id="DIC_kwDOV_flT84DMMrT")
+# visitor stats: GoatCounter (free, no cookies). Dashboard: https://bruziverse.goatcounter.com
+GOATCOUNTER = "bruziverse"
+
 FOOT_CATS = ["AI & Tech", "Business", "Food", "Health & Fitness", "Style", "Love & Life", "Social Media", "Travel"]
 
 
@@ -211,6 +218,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
+{f'<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>' if GOATCOUNTER else ""}
 {extra_head}</head>
 <body>
 <header class="site-head"><div class="wrap">
@@ -461,9 +469,14 @@ if (want) document.querySelectorAll('.filters button').forEach(b => {{ if (b.dat
     write("privacy/index.html", shell("Privacy", f"""<section class="section"><div class="wrap page-box"><div class="prose" style="margin:0">
   <h1>Privacy policy</h1><p>Last updated: {dt.date.today():%d %B %Y}</p>
   <p>BruziVerse (bruziverse.com) is a personal blog by Mohamed Fahim. This page explains what happens to your information when you visit.</p>
-  <h2>What we collect</h2><p>This website does not ask you to log in, does not use cookies of its own and does not run advertising or tracking scripts.
+  <h2>What we collect</h2><p>This website does not ask you to log in, does not set cookies of its own and does not run advertising.
   The site is hosted on GitHub Pages, which may keep standard server logs (such as IP addresses) for security; see GitHub's privacy statement.
   Fonts are loaded from Google Fonts.</p>
+  <h2>Visitor statistics</h2><p>We count page views with GoatCounter, a privacy-friendly analytics service that does not use cookies
+  and does not track you across websites. It records things like the page visited, the referring site, browser type, screen size
+  and country, in aggregate. See GoatCounter's privacy policy for details.</p>
+  <h2>Comments</h2><p>Comments under posts use giscus, which stores them as GitHub Discussions. To comment you sign in with your
+  GitHub account, and your comment and GitHub username are public. GitHub's privacy statement applies.</p>
   <h2>Links and sharing</h2><p>Share buttons are plain links. Nothing is sent to social networks unless you click one. Links to YouTube, Instagram,
   Facebook and other sites are covered by those sites' own privacy policies.</p>
   <h2>Contact</h2><p>Questions? Email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
@@ -525,6 +538,12 @@ if (want) document.querySelectorAll('.filters button').forEach(b => {{ if (b.dat
   <div class="post-foot"><img src="/assets/logo.jpg" alt=""><div><strong>Mohamed Fahim (Bruzi)</strong>
   <p>Creator of BruziVerse. New videos every day on <a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>, plus Reels on <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>.</p></div></div>
   {pager}
+  {f"""<section class="comments"><h2>Comments</h2><p>Questions or your own tips? Comment below (sign in with GitHub), or message me on
+  <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>.</p>
+  <script src="https://giscus.app/client.js" data-repo="{GISCUS['repo']}" data-repo-id="{GISCUS['repo_id']}"
+   data-category="{GISCUS['category']}" data-category-id="{GISCUS['category_id']}" data-mapping="pathname" data-strict="1"
+   data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="transparent_dark"
+   data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></section>""" if GISCUS else ""}
 </article>
 {f'<section class="section"><div class="wrap"><div class="section-head"><div><h2>More {esc(p["cat"])}</h2></div></div><div class="grid">{"".join(card(q) for q in rel)}</div></div></section>' if rel else ""}
 <script>addEventListener('scroll',()=>{{const h=document.documentElement,b=document.getElementById('progress');if(b)b.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+'%';}},{{passive:true}});</script>"""

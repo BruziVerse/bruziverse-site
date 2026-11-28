@@ -22,6 +22,10 @@ AI & Tech, Business, Food, Health & Fitness, Style, Love & Life, Social Media, T
   (about 3 per day) instead of publishing all at once; publish.ps1 then rebuilds + pushes.
 - Work in batches of 2 categories (20 posts) per usage window; keep a checklist below.
 
+## Thumbnails (user 29-11)
+Every post without its own photo gets a branded topic thumbnail automatically at build time (thumbs.py: topic emoji
+from the title, category colour, title, BruziVerse logo). Nothing to do per post; just build/publish.
+
 ## Progress
 - [x] AI & Tech   - [x] Business   - [ ] Food   - [ ] Health & Fitness
 - [ ] Style       - [ ] Love & Life - [ ] Social Media - [ ] Travel
