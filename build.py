@@ -245,10 +245,13 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 
 
 def card(p, big=False):
+    # real <img loading="lazy"> so a picture only downloads when its card scrolls into view (fast pages)
     if p.get("anim"):  # animated topic thumbnail; the still one for people who turn off motion
-        thumb = f'<div class="thumb anim" style="--a:url(\'{esc(p["anim"])}\');--s:url(\'{esc(p["thumb"])}\')"></div>'
+        thumb = (f'<div class="thumb"><picture><source srcset="{esc(p["thumb"])}" media="(prefers-reduced-motion: reduce)">'
+                 f'<img src="{esc(p["anim"])}" alt="" loading="lazy" decoding="async" width="800" height="450"></picture></div>')
     elif p["thumb"]:
-        thumb = f'<div class="thumb" style="background-image:url(\'{esc(p["thumb"])}\')"></div>'
+        thumb = (f'<div class="thumb"><img src="{esc(p["thumb"])}" alt="" loading="lazy" decoding="async" '
+                 f'referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></div>')
     else:
         thumb = f'<div class="thumb noimg">{ICONS.get(p["cat"], "✨")}</div>'
     return (f'<a class="card{" big" if big else ""}" href="/blog/{p["slug"]}/" data-cat="{esc(p["cat"])}" '

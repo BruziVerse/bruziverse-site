@@ -196,13 +196,13 @@ def make(slug, title, cat):
     return path
 
 
-ANIM_W, ANIM_H, FRAMES, MS = 800, 450, 30, 80  # 2.4 s seamless loop
+ANIM_W, ANIM_H, FRAMES, MS = 800, 450, 30, 50  # 1.5 s seamless loop (user 29-11: "can it be fast")
 
 
 def make_anim(slug, title, cat):
     """animated WebP (cards + post header): floating emoji, pulsing glow, orbiting spark, twinkling stars"""
     os.makedirs(CACHE, exist_ok=True)
-    name = f"{slug}-{_key(title, cat)}.webp"
+    name = f"{slug}-{_key(title + f'|{MS}ms', cat)}.webp"
     path = os.path.join(CACHE, name)
     if not os.path.exists(path):
         for old in os.listdir(CACHE):
