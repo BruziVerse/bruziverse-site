@@ -1,0 +1,301 @@
+n	date	folder	category	file	slug	title
+1	2026-11-30T06:00:00	ai-tech	AI & Tech	11-how-large-language-models-actually-work-a-plain-english-guide.md	how-large-language-models-actually-work-a-plain-english-guide	How Large Language Models Actually Work: A Plain-English Guide
+2	2026-11-30T06:05:00	business	Business	11-how-to-write-a-one-page-business-plan-that-actually-helps.md	how-to-write-a-one-page-business-plan-that-actually-helps	How to Write a One-Page Business Plan That Actually Helps
+3	2026-11-30T06:10:00	food	Food	11-the-science-of-the-perfect-dosa-and-idli-batter.md	the-science-of-the-perfect-dosa-and-idli-batter	The Science of the Perfect Dosa and Idli Batter
+4	2026-11-30T06:15:00	health-fitness	Health & Fitness	11-couch-to-5k-a-beginners-running-plan.md	couch-to-5k-a-beginners-running-plan	Couch to 5K: A Beginner's Running Plan
+5	2026-11-30T06:20:00	style	Style	11-mens-haircuts-for-every-face-shape.md	mens-haircuts-for-every-face-shape	Men's Haircuts for Every Face Shape
+6	2026-11-30T06:25:00	love-life	Love & Life	11-communication-skills-that-strengthen-relationships.md	communication-skills-that-strengthen-relationships	Communication Skills That Strengthen Relationships
+7	2026-11-30T06:30:00	social-media	Social Media	11-building-an-instagram-content-strategy-from-scratch.md	building-an-instagram-content-strategy-from-scratch	Building an Instagram Content Strategy From Scratch
+8	2026-11-30T06:35:00	travel	Travel	11-planning-your-first-kerala-trip.md	planning-your-first-kerala-trip	Planning Your First Kerala Trip
+9	2026-11-30T06:40:00	ai-tech	AI & Tech	12-running-ai-on-your-own-laptop-local-models-explained.md	running-ai-on-your-own-laptop-local-models-explained	Running AI on Your Own Laptop: Local Models Explained
+10	2026-11-30T06:45:00	business	Business	12-gst-basics-for-small-business-owners-and-freelancers.md	gst-basics-for-small-business-owners-and-freelancers	GST Basics for Small Business Owners and Freelancers
+11	2026-12-01T06:00:00	food	Food	12-a-beginners-guide-to-indian-spices-and-how-to-store-them.md	a-beginners-guide-to-indian-spices-and-how-to-store-them	A Beginner's Guide to Indian Spices and How to Store Them
+12	2026-12-01T06:05:00	health-fitness	Health & Fitness	12-strength-training-for-beginners-the-complete-guide.md	strength-training-for-beginners-the-complete-guide	Strength Training for Beginners: The Complete Guide
+13	2026-12-01T06:10:00	style	Style	12-how-a-shirt-should-fit-the-complete-guide.md	how-a-shirt-should-fit-the-complete-guide	How a Shirt Should Fit: The Complete Guide
+14	2026-12-01T06:15:00	love-life	Love & Life	12-handling-conflict-without-hurting-each-other.md	handling-conflict-without-hurting-each-other	Handling Conflict Without Hurting Each Other
+15	2026-12-01T06:20:00	social-media	Social Media	12-youtube-seo-titles-descriptions-and-tags-that-work.md	youtube-seo-titles-descriptions-and-tags-that-work	YouTube SEO: Titles, Descriptions and Tags That Work
+16	2026-12-01T06:25:00	travel	Travel	12-ooty-or-kodaikanal-choosing-your-hill-station.md	ooty-or-kodaikanal-choosing-your-hill-station	Ooty or Kodaikanal? Choosing Your Hill Station
+17	2026-12-01T06:30:00	ai-tech	AI & Tech	13-the-complete-guide-to-upi-safety-and-payment-scams.md	the-complete-guide-to-upi-safety-and-payment-scams	The Complete Guide to UPI Safety and Payment Scams
+18	2026-12-01T06:35:00	business	Business	13-how-to-validate-a-business-idea-before-spending-money.md	how-to-validate-a-business-idea-before-spending-money	How to Validate a Business Idea Before Spending Money
+19	2026-12-01T06:40:00	food	Food	13-healthy-tiffin-box-ideas-kids-will-actually-eat.md	healthy-tiffin-box-ideas-kids-will-actually-eat	Healthy Tiffin Box Ideas Kids Will Actually Eat
+20	2026-12-01T06:45:00	health-fitness	Health & Fitness	13-understanding-blood-sugar-and-prediabetes.md	understanding-blood-sugar-and-prediabetes	Understanding Blood Sugar and Prediabetes
+21	2026-12-02T06:00:00	style	Style	13-building-a-watch-collection-on-a-budget.md	building-a-watch-collection-on-a-budget	Building a Watch Collection on a Budget
+22	2026-12-02T06:05:00	love-life	Love & Life	13-building-real-self-confidence.md	building-real-self-confidence	Building Real Self-Confidence
+23	2026-12-02T06:10:00	social-media	Social Media	13-youtube-thumbnails-that-get-clicks.md	youtube-thumbnails-that-get-clicks	YouTube Thumbnails That Get Clicks
+24	2026-12-02T06:15:00	travel	Travel	13-a-complete-guide-to-puducherry.md	a-complete-guide-to-puducherry	A Complete Guide to Puducherry
+25	2026-12-02T06:20:00	ai-tech	AI & Tech	14-choosing-a-budget-smartphone-in-india-which-specs-really-matter.md	choosing-a-budget-smartphone-in-india-which-specs-really-matter	Choosing a Budget Smartphone in India: Which Specs Really Matter
+26	2026-12-02T06:25:00	business	Business	14-bootstrapping-vs-raising-funds-an-honest-comparison.md	bootstrapping-vs-raising-funds-an-honest-comparison	Bootstrapping vs Raising Funds: An Honest Comparison
+27	2026-12-02T06:30:00	food	Food	14-how-to-cook-rice-perfectly-every-time.md	how-to-cook-rice-perfectly-every-time	How to Cook Rice Perfectly Every Time
+28	2026-12-02T06:35:00	health-fitness	Health & Fitness	14-healthy-weight-loss-without-crash-diets.md	healthy-weight-loss-without-crash-diets	Healthy Weight Loss Without Crash Diets
+29	2026-12-02T06:40:00	style	Style	14-mens-skincare-for-oily-skin-and-humid-weather.md	mens-skincare-for-oily-skin-and-humid-weather	Men's Skincare for Oily Skin and Humid Weather
+30	2026-12-02T06:45:00	love-life	Love & Life	14-healing-after-a-breakup.md	healing-after-a-breakup	Healing After a Breakup
+31	2026-12-03T06:00:00	social-media	Social Media	14-growing-with-youtube-shorts.md	growing-with-youtube-shorts	Growing With YouTube Shorts
+32	2026-12-03T06:05:00	travel	Travel	14-goa-beyond-the-beaches.md	goa-beyond-the-beaches	Goa Beyond the Beaches
+33	2026-12-03T06:10:00	ai-tech	AI & Tech	15-password-managers-explained-why-you-need-one-and-how-to-start.md	password-managers-explained-why-you-need-one-and-how-to-start	Password Managers Explained: Why You Need One and How to Start
+34	2026-12-03T06:15:00	business	Business	15-managing-cash-flow-in-a-small-business.md	managing-cash-flow-in-a-small-business	Managing Cash Flow in a Small Business
+35	2026-12-03T06:20:00	food	Food	15-plant-based-protein-in-indian-food-a-complete-guide.md	plant-based-protein-in-indian-food-a-complete-guide	Plant-Based Protein in Indian Food: A Complete Guide
+36	2026-12-03T06:25:00	health-fitness	Health & Fitness	15-a-practical-guide-to-stretching-and-flexibility.md	a-practical-guide-to-stretching-and-flexibility	A Practical Guide to Stretching and Flexibility
+37	2026-12-03T06:30:00	style	Style	15-how-trousers-should-fit.md	how-trousers-should-fit	How Trousers Should Fit
+38	2026-12-03T06:35:00	love-life	Love & Life	15-setting-personal-goals-that-actually-stick.md	setting-personal-goals-that-actually-stick	Setting Personal Goals That Actually Stick
+39	2026-12-03T06:40:00	social-media	Social Media	15-instagram-captions-that-get-engagement.md	instagram-captions-that-get-engagement	Instagram Captions That Get Engagement
+40	2026-12-03T06:45:00	travel	Travel	15-exploring-hampi-a-first-timers-guide.md	exploring-hampi-a-first-timers-guide	Exploring Hampi: A First-Timer's Guide
+41	2026-12-04T06:00:00	ai-tech	AI & Tech	16-ai-image-generators-what-they-can-do-what-they-cant-and-the-ethics.md	ai-image-generators-what-they-can-do-what-they-cant-and-the-ethics	AI Image Generators: What They Can Do, What They Can't, and the Ethics
+42	2026-12-04T06:05:00	business	Business	16-hiring-your-first-employee-a-practical-guide.md	hiring-your-first-employee-a-practical-guide	Hiring Your First Employee: A Practical Guide
+43	2026-12-04T06:10:00	food	Food	16-how-to-make-chennai-style-filter-coffee-at-home.md	how-to-make-chennai-style-filter-coffee-at-home	How to Make Chennai-Style Filter Coffee at Home
+44	2026-12-04T06:15:00	health-fitness	Health & Fitness	16-swimming-for-fitness-getting-started.md	swimming-for-fitness-getting-started	Swimming for Fitness: Getting Started
+45	2026-12-04T06:20:00	style	Style	16-dressing-for-your-body-type.md	dressing-for-your-body-type	Dressing for Your Body Type
+46	2026-12-04T06:25:00	love-life	Love & Life	16-living-with-in-laws-peacefully.md	living-with-in-laws-peacefully	Living With In-Laws Peacefully
+47	2026-12-04T06:30:00	social-media	Social Media	16-how-to-use-hashtags-today.md	how-to-use-hashtags-today	How to Use Hashtags Today
+48	2026-12-04T06:35:00	travel	Travel	16-coorg-a-guide-to-coffee-country.md	coorg-a-guide-to-coffee-country	Coorg: A Guide to Coffee Country
+49	2026-12-04T06:40:00	ai-tech	AI & Tech	17-how-to-back-up-your-phone-and-photos-properly.md	how-to-back-up-your-phone-and-photos-properly	How to Back Up Your Phone and Photos Properly
+50	2026-12-04T06:45:00	business	Business	17-everyday-negotiation-skills-for-business-owners.md	everyday-negotiation-skills-for-business-owners	Everyday Negotiation Skills for Business Owners
+51	2026-12-05T06:00:00	food	Food	17-kitchen-hygiene-and-food-safety-at-home.md	kitchen-hygiene-and-food-safety-at-home	Kitchen Hygiene and Food Safety at Home
+52	2026-12-05T06:05:00	health-fitness	Health & Fitness	17-cycling-for-fitness-and-commuting-in-indian-cities.md	cycling-for-fitness-and-commuting-in-indian-cities	Cycling for Fitness and Commuting in Indian Cities
+53	2026-12-05T06:10:00	style	Style	17-a-mans-guide-to-indian-ethnic-wear.md	a-mans-guide-to-indian-ethnic-wear	A Man's Guide to Indian Ethnic Wear
+54	2026-12-05T06:15:00	love-life	Love & Life	17-parenting-teenagers-in-the-smartphone-age.md	parenting-teenagers-in-the-smartphone-age	Parenting Teenagers in the Smartphone Age
+55	2026-12-05T06:20:00	social-media	Social Media	17-creating-instagram-carousels-that-get-saved.md	creating-instagram-carousels-that-get-saved	Creating Instagram Carousels That Get Saved
+56	2026-12-05T06:25:00	travel	Travel	17-madurai-in-two-days.md	madurai-in-two-days	Madurai in Two Days
+57	2026-12-05T06:30:00	ai-tech	AI & Tech	18-building-your-first-website-without-coding.md	building-your-first-website-without-coding	Building Your First Website Without Coding
+58	2026-12-05T06:35:00	business	Business	18-customer-service-that-builds-loyalty.md	customer-service-that-builds-loyalty	Customer Service That Builds Loyalty
+59	2026-12-05T06:40:00	food	Food	18-how-to-reduce-food-waste-in-an-indian-kitchen.md	how-to-reduce-food-waste-in-an-indian-kitchen	How to Reduce Food Waste in an Indian Kitchen
+60	2026-12-05T06:45:00	health-fitness	Health & Fitness	18-recognising-burnout-and-what-to-do-about-it.md	recognising-burnout-and-what-to-do-about-it	Recognising Burnout and What to Do About It
+61	2026-12-06T06:00:00	style	Style	18-how-to-style-a-veshti-for-modern-occasions.md	how-to-style-a-veshti-for-modern-occasions	How to Style a Veshti for Modern Occasions
+62	2026-12-06T06:05:00	love-life	Love & Life	18-supporting-a-friend-through-mental-health-struggles.md	supporting-a-friend-through-mental-health-struggles	Supporting a Friend Through Mental Health Struggles
+63	2026-12-06T06:10:00	social-media	Social Media	18-social-media-analytics-for-beginners.md	social-media-analytics-for-beginners	Social Media Analytics for Beginners
+64	2026-12-06T06:15:00	travel	Travel	18-rameswaram-and-dhanushkodi-a-travel-guide.md	rameswaram-and-dhanushkodi-a-travel-guide	Rameswaram and Dhanushkodi: A Travel Guide
+65	2026-12-06T06:20:00	ai-tech	AI & Tech	19-ai-for-teachers-lesson-planning-feedback-and-fair-use.md	ai-for-teachers-lesson-planning-feedback-and-fair-use	AI for Teachers: Lesson Planning, Feedback and Fair Use
+66	2026-12-06T06:25:00	business	Business	19-starting-a-home-bakery-from-kitchen-to-customers.md	starting-a-home-bakery-from-kitchen-to-customers	Starting a Home Bakery: From Kitchen to Customers
+67	2026-12-06T06:30:00	food	Food	19-a-guide-to-indian-breads-roti-chapati-paratha-and-appam.md	a-guide-to-indian-breads-roti-chapati-paratha-and-appam	A Guide to Indian Breads: Roti, Chapati, Paratha and Appam
+68	2026-12-06T06:35:00	health-fitness	Health & Fitness	19-building-muscle-on-a-vegetarian-diet.md	building-muscle-on-a-vegetarian-diet	Building Muscle on a Vegetarian Diet
+69	2026-12-06T06:40:00	style	Style	19-choosing-and-wearing-fragrance.md	choosing-and-wearing-fragrance	Choosing and Wearing Fragrance
+70	2026-12-06T06:45:00	love-life	Love & Life	19-making-new-friends-after-25.md	making-new-friends-after-25	Making New Friends After 25
+71	2026-12-07T06:00:00	social-media	Social Media	19-collaborating-with-other-creators.md	collaborating-with-other-creators	Collaborating With Other Creators
+72	2026-12-07T06:05:00	travel	Travel	19-your-first-trip-to-the-andaman-islands.md	your-first-trip-to-the-andaman-islands	Your First Trip to the Andaman Islands
+73	2026-12-07T06:10:00	ai-tech	AI & Tech	20-two-factor-authentication-every-method-compared.md	two-factor-authentication-every-method-compared	Two-Factor Authentication: Every Method Compared
+74	2026-12-07T06:15:00	business	Business	20-msme-udyam-registration-explained-for-small-businesses.md	msme-udyam-registration-explained-for-small-businesses	MSME (Udyam) Registration Explained for Small Businesses
+75	2026-12-07T06:20:00	food	Food	20-healthy-evening-snacks-for-when-hunger-hits.md	healthy-evening-snacks-for-when-hunger-hits	Healthy Evening Snacks for When Hunger Hits
+76	2026-12-07T06:25:00	health-fitness	Health & Fitness	20-hydration-how-much-water-do-you-really-need.md	hydration-how-much-water-do-you-really-need	Hydration: How Much Water Do You Really Need?
+77	2026-12-07T06:30:00	style	Style	20-accessories-every-man-should-know-belts-bags-and-more.md	accessories-every-man-should-know-belts-bags-and-more	Accessories Every Man Should Know: Belts, Bags and More
+78	2026-12-07T06:35:00	love-life	Love & Life	20-staying-safe-on-dating-apps.md	staying-safe-on-dating-apps	Staying Safe on Dating Apps
+79	2026-12-07T06:40:00	social-media	Social Media	20-brand-deals-pricing-contracts-and-red-flags.md	brand-deals-pricing-contracts-and-red-flags	Brand Deals: Pricing, Contracts and Red Flags
+80	2026-12-07T06:45:00	travel	Travel	20-rajasthan-for-first-timers-planning-a-circuit.md	rajasthan-for-first-timers-planning-a-circuit	Rajasthan for First-Timers: Planning a Circuit
+81	2026-12-08T06:00:00	ai-tech	AI & Tech	21-buying-an-electric-scooter-in-india-the-tech-guide.md	buying-an-electric-scooter-in-india-the-tech-guide	Buying an Electric Scooter in India: The Tech Guide
+82	2026-12-08T06:05:00	business	Business	21-how-to-price-a-product-costs-margins-and-psychology.md	how-to-price-a-product-costs-margins-and-psychology	How to Price a Product: Costs, Margins and Psychology
+83	2026-12-08T06:10:00	food	Food	21-cooking-for-one-simple-indian-meals-that-dont-get-boring.md	cooking-for-one-simple-indian-meals-that-dont-get-boring	Cooking for One: Simple Indian Meals That Don't Get Boring
+84	2026-12-08T06:15:00	health-fitness	Health & Fitness	21-getting-fit-after-40.md	getting-fit-after-40	Getting Fit After 40
+85	2026-12-08T06:20:00	style	Style	21-the-shoes-every-man-needs.md	the-shoes-every-man-needs	The Shoes Every Man Needs
+86	2026-12-08T06:25:00	love-life	Love & Life	21-first-date-ideas-that-arent-boring.md	first-date-ideas-that-arent-boring	First Date Ideas That Aren't Boring
+87	2026-12-08T06:30:00	social-media	Social Media	21-handling-trolls-and-negative-comments.md	handling-trolls-and-negative-comments	Handling Trolls and Negative Comments
+88	2026-12-08T06:35:00	travel	Travel	21-himachal-pradesh-for-beginners.md	himachal-pradesh-for-beginners	Himachal Pradesh for Beginners
+89	2026-12-08T06:40:00	ai-tech	AI & Tech	22-is-learning-to-code-still-worth-it-in-the-age-of-ai.md	is-learning-to-code-still-worth-it-in-the-age-of-ai	Is Learning to Code Still Worth It in the Age of AI?
+90	2026-12-08T06:45:00	business	Business	22-building-a-simple-sales-process-for-a-small-business.md	building-a-simple-sales-process-for-a-small-business	Building a Simple Sales Process for a Small Business
+91	2026-12-09T06:00:00	food	Food	22-traditional-tamil-breakfasts-explained.md	traditional-tamil-breakfasts-explained	Traditional Tamil Breakfasts Explained
+92	2026-12-09T06:05:00	health-fitness	Health & Fitness	22-strength-training-for-women-busting-the-myths.md	strength-training-for-women-busting-the-myths	Strength Training for Women: Busting the Myths
+93	2026-12-09T06:10:00	style	Style	22-monsoon-style-dressing-for-rainy-days.md	monsoon-style-dressing-for-rainy-days	Monsoon Style: Dressing for Rainy Days
+94	2026-12-09T06:15:00	love-life	Love & Life	22-the-first-year-of-marriage.md	the-first-year-of-marriage	The First Year of Marriage
+95	2026-12-09T06:20:00	social-media	Social Media	22-social-media-marketing-for-restaurants.md	social-media-marketing-for-restaurants	Social Media Marketing for Restaurants
+96	2026-12-09T06:25:00	travel	Travel	22-preparing-for-a-ladakh-trip.md	preparing-for-a-ladakh-trip	Preparing for a Ladakh Trip
+97	2026-12-09T06:30:00	ai-tech	AI & Tech	23-voice-assistants-and-ai-in-indian-languages.md	voice-assistants-and-ai-in-indian-languages	Voice Assistants and AI in Indian Languages
+98	2026-12-09T06:35:00	business	Business	23-franchise-or-your-own-brand-an-honest-comparison.md	franchise-or-your-own-brand-an-honest-comparison	Franchise or Your Own Brand? An Honest Comparison
+99	2026-12-09T06:40:00	food	Food	23-how-to-make-paneer-and-curd-at-home.md	how-to-make-paneer-and-curd-at-home	How to Make Paneer and Curd at Home
+100	2026-12-09T06:45:00	health-fitness	Health & Fitness	23-healthy-habits-for-night-shift-workers.md	healthy-habits-for-night-shift-workers	Healthy Habits for Night Shift Workers
+101	2026-12-10T06:00:00	style	Style	23-winter-layering-in-indian-cities.md	winter-layering-in-indian-cities	Winter Layering in Indian Cities
+102	2026-12-10T06:05:00	love-life	Love & Life	23-managing-family-expectations.md	managing-family-expectations	Managing Family Expectations
+103	2026-12-10T06:10:00	social-media	Social Media	23-linkedin-content-for-working-professionals.md	linkedin-content-for-working-professionals	LinkedIn Content for Working Professionals
+104	2026-12-10T06:15:00	travel	Travel	23-visiting-varanasi-for-the-first-time.md	visiting-varanasi-for-the-first-time	Visiting Varanasi for the First Time
+105	2026-12-10T06:20:00	ai-tech	AI & Tech	24-how-to-speed-up-an-old-laptop-without-buying-a-new-one.md	how-to-speed-up-an-old-laptop-without-buying-a-new-one	How to Speed Up an Old Laptop Without Buying a New One
+106	2026-12-10T06:25:00	business	Business	24-how-to-run-a-successful-pop-up-or-flea-market-stall.md	how-to-run-a-successful-pop-up-or-flea-market-stall	How to Run a Successful Pop-Up or Flea Market Stall
+107	2026-12-10T06:30:00	food	Food	24-one-pot-meals-for-busy-weeknights.md	one-pot-meals-for-busy-weeknights	One-Pot Meals for Busy Weeknights
+108	2026-12-10T06:35:00	health-fitness	Health & Fitness	24-preventing-lower-back-pain.md	preventing-lower-back-pain	Preventing Lower Back Pain
+109	2026-12-10T06:40:00	style	Style	24-smart-casual-explained.md	smart-casual-explained	Smart Casual Explained
+110	2026-12-10T06:45:00	love-life	Love & Life	24-loneliness-inside-a-relationship.md	loneliness-inside-a-relationship	Loneliness Inside a Relationship
+111	2026-12-11T06:00:00	social-media	Social Media	24-building-a-community-on-whatsapp-and-telegram.md	building-a-community-on-whatsapp-and-telegram	Building a Community on WhatsApp and Telegram
+112	2026-12-11T06:05:00	travel	Travel	24-an-introduction-to-travelling-in-northeast-india.md	an-introduction-to-travelling-in-northeast-india	An Introduction to Travelling in Northeast India
+113	2026-12-11T06:10:00	ai-tech	AI & Tech	25-cloud-storage-compared-google-drive-onedrive-icloud-and-more.md	cloud-storage-compared-google-drive-onedrive-icloud-and-more	Cloud Storage Compared: Google Drive, OneDrive, iCloud and More
+114	2026-12-11T06:15:00	business	Business	25-email-marketing-for-small-businesses.md	email-marketing-for-small-businesses	Email Marketing for Small Businesses
+115	2026-12-11T06:20:00	food	Food	25-the-many-biryanis-of-india-a-guide-to-regional-styles.md	the-many-biryanis-of-india-a-guide-to-regional-styles	The Many Biryanis of India: A Guide to Regional Styles
+116	2026-12-11T06:25:00	health-fitness	Health & Fitness	25-keeping-your-knees-healthy-for-life.md	keeping-your-knees-healthy-for-life	Keeping Your Knees Healthy for Life
+117	2026-12-11T06:30:00	style	Style	25-formal-dress-codes-decoded.md	formal-dress-codes-decoded	Formal Dress Codes Decoded
+118	2026-12-11T06:35:00	love-life	Love & Life	25-coping-with-grief-and-loss.md	coping-with-grief-and-loss	Coping With Grief and Loss
+119	2026-12-11T06:40:00	social-media	Social Media	25-growing-a-facebook-page-today.md	growing-a-facebook-page-today	Growing a Facebook Page Today
+120	2026-12-11T06:45:00	travel	Travel	25-mysuru-palaces-gardens-and-more.md	mysuru-palaces-gardens-and-more	Mysuru: Palaces, Gardens and More
+121	2026-12-12T06:00:00	ai-tech	AI & Tech	26-5g-in-india-what-it-really-changes-for-you.md	5g-in-india-what-it-really-changes-for-you	5G in India: What It Really Changes for You
+122	2026-12-12T06:05:00	business	Business	26-google-business-profile-how-to-get-found-locally.md	google-business-profile-how-to-get-found-locally	Google Business Profile: How to Get Found Locally
+123	2026-12-12T06:10:00	food	Food	26-choosing-cooking-oils-what-you-should-know.md	choosing-cooking-oils-what-you-should-know	Choosing Cooking Oils: What You Should Know
+124	2026-12-12T06:15:00	health-fitness	Health & Fitness	26-a-4-week-home-workout-plan-with-no-equipment.md	a-4-week-home-workout-plan-with-no-equipment	A 4-Week Home Workout Plan With No Equipment
+125	2026-12-12T06:20:00	style	Style	26-beard-styles-and-maintenance.md	beard-styles-and-maintenance	Beard Styles and Maintenance
+126	2026-12-12T06:25:00	love-life	Love & Life	26-planning-a-wedding-without-debt.md	planning-a-wedding-without-debt	Planning a Wedding Without Debt
+127	2026-12-12T06:30:00	social-media	Social Media	26-repurposing-content-across-platforms.md	repurposing-content-across-platforms	Repurposing Content Across Platforms
+128	2026-12-12T06:35:00	travel	Travel	26-wildlife-safaris-in-india-a-beginners-guide.md	wildlife-safaris-in-india-a-beginners-guide	Wildlife Safaris in India: A Beginner's Guide
+129	2026-12-12T06:40:00	ai-tech	AI & Tech	27-ai-and-jobs-the-skills-that-stay-valuable.md	ai-and-jobs-the-skills-that-stay-valuable	AI and Jobs: The Skills That Stay Valuable
+130	2026-12-12T06:45:00	business	Business	27-time-management-for-entrepreneurs.md	time-management-for-entrepreneurs	Time Management for Entrepreneurs
+131	2026-12-13T06:00:00	food	Food	27-monsoon-comfort-food-made-a-little-lighter.md	monsoon-comfort-food-made-a-little-lighter	Monsoon Comfort Food, Made a Little Lighter
+132	2026-12-13T06:05:00	health-fitness	Health & Fitness	27-understanding-blood-pressure.md	understanding-blood-pressure	Understanding Blood Pressure
+133	2026-12-13T06:10:00	style	Style	27-hair-care-for-indian-hair.md	hair-care-for-indian-hair	Hair Care for Indian Hair
+134	2026-12-13T06:15:00	love-life	Love & Life	27-work-life-balance-that-actually-works.md	work-life-balance-that-actually-works	Work-Life Balance That Actually Works
+135	2026-12-13T06:20:00	social-media	Social Media	27-editing-videos-on-your-phone.md	editing-videos-on-your-phone	Editing Videos on Your Phone
+136	2026-12-13T06:25:00	travel	Travel	27-kerala-backwaters-and-houseboats-a-practical-guide.md	kerala-backwaters-and-houseboats-a-practical-guide	Kerala Backwaters and Houseboats: A Practical Guide
+137	2026-12-13T06:30:00	ai-tech	AI & Tech	28-how-recommendation-algorithms-shape-what-you-see.md	how-recommendation-algorithms-shape-what-you-see	How Recommendation Algorithms Shape What You See
+138	2026-12-13T06:35:00	business	Business	28-side-hustles-that-fit-around-a-9-to-5-job.md	side-hustles-that-fit-around-a-9-to-5-job	Side Hustles That Fit Around a 9-to-5 Job
+139	2026-12-13T06:40:00	food	Food	28-traditional-summer-coolers-from-across-india.md	traditional-summer-coolers-from-across-india	Traditional Summer Coolers From Across India
+140	2026-12-13T06:45:00	health-fitness	Health & Fitness	28-gut-health-basics.md	gut-health-basics	Gut Health Basics
+141	2026-12-14T06:00:00	style	Style	28-style-tips-for-shorter-men.md	style-tips-for-shorter-men	Style Tips for Shorter Men
+142	2026-12-14T06:05:00	love-life	Love & Life	28-a-practical-gratitude-practice.md	a-practical-gratitude-practice	A Practical Gratitude Practice
+143	2026-12-14T06:10:00	social-media	Social Media	28-lighting-and-audio-for-creators-on-a-budget.md	lighting-and-audio-for-creators-on-a-budget	Lighting and Audio for Creators on a Budget
+144	2026-12-14T06:15:00	travel	Travel	28-budget-international-trips-from-india.md	budget-international-trips-from-india	Budget International Trips From India
+145	2026-12-14T06:20:00	ai-tech	AI & Tech	29-spreadsheets-for-everyday-life-a-beginners-guide.md	spreadsheets-for-everyday-life-a-beginners-guide	Spreadsheets for Everyday Life: A Beginner's Guide
+146	2026-12-14T06:25:00	business	Business	29-mistakes-first-time-founders-make-and-how-to-avoid-them.md	mistakes-first-time-founders-make-and-how-to-avoid-them	Mistakes First-Time Founders Make (and How to Avoid Them)
+147	2026-12-14T06:30:00	food	Food	29-festival-cooking-without-burning-out.md	festival-cooking-without-burning-out	Festival Cooking Without Burning Out
+148	2026-12-14T06:35:00	health-fitness	Health & Fitness	29-rest-days-and-recovery-why-they-matter.md	rest-days-and-recovery-why-they-matter	Rest Days and Recovery: Why They Matter
+149	2026-12-14T06:40:00	style	Style	29-style-tips-for-big-and-tall-men.md	style-tips-for-big-and-tall-men	Style Tips for Big and Tall Men
+150	2026-12-14T06:45:00	love-life	Love & Life	29-dealing-with-jealousy.md	dealing-with-jealousy	Dealing With Jealousy
+151	2026-12-15T06:00:00	social-media	Social Media	29-storytelling-on-social-media.md	storytelling-on-social-media	Storytelling on Social Media
+152	2026-12-15T06:05:00	travel	Travel	29-visa-basics-for-indian-travellers.md	visa-basics-for-indian-travellers	Visa Basics for Indian Travellers
+153	2026-12-15T06:10:00	ai-tech	AI & Tech	30-smartwatch-or-fitness-band-which-one-is-right-for-you.md	smartwatch-or-fitness-band-which-one-is-right-for-you	Smartwatch or Fitness Band: Which One Is Right for You?
+154	2026-12-15T06:15:00	business	Business	30-how-to-invoice-properly-and-get-paid-on-time.md	how-to-invoice-properly-and-get-paid-on-time	How to Invoice Properly and Get Paid on Time
+155	2026-12-15T06:20:00	food	Food	30-baking-basics-without-an-oven.md	baking-basics-without-an-oven	Baking Basics Without an Oven
+156	2026-12-15T06:25:00	health-fitness	Health & Fitness	30-bodyweight-exercise-form-guide.md	bodyweight-exercise-form-guide	Bodyweight Exercise Form Guide
+157	2026-12-15T06:30:00	style	Style	30-colour-combination-rules-for-mens-outfits.md	colour-combination-rules-for-mens-outfits	Colour Combination Rules for Men's Outfits
+158	2026-12-15T06:35:00	love-life	Love & Life	30-healthy-boundaries-with-friends.md	healthy-boundaries-with-friends	Healthy Boundaries With Friends
+159	2026-12-15T06:40:00	social-media	Social Media	30-building-a-social-media-content-calendar.md	building-a-social-media-content-calendar	Building a Social Media Content Calendar
+160	2026-12-15T06:45:00	travel	Travel	30-travel-insurance-explained.md	travel-insurance-explained	Travel Insurance Explained
+161	2026-12-16T06:00:00	ai-tech	AI & Tech	31-how-to-use-ai-to-learn-a-new-language.md	how-to-use-ai-to-learn-a-new-language	How to Use AI to Learn a New Language
+162	2026-12-16T06:05:00	business	Business	31-creating-a-brand-name-and-logo-on-a-budget.md	creating-a-brand-name-and-logo-on-a-budget	Creating a Brand Name and Logo on a Budget
+163	2026-12-16T06:10:00	food	Food	31-a-guide-to-lentils-and-dals-varieties-and-how-to-cook-them.md	a-guide-to-lentils-and-dals-varieties-and-how-to-cook-them	A Guide to Lentils and Dals: Varieties and How to Cook Them
+164	2026-12-16T06:15:00	health-fitness	Health & Fitness	31-managing-anxiety-with-daily-habits.md	managing-anxiety-with-daily-habits	Managing Anxiety With Daily Habits
+165	2026-12-16T06:20:00	style	Style	31-wearing-patterns-and-prints-with-confidence.md	wearing-patterns-and-prints-with-confidence	Wearing Patterns and Prints With Confidence
+166	2026-12-16T06:25:00	love-life	Love & Life	31-caring-for-ageing-parents.md	caring-for-ageing-parents	Caring for Ageing Parents
+167	2026-12-16T06:30:00	social-media	Social Media	31-influencer-disclosure-rules-in-india.md	influencer-disclosure-rules-in-india	Influencer Disclosure Rules in India
+168	2026-12-16T06:35:00	travel	Travel	31-planning-a-road-trip-in-india.md	planning-a-road-trip-in-india	Planning a Road Trip in India
+169	2026-12-16T06:40:00	ai-tech	AI & Tech	32-your-data-privacy-rights-in-india-a-plain-guide.md	your-data-privacy-rights-in-india-a-plain-guide	Your Data Privacy Rights in India: A Plain Guide
+170	2026-12-16T06:45:00	business	Business	32-profit-vs-revenue-vs-cash-understanding-the-numbers.md	profit-vs-revenue-vs-cash-understanding-the-numbers	Profit vs Revenue vs Cash: Understanding the Numbers
+171	2026-12-17T06:00:00	food	Food	32-eating-well-during-exam-season.md	eating-well-during-exam-season	Eating Well During Exam Season
+172	2026-12-17T06:05:00	health-fitness	Health & Fitness	32-digital-eye-strain-protecting-your-eyes-from-screens.md	digital-eye-strain-protecting-your-eyes-from-screens	Digital Eye Strain: Protecting Your Eyes From Screens
+173	2026-12-17T06:10:00	style	Style	32-the-complete-denim-guide.md	the-complete-denim-guide	The Complete Denim Guide
+174	2026-12-17T06:15:00	love-life	Love & Life	32-sibling-relationships-in-adulthood.md	sibling-relationships-in-adulthood	Sibling Relationships in Adulthood
+175	2026-12-17T06:20:00	social-media	Social Media	32-copyright-and-music-on-social-media.md	copyright-and-music-on-social-media	Copyright and Music on Social Media
+176	2026-12-17T06:25:00	travel	Travel	32-overnight-bus-travel-in-india.md	overnight-bus-travel-in-india	Overnight Bus Travel in India
+177	2026-12-17T06:30:00	ai-tech	AI & Tech	33-home-wi-fi-fixes-for-faster-more-reliable-internet.md	home-wi-fi-fixes-for-faster-more-reliable-internet	Home Wi-Fi Fixes for Faster, More Reliable Internet
+178	2026-12-17T06:35:00	business	Business	33-starting-a-business-with-a-friend-how-to-do-it-safely.md	starting-a-business-with-a-friend-how-to-do-it-safely	Starting a Business With a Friend: How to Do It Safely
+179	2026-12-17T06:40:00	food	Food	33-the-kerala-sadya-explained.md	the-kerala-sadya-explained	The Kerala Sadya Explained
+180	2026-12-17T06:45:00	health-fitness	Health & Fitness	33-healthy-habits-for-students.md	healthy-habits-for-students	Healthy Habits for Students
+181	2026-12-18T06:00:00	style	Style	33-khadi-and-handloom-wearing-indian-fabrics-today.md	khadi-and-handloom-wearing-indian-fabrics-today	Khadi and Handloom: Wearing Indian Fabrics Today
+182	2026-12-18T06:05:00	love-life	Love & Life	33-how-to-stop-overthinking.md	how-to-stop-overthinking	How to Stop Overthinking
+183	2026-12-18T06:10:00	social-media	Social Media	33-instagram-stories-that-keep-people-watching.md	instagram-stories-that-keep-people-watching	Instagram Stories That Keep People Watching
+184	2026-12-18T06:15:00	travel	Travel	33-camping-in-india-a-beginners-guide.md	camping-in-india-a-beginners-guide	Camping in India: A Beginner's Guide
+185	2026-12-18T06:20:00	ai-tech	AI & Tech	34-free-open-source-software-worth-using.md	free-open-source-software-worth-using	Free Open-Source Software Worth Using
+186	2026-12-18T06:25:00	business	Business	34-selling-on-online-marketplaces-a-beginners-guide.md	selling-on-online-marketplaces-a-beginners-guide	Selling on Online Marketplaces: A Beginner's Guide
+187	2026-12-18T06:30:00	food	Food	34-buying-and-cooking-seafood-a-guide-for-coastal-cities.md	buying-and-cooking-seafood-a-guide-for-coastal-cities	Buying and Cooking Seafood: A Guide for Coastal Cities
+188	2026-12-18T06:35:00	health-fitness	Health & Fitness	34-sports-injuries-prevention-and-first-aid.md	sports-injuries-prevention-and-first-aid	Sports Injuries: Prevention and First Aid
+189	2026-12-18T06:40:00	style	Style	34-clothing-care-and-laundry-guide.md	clothing-care-and-laundry-guide	Clothing Care and Laundry Guide
+190	2026-12-18T06:45:00	love-life	Love & Life	34-self-care-without-spending-money.md	self-care-without-spending-money	Self-Care Without Spending Money
+191	2026-12-19T06:00:00	social-media	Social Media	34-going-live-a-guide-to-live-streaming.md	going-live-a-guide-to-live-streaming	Going Live: A Guide to Live Streaming
+192	2026-12-19T06:05:00	travel	Travel	34-trekking-for-beginners-in-india.md	trekking-for-beginners-in-india	Trekking for Beginners in India
+193	2026-12-19T06:10:00	ai-tech	AI & Tech	35-ai-hallucinations-why-chatbots-make-things-up-and-how-to-check.md	ai-hallucinations-why-chatbots-make-things-up-and-how-to-check	AI Hallucinations: Why Chatbots Make Things Up and How to Check
+194	2026-12-19T06:15:00	business	Business	35-how-to-start-a-small-tuition-or-coaching-centre.md	how-to-start-a-small-tuition-or-coaching-centre	How to Start a Small Tuition or Coaching Centre
+195	2026-12-19T06:20:00	food	Food	35-eating-healthy-while-travelling.md	eating-healthy-while-travelling	Eating Healthy While Travelling
+196	2026-12-19T06:25:00	health-fitness	Health & Fitness	35-meditation-for-beginners-a-practical-start.md	meditation-for-beginners-a-practical-start	Meditation for Beginners: A Practical Start
+197	2026-12-19T06:30:00	style	Style	35-building-a-travel-wardrobe.md	building-a-travel-wardrobe	Building a Travel Wardrobe
+198	2026-12-19T06:35:00	love-life	Love & Life	35-journaling-for-clarity.md	journaling-for-clarity	Journaling for Clarity
+199	2026-12-19T06:40:00	social-media	Social Media	35-pinterest-for-indian-creators-and-businesses.md	pinterest-for-indian-creators-and-businesses	Pinterest for Indian Creators and Businesses
+200	2026-12-19T06:45:00	travel	Travel	35-travel-photography-tips.md	travel-photography-tips	Travel Photography Tips
+201	2026-12-20T06:00:00	ai-tech	AI & Tech	36-buying-a-refurbished-phone-or-laptop-safely.md	buying-a-refurbished-phone-or-laptop-safely	Buying a Refurbished Phone or Laptop Safely
+202	2026-12-20T06:05:00	business	Business	36-export-basics-for-small-indian-sellers.md	export-basics-for-small-indian-sellers	Export Basics for Small Indian Sellers
+203	2026-12-20T06:10:00	food	Food	36-indian-pickles-varieties-history-and-safe-storage.md	indian-pickles-varieties-history-and-safe-storage	Indian Pickles: Varieties, History and Safe Storage
+204	2026-12-20T06:15:00	health-fitness	Health & Fitness	36-vitamin-d-and-sunshine-what-indians-should-know.md	vitamin-d-and-sunshine-what-indians-should-know	Vitamin D and Sunshine: What Indians Should Know
+205	2026-12-20T06:20:00	style	Style	36-college-style-on-a-budget.md	college-style-on-a-budget	College Style on a Budget
+206	2026-12-20T06:25:00	love-life	Love & Life	36-rebuilding-trust-after-a-fight.md	rebuilding-trust-after-a-fight	Rebuilding Trust After a Fight
+207	2026-12-20T06:30:00	social-media	Social Media	36-threads-and-x-text-based-social-media-today.md	threads-and-x-text-based-social-media-today	Threads and X: Text-Based Social Media Today
+208	2026-12-20T06:35:00	travel	Travel	36-travelling-with-young-kids.md	travelling-with-young-kids	Travelling With Young Kids
+209	2026-12-20T06:40:00	ai-tech	AI & Tech	37-the-creators-tech-toolkit-recording-editing-and-sharing.md	the-creators-tech-toolkit-recording-editing-and-sharing	The Creator's Tech Toolkit: Recording, Editing and Sharing
+210	2026-12-20T06:45:00	business	Business	37-managing-a-remote-team-well.md	managing-a-remote-team-well	Managing a Remote Team Well
+211	2026-12-21T06:00:00	food	Food	37-smart-grocery-shopping-on-a-budget.md	smart-grocery-shopping-on-a-budget	Smart Grocery Shopping on a Budget
+212	2026-12-21T06:05:00	health-fitness	Health & Fitness	37-fitness-for-busy-parents.md	fitness-for-busy-parents	Fitness for Busy Parents
+213	2026-12-21T06:10:00	style	Style	37-what-to-wear-to-a-job-interview.md	what-to-wear-to-a-job-interview	What to Wear to a Job Interview
+214	2026-12-21T06:15:00	love-life	Love & Life	37-love-languages-in-everyday-life.md	love-languages-in-everyday-life	Love Languages in Everyday Life
+215	2026-12-21T06:20:00	social-media	Social Media	37-avoiding-creator-burnout.md	avoiding-creator-burnout	Avoiding Creator Burnout
+216	2026-12-21T06:25:00	travel	Travel	37-food-tourism-in-india.md	food-tourism-in-india	Food Tourism in India
+217	2026-12-21T06:30:00	ai-tech	AI & Tech	38-how-rooftop-solar-works-for-indian-homes.md	how-rooftop-solar-works-for-indian-homes	How Rooftop Solar Works for Indian Homes
+218	2026-12-21T06:35:00	business	Business	38-habits-of-a-productive-workday-for-business-owners.md	habits-of-a-productive-workday-for-business-owners	Habits of a Productive Workday for Business Owners
+219	2026-12-21T06:40:00	food	Food	38-a-week-of-vegetarian-meals-a-simple-indian-plan.md	a-week-of-vegetarian-meals-a-simple-indian-plan	A Week of Vegetarian Meals: A Simple Indian Plan
+220	2026-12-21T06:45:00	health-fitness	Health & Fitness	38-badminton-for-fitness.md	badminton-for-fitness	Badminton for Fitness
+221	2026-12-22T06:00:00	style	Style	38-festive-dressing-for-diwali-pongal-and-eid.md	festive-dressing-for-diwali-pongal-and-eid	Festive Dressing for Diwali, Pongal and Eid
+222	2026-12-22T06:05:00	love-life	Love & Life	38-when-your-friends-start-getting-married.md	when-your-friends-start-getting-married	When Your Friends Start Getting Married
+223	2026-12-22T06:10:00	social-media	Social Media	38-starting-a-podcast-in-india.md	starting-a-podcast-in-india	Starting a Podcast in India
+224	2026-12-22T06:15:00	travel	Travel	38-travel-money-cash-cards-and-forex.md	travel-money-cash-cards-and-forex	Travel Money: Cash, Cards and Forex
+225	2026-12-22T06:20:00	ai-tech	AI & Tech	39-writing-better-emails-with-ai-without-sounding-like-a-robot.md	writing-better-emails-with-ai-without-sounding-like-a-robot	Writing Better Emails With AI Without Sounding Like a Robot
+226	2026-12-22T06:25:00	business	Business	39-public-speaking-for-business-owners.md	public-speaking-for-business-owners	Public Speaking for Business Owners
+227	2026-12-22T06:30:00	food	Food	39-rasam-and-beyond-indian-style-soups.md	rasam-and-beyond-indian-style-soups	Rasam and Beyond: Indian-Style Soups
+228	2026-12-22T06:35:00	health-fitness	Health & Fitness	39-setting-up-an-ergonomic-workspace.md	setting-up-an-ergonomic-workspace	Setting Up an Ergonomic Workspace
+229	2026-12-22T06:40:00	style	Style	39-choosing-sunglasses-for-your-face-shape.md	choosing-sunglasses-for-your-face-shape	Choosing Sunglasses for Your Face Shape
+230	2026-12-22T06:45:00	love-life	Love & Life	39-socialising-as-an-introvert.md	socialising-as-an-introvert	Socialising as an Introvert
+231	2026-12-23T06:00:00	social-media	Social Media	39-social-media-for-ngos-and-causes.md	social-media-for-ngos-and-causes	Social Media for NGOs and Causes
+232	2026-12-23T06:05:00	travel	Travel	39-airport-tips-for-first-time-flyers.md	airport-tips-for-first-time-flyers	Airport Tips for First-Time Flyers
+233	2026-12-23T06:10:00	ai-tech	AI & Tech	40-kids-and-screens-parental-controls-that-actually-work.md	kids-and-screens-parental-controls-that-actually-work	Kids and Screens: Parental Controls That Actually Work
+234	2026-12-23T06:15:00	business	Business	40-how-to-collect-and-use-customer-feedback.md	how-to-collect-and-use-customer-feedback	How to Collect and Use Customer Feedback
+235	2026-12-23T06:20:00	food	Food	40-picky-eaters-practical-strategies-for-parents.md	picky-eaters-practical-strategies-for-parents	Picky Eaters: Practical Strategies for Parents
+236	2026-12-23T06:25:00	health-fitness	Health & Fitness	40-thyroid-health-basics.md	thyroid-health-basics	Thyroid Health Basics
+237	2026-12-23T06:30:00	style	Style	40-gym-wear-and-athleisure-done-right.md	gym-wear-and-athleisure-done-right	Gym Wear and Athleisure Done Right
+238	2026-12-23T06:35:00	love-life	Love & Life	40-handling-criticism-well.md	handling-criticism-well	Handling Criticism Well
+239	2026-12-23T06:40:00	social-media	Social Media	40-personal-safety-for-creators.md	personal-safety-for-creators	Personal Safety for Creators
+240	2026-12-23T06:45:00	travel	Travel	40-hidden-gems-of-tamil-nadu.md	hidden-gems-of-tamil-nadu	Hidden Gems of Tamil Nadu
+241	2026-12-24T06:00:00	ai-tech	AI & Tech	41-cybersecurity-basics-for-small-offices-and-shops.md	cybersecurity-basics-for-small-offices-and-shops	Cybersecurity Basics for Small Offices and Shops
+242	2026-12-24T06:05:00	business	Business	41-inventory-management-for-small-shops.md	inventory-management-for-small-shops	Inventory Management for Small Shops
+243	2026-12-24T06:10:00	food	Food	41-chutneys-and-podis-south-indian-flavour-boosters.md	chutneys-and-podis-south-indian-flavour-boosters	Chutneys and Podis: South Indian Flavour Boosters
+244	2026-12-24T06:15:00	health-fitness	Health & Fitness	41-building-a-healthy-morning-routine.md	building-a-healthy-morning-routine	Building a Healthy Morning Routine
+245	2026-12-24T06:20:00	style	Style	41-mens-jewellery-how-to-wear-it-well.md	mens-jewellery-how-to-wear-it-well	Men's Jewellery: How to Wear It Well
+246	2026-12-24T06:25:00	love-life	Love & Life	41-keeping-the-spark-alive-in-a-long-relationship.md	keeping-the-spark-alive-in-a-long-relationship	Keeping the Spark Alive in a Long Relationship
+247	2026-12-24T06:30:00	social-media	Social Media	41-ai-tools-for-content-creators.md	ai-tools-for-content-creators	AI Tools for Content Creators
+248	2026-12-24T06:35:00	travel	Travel	41-a-visitors-guide-to-chennai.md	a-visitors-guide-to-chennai	A Visitor's Guide to Chennai
+249	2026-12-24T06:40:00	ai-tech	AI & Tech	42-ai-in-healthcare-what-is-real-today-and-what-is-hype.md	ai-in-healthcare-what-is-real-today-and-what-is-hype	AI in Healthcare: What Is Real Today and What Is Hype
+250	2026-12-24T06:45:00	business	Business	42-starting-a-photography-business-in-india.md	starting-a-photography-business-in-india	Starting a Photography Business in India
+251	2026-12-25T06:00:00	food	Food	42-leftover-makeovers-new-meals-from-yesterdays-food.md	leftover-makeovers-new-meals-from-yesterdays-food	Leftover Makeovers: New Meals From Yesterday's Food
+252	2026-12-25T06:05:00	health-fitness	Health & Fitness	42-calisthenics-progressions-from-beginner-to-strong.md	calisthenics-progressions-from-beginner-to-strong	Calisthenics Progressions: From Beginner to Strong
+253	2026-12-25T06:10:00	style	Style	42-dealing-with-dark-circles-and-tired-skin.md	dealing-with-dark-circles-and-tired-skin	Dealing With Dark Circles and Tired Skin
+254	2026-12-25T06:15:00	love-life	Love & Life	42-preparing-to-become-a-parent.md	preparing-to-become-a-parent	Preparing to Become a Parent
+255	2026-12-25T06:20:00	social-media	Social Media	42-paid-social-ads-for-beginners.md	paid-social-ads-for-beginners	Paid Social Ads for Beginners
+256	2026-12-25T06:25:00	travel	Travel	42-indian-festivals-worth-travelling-for.md	indian-festivals-worth-travelling-for	Indian Festivals Worth Travelling For
+257	2026-12-25T06:30:00	ai-tech	AI & Tech	43-online-courses-and-certificates-that-employers-actually-value.md	online-courses-and-certificates-that-employers-actually-value	Online Courses and Certificates That Employers Actually Value
+258	2026-12-25T06:35:00	business	Business	43-social-enterprises-doing-good-and-making-money.md	social-enterprises-doing-good-and-making-money	Social Enterprises: Doing Good and Making Money
+259	2026-12-25T06:40:00	food	Food	43-understanding-calories-without-obsessing-over-them.md	understanding-calories-without-obsessing-over-them	Understanding Calories Without Obsessing Over Them
+260	2026-12-25T06:45:00	health-fitness	Health & Fitness	43-healthy-ageing-balance-and-mobility.md	healthy-ageing-balance-and-mobility	Healthy Ageing: Balance and Mobility
+261	2026-12-26T06:00:00	style	Style	43-the-complete-shaving-guide.md	the-complete-shaving-guide	The Complete Shaving Guide
+262	2026-12-26T06:05:00	love-life	Love & Life	43-living-alone-and-loving-it.md	living-alone-and-loving-it	Living Alone and Loving It
+263	2026-12-26T06:10:00	social-media	Social Media	43-creating-content-in-regional-languages.md	creating-content-in-regional-languages	Creating Content in Regional Languages
+264	2026-12-26T06:15:00	travel	Travel	43-beach-safety-in-india.md	beach-safety-in-india	Beach Safety in India
+265	2026-12-26T06:20:00	ai-tech	AI & Tech	44-voice-typing-and-dictation-write-faster-on-phone-and-pc.md	voice-typing-and-dictation-write-faster-on-phone-and-pc	Voice Typing and Dictation: Write Faster on Phone and PC
+266	2026-12-26T06:25:00	business	Business	44-business-insurance-basics-for-small-businesses.md	business-insurance-basics-for-small-businesses	Business Insurance Basics for Small Businesses
+267	2026-12-26T06:30:00	food	Food	44-coconut-in-south-indian-cooking.md	coconut-in-south-indian-cooking	Coconut in South Indian Cooking
+268	2026-12-26T06:35:00	health-fitness	Health & Fitness	44-breaking-through-a-fitness-plateau.md	breaking-through-a-fitness-plateau	Breaking Through a Fitness Plateau
+269	2026-12-26T06:40:00	style	Style	44-working-with-a-tailor-a-practical-guide.md	working-with-a-tailor-a-practical-guide	Working With a Tailor: A Practical Guide
+270	2026-12-26T06:45:00	love-life	Love & Life	44-relationships-when-you-move-abroad.md	relationships-when-you-move-abroad	Relationships When You Move Abroad
+271	2026-12-27T06:00:00	social-media	Social Media	44-building-an-email-list-as-a-creator.md	building-an-email-list-as-a-creator	Building an Email List as a Creator
+272	2026-12-27T06:05:00	travel	Travel	44-hill-station-travel-packing-and-etiquette.md	hill-station-travel-packing-and-etiquette	Hill Station Travel: Packing and Etiquette
+273	2026-12-27T06:10:00	ai-tech	AI & Tech	45-how-to-read-tech-reviews-without-getting-fooled.md	how-to-read-tech-reviews-without-getting-fooled	How to Read Tech Reviews Without Getting Fooled
+274	2026-12-27T06:15:00	business	Business	45-how-to-make-your-first-pitch-deck.md	how-to-make-your-first-pitch-deck	How to Make Your First Pitch Deck
+275	2026-12-27T06:20:00	food	Food	45-cooking-for-mixed-spice-tolerances-at-one-table.md	cooking-for-mixed-spice-tolerances-at-one-table	Cooking for Mixed Spice Tolerances at One Table
+276	2026-12-27T06:25:00	health-fitness	Health & Fitness	45-annual-health-check-ups-which-tests-and-why.md	annual-health-check-ups-which-tests-and-why	Annual Health Check-Ups: Which Tests and Why
+277	2026-12-27T06:30:00	style	Style	45-refreshing-your-wardrobe-each-season.md	refreshing-your-wardrobe-each-season	Refreshing Your Wardrobe Each Season
+278	2026-12-27T06:35:00	love-life	Love & Life	45-planning-a-digital-detox-weekend.md	planning-a-digital-detox-weekend	Planning a Digital Detox Weekend
+279	2026-12-27T06:40:00	social-media	Social Media	45-how-youtube-channels-make-money.md	how-youtube-channels-make-money	How YouTube Channels Make Money
+280	2026-12-27T06:45:00	travel	Travel	45-choosing-sustainable-places-to-stay.md	choosing-sustainable-places-to-stay	Choosing Sustainable Places to Stay
+281	2026-12-28T06:00:00	ai-tech	AI & Tech	46-automate-boring-tasks-with-no-code-tools.md	automate-boring-tasks-with-no-code-tools	Automate Boring Tasks With No-Code Tools
+282	2026-12-28T06:05:00	business	Business	46-burnout-proofing-yourself-as-a-business-owner.md	burnout-proofing-yourself-as-a-business-owner	Burnout-Proofing Yourself as a Business Owner
+283	2026-12-28T06:10:00	food	Food	46-kitchen-equipment-that-is-actually-worth-buying.md	kitchen-equipment-that-is-actually-worth-buying	Kitchen Equipment That Is Actually Worth Buying
+284	2026-12-28T06:15:00	health-fitness	Health & Fitness	46-how-to-quit-smoking-a-practical-plan.md	how-to-quit-smoking-a-practical-plan	How to Quit Smoking: A Practical Plan
+285	2026-12-28T06:20:00	style	Style	46-common-style-mistakes-men-make.md	common-style-mistakes-men-make	Common Style Mistakes Men Make
+286	2026-12-28T06:25:00	love-life	Love & Life	46-finding-your-sense-of-purpose.md	finding-your-sense-of-purpose	Finding Your Sense of Purpose
+287	2026-12-28T06:30:00	social-media	Social Media	46-becoming-a-ugc-creator.md	becoming-a-ugc-creator	Becoming a UGC Creator
+288	2026-12-28T06:35:00	travel	Travel	46-planning-a-trip-tools-and-a-simple-system.md	planning-a-trip-tools-and-a-simple-system	Planning a Trip: Tools and a Simple System
+289	2026-12-28T06:40:00	ai-tech	AI & Tech	47-e-waste-how-to-recycle-old-gadgets-responsibly-in-india.md	e-waste-how-to-recycle-old-gadgets-responsibly-in-india	E-Waste: How to Recycle Old Gadgets Responsibly in India
+290	2026-12-28T06:45:00	business	Business	47-starting-an-event-planning-business-in-india.md	starting-an-event-planning-business-in-india	Starting an Event Planning Business in India
+291	2026-12-29T06:00:00	food	Food	47-healthier-indian-desserts-that-still-taste-like-a-treat.md	healthier-indian-desserts-that-still-taste-like-a-treat	Healthier Indian Desserts That Still Taste Like a Treat
+292	2026-12-29T06:05:00	health-fitness	Health & Fitness	47-alcohol-and-your-health-the-honest-facts.md	alcohol-and-your-health-the-honest-facts	Alcohol and Your Health: The Honest Facts
+293	2026-12-29T06:10:00	style	Style	47-how-to-find-your-personal-style.md	how-to-find-your-personal-style	How to Find Your Personal Style
+294	2026-12-29T06:15:00	love-life	Love & Life	47-disagreeing-respectfully-with-family.md	disagreeing-respectfully-with-family	Disagreeing Respectfully With Family
+295	2026-12-29T06:20:00	social-media	Social Media	47-a-parents-guide-to-teens-on-social-media.md	a-parents-guide-to-teens-on-social-media	A Parent's Guide to Teens on Social Media
+296	2026-12-29T06:25:00	travel	Travel	47-planning-a-pilgrimage-trip-in-india.md	planning-a-pilgrimage-trip-in-india	Planning a Pilgrimage Trip in India
+297	2026-12-29T06:30:00	ai-tech	AI & Tech	48-a-beginners-guide-to-using-ai-safely-at-work.md	a-beginners-guide-to-using-ai-safely-at-work	A Beginner's Guide to Using AI Safely at Work
+298	2026-12-29T06:35:00	business	Business	48-opening-a-small-cafe-a-reality-check.md	opening-a-small-cafe-a-reality-check	Opening a Small Cafe: A Reality Check
+299	2026-12-29T06:40:00	food	Food	48-street-foods-of-south-india-a-regional-guide.md	street-foods-of-south-india-a-regional-guide	Street Foods of South India: A Regional Guide
+300	2026-12-29T06:45:00	health-fitness	Health & Fitness	48-dance-fitness-getting-fit-without-the-gym.md	dance-fitness-getting-fit-without-the-gym	Dance Fitness: Getting Fit Without the Gym

@@ -28,7 +28,8 @@ from the title, category colour, title, BruziVerse logo). Nothing to do per post
 
 ## Progress
 - [x] AI & Tech   - [x] Business   - [x] Food   - [x] Health & Fitness   (batch 2 published 29-11 ~07:25, site now 99 posts)
-- [ ] Style       - [ ] Love & Life - [ ] Social Media - [ ] Travel
+- [x] Style       - [x] Love & Life - [x] Social Media - [x] Travel   (batches 3+4 written and published together
+  29-11 ~10:00 on user's "post everything in blog"; dated 29-11 07:53-09:50; site now 139 posts) -> ALL 80 DONE
 - [x] build.py Markdown support + future-date hiding   - [x] first publish (29-11: 20 posts, dated 29-11 00:00-02:32)
 - User 29-11 "UPLOAD IT IN WEBSITE": publish each batch right after writing it (date = day of writing), not the
   4-week schedule. Site output is now docs/ on main (GitHub Pages source main:/docs).
