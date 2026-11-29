@@ -25,7 +25,7 @@
   const top = d.querySelector('.to-top'), bar = d.getElementById('progress');
   addEventListener('scroll', () => {
     top && top.classList.toggle('show', scrollY > 700);
-    if (bar) { const h = root; bar.style.width = (100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + '%'; }
+    if (bar) { const h = root; bar.style.transform = 'scaleX(' + (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + ')'; }
   }, { passive: true });
   top && top.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
 
@@ -131,6 +131,11 @@
     const done = () => { const t = b.innerHTML; b.textContent = 'Link copied ✓'; setTimeout(() => b.innerHTML = t, 2200); };
     navigator.clipboard ? navigator.clipboard.writeText(location.href).then(done, done) : done();
   }));
+
+  /* ---------- offline support + instant repeat visits (service worker) */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  }
 
   /* ---------- comments: load giscus with the current theme only when the reader reaches them */
   const cm = d.getElementById('giscus');

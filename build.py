@@ -239,7 +239,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
     img = image or "/assets/og.jpg"
     img_abs = img if img.startswith("http") else URL + img
     navs = [("/", "Home"), ("/blog/", "Blog"), ("/about/", "About"), ("/contact/", "Contact")]
-    nav_html = "".join(f'<a href="{h}" class="{"on" if nav == t else ""}{" shop-link" if t == "Shop" else ""}"'
+    nav_html = "".join(f'<a href="{h}" class="{"on" if nav == t else ""}"'
                        f'{" aria-current=\"page\"" if nav == t else ""}>{t}</a>' for h, t in navs)
     year = dt.date.today().year
     return f"""<!doctype html>
@@ -308,7 +308,10 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 
 
 SEARCH_COUNT = []   # filled in build() with the number of posts (used in the search placeholder)
-ASSET_V = dt.datetime.now().strftime("%Y%m%d%H%M")
+ASSET_V = "dev"   # replaced in assets() by a hash of the minified CSS + JS, so it only changes when they do
+HERO_W = (1280, 1920, 2560)
+HERO_SRCSET = ", ".join(f"/assets/hero-{w}.webp {w}w" for w in HERO_W)
+HERO_SIZES = "(max-width: 1600px) 100vw, 1600px"
 
 
 def thumb_html(p, eager=False):
@@ -427,27 +430,85 @@ def write(rel, text):
 def assets():
     a = os.path.join(SITE, "assets")
     os.makedirs(a, exist_ok=True)
-    for f in ("style.css", "site.js"):
-        shutil.copyfile(os.path.join(HERE, "theme", f), os.path.join(a, f))
-    pic = Image.open(os.path.join(BRANDING, "profile_picture.jpg")).convert("RGB")
-    pic.resize((512, 512), Image.LANCZOS).save(os.path.join(a, "logo.jpg"), quality=92)
-    pic.resize((96, 96), Image.LANCZOS).save(os.path.join(a, "favicon.png"))
-    for s in (192, 512):
-        pic.resize((s, s), Image.LANCZOS).save(os.path.join(a, f"icon-{s}.png"))
-    ban = remove_banner_handles(Image.open(os.path.join(BRANDING, "banner.jpg")).convert("RGB"))
-    ban.resize((1600, 900), Image.LANCZOS).save(os.path.join(a, "hero.jpg"), quality=82, optimize=True, progressive=True)
-    # HD banner (user 29-11 "image is not clear, make it HD"): sharp WebP sizes so phones (about 1200 px wide at 3x)
-    # and big screens each get a crisp copy
-    from PIL import ImageFilter as _IF
-    for bw in (1280, 1920, 2560):
-        hb = ban.resize((bw, round(bw * ban.height / ban.width)), Image.LANCZOS) if bw < ban.width else ban.copy()
-        hb = hb.filter(_IF.UnsharpMask(radius=1.1, percent=55, threshold=2))
-        hb.save(os.path.join(a, f"hero-{bw}.webp"), quality=90, method=6)
-    w, h = ban.size
-    ch = round(w * 630 / 1200)
-    ban.crop((0, (h - ch) // 2, w, (h - ch) // 2 + ch)).resize((1200, 630), Image.LANCZOS).save(
-        os.path.join(a, "og.jpg"), quality=85)
-    galaxy_background(os.path.join(a, "galaxy.jpg"))
+    global ASSET_V
+    import hashlib
+    css = minify_css(io_read(os.path.join(HERE, "theme", "style.css")))
+    js = minify_js(io_read(os.path.join(HERE, "theme", "site.js")))
+    ASSET_V = hashlib.sha1((css + js).encode()).hexdigest()[:10]
+    write("assets/style.css", css)
+    write("assets/site.js", js)
+    write("sw.js", SERVICE_WORKER)
+    # branding images are made once and cached in cache/brand-<hash>/; the hash covers the source files and the
+    # settings below, so a new banner/logo (or new settings) re-makes them and the old folder is removed
+    src_pic, src_ban = os.path.join(BRANDING, "profile_picture.jpg"), os.path.join(BRANDING, "banner.jpg")
+    h = hashlib.sha1(f"brand-v5|{HERO_W}".encode())
+    for p in (src_pic, src_ban):
+        with open(p, "rb") as f:
+            h.update(f.read())
+    bdir = os.path.join(HERE, "cache", "brand-" + h.hexdigest()[:10])
+    if not os.path.isdir(bdir):
+        for old in os.listdir(os.path.join(HERE, "cache")):
+            if old.startswith("brand-"):
+                shutil.rmtree(os.path.join(HERE, "cache", old), ignore_errors=True)
+        os.makedirs(bdir)
+        pic = Image.open(src_pic).convert("RGB")
+        pic.resize((192, 192), Image.LANCZOS).save(os.path.join(bdir, "logo.jpg"), quality=90, optimize=True)  # 38-68 px on screen
+        pic.resize((96, 96), Image.LANCZOS).save(os.path.join(bdir, "favicon.png"), optimize=True)
+        for s in (192, 512):
+            pic.resize((s, s), Image.LANCZOS).save(os.path.join(bdir, f"icon-{s}.png"), optimize=True)
+        ban = remove_banner_handles(Image.open(src_ban).convert("RGB"))
+        ban.resize((1600, 900), Image.LANCZOS).save(os.path.join(bdir, "hero.jpg"), quality=82, optimize=True, progressive=True)
+        # HD banner (user 29-11 "image is not clear, make it HD"): sharp WebP sizes so phones (about 1200 px wide
+        # at 3x) and big screens each get a crisp copy
+        from PIL import ImageFilter as _IF
+        for bw in HERO_W:
+            hb = ban.resize((bw, round(bw * ban.height / ban.width)), Image.LANCZOS) if bw < ban.width else ban.copy()
+            hb.filter(_IF.UnsharpMask(radius=1.1, percent=55, threshold=2)).save(
+                os.path.join(bdir, f"hero-{bw}.webp"), quality=90, method=6)
+        w, h = ban.size
+        ch = round(w * 630 / 1200)
+        ban.crop((0, (h - ch) // 2, w, (h - ch) // 2 + ch)).resize((1200, 630), Image.LANCZOS).save(
+            os.path.join(bdir, "og.jpg"), quality=85, optimize=True)
+        galaxy_background().save(os.path.join(bdir, "galaxy.webp"), quality=80, method=6)
+    for f in os.listdir(bdir):
+        shutil.copyfile(os.path.join(bdir, f), os.path.join(a, f))
+
+
+def io_read(p):
+    with open(p, encoding="utf-8") as f:
+        return f.read()
+
+
+def minify_css(s):
+    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
+    s = re.sub(r"\s+", " ", s)
+    s = re.sub(r"\s*([{};,>])\s*", r"\1", s)
+    return s.replace(";}", "}").strip()
+
+
+def minify_js(s):
+    s = re.sub(r"^\s*/\*.*?\*/\s*$", "", s, flags=re.S | re.M)   # block comments on their own lines
+    s = re.sub(r"^\s*//.*$", "", s, flags=re.M)                     # whole-line // comments only (keeps URLs)
+    return "\n".join(line.strip() for line in s.splitlines() if line.strip())
+
+
+# offline + instant repeat visits. Pages: network-first (always fresh; the saved copy is used offline), last 40 kept.
+# /images/ (hashed file names): cache-first. /assets/: cached copy at once, refreshed in the background.
+# Only same-site files are cached (third-party fonts/thumbnails stay in the browser's normal cache).
+SERVICE_WORKER = """const PAGES='bv-pages',STATIC='bv-static';
+const trim=async(n,max)=>{const c=await caches.open(n),k=await c.keys();await Promise.all(k.slice(0,Math.max(0,k.length-max)).map(r=>c.delete(r)))};
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(PAGES).then(c=>c.addAll(['/','/blog/'])).catch(()=>{}))});
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==PAGES&&k!==STATIC)await caches.delete(k);
+if(self.registration.navigationPreload)await self.registration.navigationPreload.enable();await trim(STATIC,250);await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+if(r.mode==='navigate'){e.respondWith((async()=>{try{const res=(await e.preloadResponse)||await fetch(r);const cp=res.clone();
+e.waitUntil(caches.open(PAGES).then(c=>c.put(r,cp)).then(()=>trim(PAGES,40)));return res}
+catch(_){return(await caches.match(r))||(await caches.match('/'))}})());return}
+if(u.origin!==location.origin)return;
+if(u.pathname.startsWith('/images/'))e.respondWith(caches.open(STATIC).then(c=>c.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}))));
+else if(u.pathname.startsWith('/assets/'))e.respondWith(caches.open(STATIC).then(c=>c.match(r).then(m=>{const net=fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res});
+if(m){e.waitUntil(net.catch(()=>{}));return m}return net})))});
+"""
 
 
 def remove_banner_handles(ban):
@@ -478,12 +539,12 @@ def remove_banner_handles(ban):
     return out
 
 
-def galaxy_background(out):
+def galaxy_background():
     """full-page galaxy background (dark theme), drawn once and cached: nebula clouds in the banner colours
     (purple, magenta, orange), a milky-way band and a star field. Fixed seed, so every build makes the same file."""
     import random
     from PIL import ImageDraw, ImageFilter, ImageChops
-    cache = os.path.join(HERE, "cache", "galaxy-v2.jpg")
+    cache = os.path.join(HERE, "cache", "galaxy-v2.png")
     if not os.path.exists(cache):
         rnd = random.Random(7)
         W, H = 1800, 1100
@@ -527,8 +588,8 @@ def galaxy_background(out):
                 d.point((x, y), fill=c)
         glow = img.filter(ImageFilter.GaussianBlur(2))
         img = ImageChops.lighter(img, glow)
-        img.save(cache, quality=82, optimize=True, progressive=True)
-    shutil.copyfile(cache, out)
+        img.save(cache)
+    return Image.open(cache).convert("RGB")
 
 
 
@@ -639,20 +700,10 @@ def build():
     print(f"  {len(vids)} YouTube videos from the channel feed")
 
     # ------------------------------------------------ home
-    # user 29-11: banner on top, no featured post, "Just published" at the bottom
-    side = posts[:8]
-    minis = "".join(f'<a class="mini" href="/blog/{q["slug"]}/" style="{cat_style(q["cat"])}"><div class="t">{thumb_html(q)}</div>'
-                    f'<div><span class="c">{esc(q["cat"])}</span><h3>{esc(q["title"])}</h3></div></a>' for q in side)
+    # user 29-11: HD banner on top, topic buttons, then only the newest 8 posts
+    latest = posts[:8]
     catbar = "".join(f'<a href="/category/{cat_slug(c)}/" style="{cat_style(c)}"><span class="e">{ICONS.get(c, "")}</span>'
                      f'{esc(c)} <small>{len(cats[c])}</small></a>' for c in order)
-
-    def cat_row(c):
-        return f"""<section class="section tight"><div class="wrap">
-  <div class="section-head"><div class="dot-title" style="{cat_style(c)}"><span class="e">{ICONS.get(c, "")}</span><div><h2>{esc(c)}</h2><p>{esc(CAT_BLURB.get(c, ""))}</p></div></div>
-  <a class="more" href="/category/{cat_slug(c)}/">All {len(cats[c])} →</a></div>
-  <div class="grid four">{"".join(card(q) for q in cats[c][:4])}</div>
-</div></section>"""
-    rows = [cat_row(c) for c in order if c in FOOT_CATS]
     vid_html = ("<div class=\"vids\">" + "".join(
         f'<a class="vid" href="https://www.youtube.com/watch?v={v["id"]}" target="_blank" rel="noopener"><div class="t">'
         f'<img src="https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></div>'
@@ -664,7 +715,7 @@ def build():
   {vid_html}
   {social_block()}
 </div></div></section>"""
-    shop_follow = f"""<section class="section tight"><div class="wrap">
+    follow = f"""<section class="section tight"><div class="wrap">
   <div class="panel"><div class="eyebrow">Never miss a post</div><h2>Follow along</h2>
     <p>Ten new guides go live every morning. Follow on your favourite app or add the RSS feed to your reader.</p>
     <div class="follow-list"><a class="btn small yt" href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>
@@ -673,8 +724,7 @@ def build():
     <a class="btn small" href="/feed.xml">RSS</a></div></div>
 </div></section>"""
     home = f"""<section class="hero2">
-  <div class="banner"><picture><source type="image/webp" sizes="(max-width: 1600px) 100vw, 1600px"
-    srcset="/assets/hero-1280.webp 1280w, /assets/hero-1920.webp 1920w, /assets/hero-2560.webp 2560w">
+  <div class="banner"><picture><source type="image/webp" sizes="{HERO_SIZES}" srcset="{HERO_SRCSET}">
     <img src="/assets/hero.jpg" alt="BruziVerse: Life Outside the Wall, by Mohamed Fahim (Bruzi). AI and tech, food, fitness, lifestyle and ASMR." width="1600" height="900" fetchpriority="high"></picture></div>
   <div class="wrap bar-wrap"><div class="hero-bar"><div><h1>Welcome to <span class="grad-text">BruziVerse</span></h1>
     <p>Practical guides on AI, business, food, fitness, style, life and travel, written for India. New posts every morning.</p></div>
@@ -682,12 +732,12 @@ def build():
 </div></section>
 <section class="section tight"><div class="wrap"><nav class="catbar" aria-label="Topics">{catbar}</nav></div></section>
 <section class="section tight"><div class="wrap">
-  <div class="section-head"><div><h2>Latest posts</h2><p>The newest {min(20, len(posts))} of {len(posts)} BruziVerse posts.</p></div><a class="more" href="/blog/">All {len(posts)} →</a></div>
-  <div class="grid">{"".join(card(p) for p in posts[:20])}</div>
+  <div class="section-head"><div><h2>Latest posts</h2><p>The newest {len(latest)} of {len(posts)} BruziVerse posts.</p></div><a class="more" href="/blog/">All {len(posts)} →</a></div>
+  <div class="grid four">{"".join(card(p) for p in latest)}</div>
   <div class="load-more"><a class="btn primary" href="/blog/">View all {len(posts)} posts →</a></div>
 </div></section>
 {watch}
-{shop_follow}"""
+{follow}"""
     site_ld = json.dumps([
         {"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": URL + "/", "description": TAGLINE,
          "inLanguage": "en-IN", "potentialAction": {"@type": "SearchAction", "target": URL + "/blog/?q={search_term_string}",
@@ -695,7 +745,10 @@ def build():
         {"@context": "https://schema.org", "@type": "Person", "name": "Mohamed Fahim", "alternateName": "Bruzi", "url": URL + "/about/",
          "image": URL + "/assets/icon-512.png", "sameAs": [YOUTUBE, INSTAGRAM, FACEBOOK]}], ensure_ascii=False)
     write("index.html", shell(NAME, home, desc=f"{TAGLINE}. Practical guides on AI & tech, business, food, fitness, style, life, social media and travel by Mohamed Fahim (Bruzi).",
-                              nav="Home", extra_head=f'<script type="application/ld+json">{site_ld}</script>\n'))
+                              nav="Home", extra_head=(
+        f'<link rel="preload" as="image" type="image/webp" fetchpriority="high" imagesizes="{HERO_SIZES}" '
+        f'imagesrcset="{HERO_SRCSET}">\n'
+        f'<script type="application/ld+json">{site_ld}</script>\n')))
 
     # ------------------------------------------------ blog index
     filt = "".join(f'<button type="button" aria-pressed="false" data-c="{esc(c)}">{ICONS.get(c, "")} {esc(c)} <small>{len(cats[c])}</small></button>'
