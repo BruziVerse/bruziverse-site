@@ -110,6 +110,7 @@ if (e.isIntersecting) { tocLinks.forEach(a => a.classList.remove('on')); const a
 prose.querySelectorAll('h2[id]').forEach(h => io.observe(h));
 }
 }
+d.querySelectorAll('.print-btn').forEach(b => b.addEventListener('click', () => print()));
 d.querySelectorAll('.copy-link').forEach(b => b.addEventListener('click', () => {
 const done = () => { const t = b.innerHTML; b.textContent = 'Link copied ✓'; setTimeout(() => b.innerHTML = t, 2200); };
 navigator.clipboard ? navigator.clipboard.writeText(location.href).then(done, done) : done();

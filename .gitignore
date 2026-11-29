@@ -3,3 +3,6 @@ cache/
 __pycache__/
 content/images.json
 tools/inspect*.py
+
+# local notes, not for the public repo
+dns_backup_*.txt

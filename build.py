@@ -167,7 +167,7 @@ def clean(htm):
                 t.attrs = {"src": loc, "alt": alt, "loading": "lazy"}
             else:  # image that the old post took from another website: keep the original link, hide it if it is gone
                 t.attrs = {"src": src.split("?")[0] if "wp.com" in src else src, "alt": alt, "loading": "lazy",
-                           "referrerpolicy": "no-referrer", "onerror": "this.remove()"}
+                           "referrerpolicy": "no-referrer", "data-fb": "rm"}
         elif t.name == "a":
             href = t.get("href", "")
             if is_own(href) and re.search(r"\.(jpe?g|png|gif|webp)(\?|$)", href, re.I):
@@ -247,7 +247,9 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{{var q=new URLSearchParams(location.search).get('theme'),t=(q==='light'||q==='dark')?q:localStorage.getItem('bv-theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>{HEAD_JS}</script>
 <title>{esc(full)}</title>
 <meta name="description" content="{esc(desc or TAGLINE)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -272,7 +274,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={ASSET_V}">
-{f'<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>' if GOATCOUNTER else ""}
+{f'<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if GOATCOUNTER else ""}
 {extra_head}</head>
 <body>
 {SKY}
@@ -314,13 +316,40 @@ HERO_SRCSET = ", ".join(f"/assets/hero-{w}.webp {w}w" for w in HERO_W)
 HERO_SIZES = "(max-width: 1600px) 100vw, 1600px"
 
 
+# The only inline script (runs in <head> before the page paints): saved theme, hiding images that fail to load
+# (data-fb, instead of inline onerror handlers) and refusing to be framed by other sites (clickjacking).
+HEAD_JS = ("try{var q=new URLSearchParams(location.search).get('theme'),t=(q==='light'||q==='dark')?q:"
+           "localStorage.getItem('bv-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}"
+           "document.addEventListener('error',function(e){var i=e.target;if(i.tagName==='IMG'&&i.dataset.fb){"
+           "if(i.dataset.fb==='card')i.parentNode.classList.add('noimg');i.remove()}},true);"
+           "if(top!==self){try{top.location=self.location}catch(e){}}")
+
+
+def _csp():
+    import base64, hashlib
+    h = base64.b64encode(hashlib.sha256(HEAD_JS.encode()).digest()).decode()
+    return "; ".join([
+        "default-src 'self'",
+        f"script-src 'self' 'sha256-{h}' https://gc.zgo.at https://giscus.app",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://giscus.app",
+        "font-src 'self' https://fonts.gstatic.com",
+        "img-src 'self' data: https:",
+        f"connect-src 'self' https://{GOATCOUNTER}.goatcounter.com https://giscus.app",
+        "frame-src https://giscus.app https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
+        "worker-src 'self'", "manifest-src 'self'", "media-src 'self' https:",
+        "object-src 'none'", "base-uri 'self'", "form-action 'self'", "upgrade-insecure-requests"])
+
+
+CSP = _csp()
+
+
 def thumb_html(p, eager=False):
     lazy = "" if eager else ' loading="lazy"'
     if p.get("anim"):  # always the animated thumbnail (user 29-11: phones in battery saver / reduce-motion showed the still one)
         return (f'<picture><img src="{esc(p["anim"])}" alt=""{lazy} decoding="async" width="1200" height="675"></picture>')
     if p["thumb"]:
         return (f'<img src="{esc(p["thumb"])}" alt=""{lazy} decoding="async" referrerpolicy="no-referrer" '
-                f'onerror="this.parentNode.classList.add(\'noimg\');this.remove()">')
+                f'data-fb="card">')
     return ""
 
 
@@ -856,7 +885,7 @@ def build():
   <span class="sep"></span>
   <button type="button" class="tool native-share">{ICON_SVG["share"]}<span class="lbl">Share</span></button>
   <button type="button" class="tool copy-link">{ICON_SVG["link"]}<span class="lbl">Copy link</span></button>
-  <button type="button" class="tool" onclick="print()">{ICON_SVG["print"]}<span class="lbl">Print</span></button></div>"""
+  <button type="button" class="tool print-btn">{ICON_SVG["print"]}<span class="lbl">Print</span></button></div>"""
         crumbs = (f'<nav class="crumbs post-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog/">Blog</a> › '
                   f'<a href="/category/{cat_slug(p["cat"])}/">{esc(p["cat"])}</a></nav>')
         img_abs = URL + (p["thumb"] if p["thumb"] and p["thumb"].startswith("/") else "/assets/og.jpg")
