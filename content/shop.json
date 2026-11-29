@@ -1,0 +1,22 @@
+{
+  "_help": "BruziVerse merchandise. For each product: price = number in rupees (or null = 'Price coming soon'); url = the product's page on your store (Fourthwall, Qikink, Printrove, Shopify, Instamojo, Razorpay payment link, YouTube Shopping...) or '' = 'Notify me' button. status: 'soon' or 'live'. color = mockup background.",
+  "store_name": "",
+  "products": [
+    {"id": "classic-tee", "name": "BruziVerse Classic Tee", "emoji": "👕", "color": "#7c3aed", "status": "soon", "price": null, "url": "",
+     "desc": "Soft 180 GSM cotton T-shirt with the BruziVerse logo on the chest. Everyday fit.", "options": ["S", "M", "L", "XL", "XXL"]},
+    {"id": "outside-the-wall-tee", "name": "Life Outside the Wall Oversized Tee", "emoji": "🌌", "color": "#db2777", "status": "soon", "price": null, "url": "",
+     "desc": "Oversized drop-shoulder tee with the galaxy back print and our tagline.", "options": ["S", "M", "L", "XL"]},
+    {"id": "hoodie", "name": "BruziVerse Hoodie", "emoji": "🧥", "color": "#4c1d95", "status": "soon", "price": null, "url": "",
+     "desc": "Brushed fleece hoodie for AC offices, hill trips and late-night editing.", "options": ["S", "M", "L", "XL", "XXL"]},
+    {"id": "kaapi-mug", "name": "Filter Kaapi Galaxy Mug", "emoji": "☕", "color": "#b45309", "status": "soon", "price": null, "url": "",
+     "desc": "350 ml ceramic mug with the BruziVerse galaxy wrap. Made for strong filter coffee.", "options": ["350 ml"]},
+    {"id": "cap", "name": "BruziVerse Cap", "emoji": "🧢", "color": "#0f766e", "status": "soon", "price": null, "url": "",
+     "desc": "Adjustable cotton cap with an embroidered logo. Sun-ready for Chennai afternoons.", "options": ["One size"]},
+    {"id": "sticker-pack", "name": "Sticker Pack", "emoji": "✨", "color": "#c026d3", "status": "soon", "price": null, "url": "",
+     "desc": "Ten waterproof vinyl stickers: logo, robot, rocket, biryani, dumbbell and more.", "options": ["10 stickers"]},
+    {"id": "tote", "name": "Market Tote Bag", "emoji": "👜", "color": "#15803d", "status": "soon", "price": null, "url": "",
+     "desc": "Heavy canvas tote for sabzi runs, laptops and beach days. Say no to plastic.", "options": ["One size"]},
+    {"id": "goals-journal", "name": "Goals Journal", "emoji": "📓", "color": "#1d4ed8", "status": "soon", "price": null, "url": "",
+     "desc": "A5 dotted journal with habit trackers and monthly review pages, based on our goal-setting guide.", "options": ["A5", "120 pages"]}
+  ]
+}

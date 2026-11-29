@@ -32,6 +32,7 @@ EMAIL = "email@bruziverse.com"
 YOUTUBE = "https://www.youtube.com/@BruziVerse"
 INSTAGRAM = "https://www.instagram.com/bruziverse"
 FACEBOOK = "https://www.facebook.com/profile.php?id=61596713894389"
+YT_CHANNEL = "UCHQObDZEqK3OV298xSJg1LQ"
 OWN_HOSTS = ("bruziblog.files.wordpress.com", "bruziblog.wordpress.com")
 UA = {"User-Agent": "Mozilla/5.0 (bruziverse-site-build)"}
 
@@ -186,77 +187,133 @@ def clean(htm):
     return out.strip()
 
 
+# ---------------------------------------------------------------- design v2 helpers
+CAT_HEX = {"AI & Tech": "#a855f7", "Business": "#f59e0b", "Food": "#22c55e", "Health & Fitness": "#22d3ee",
+           "Style": "#ec4899", "Love & Life": "#f472b6", "Social Media": "#3b82f6", "Travel": "#14b8a6", "Life": "#facc15"}
+CAT_BLURB = {"AI & Tech": "AI tools, prompts, phone and online-safety guides that save time.",
+             "Business": "Small business, startups, side hustles, money and growing online.",
+             "Food": "Indian recipes, kitchen basics, honest food finds and healthy eating.",
+             "Health & Fitness": "Workouts, nutrition, sleep and habits that fit real life.",
+             "Style": "Men's fashion, fit guides, grooming and skincare for Indian weather.",
+             "Love & Life": "Relationships, family, friendship, goals and growing up.",
+             "Social Media": "Instagram, YouTube and creator growth, captions and content ideas.",
+             "Travel": "Itineraries and practical guides for India, from Goa to Hampi.",
+             "Life": "Everyday stories and the original Bruzi blog archive."}
+
+ICON_SVG = {
+    "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    "sun": '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    "moon": '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+    "menu": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    "listen": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    "share": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+    "print": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>',
+    "link": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+}
+
+
+def cat_style(c):
+    return f'--c:{CAT_HEX.get(c, "#a855f7")}'
+
+
 # ---------------------------------------------------------------- page shell
 def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website", extra_head=""):
-    full = title if title == NAME else f"{title} | {NAME}"
+    full = title if title == NAME else (f"{title} | {NAME}" if len(title) <= 48 else title)  # keep titles near 60 chars for search results
+    desc = desc or TAGLINE
+    if len(desc) > 160:
+        desc = desc[:157].rsplit(" ", 1)[0].rstrip(",;:") + "…"
     img = image or "/assets/og.jpg"
     img_abs = img if img.startswith("http") else URL + img
     navs = [("/", "Home"), ("/blog/", "Blog"), ("/about/", "About"), ("/contact/", "Contact")]
-    nav_html = "".join(f'<a href="{h}" class="{"on" if nav == t else ""}">{t}</a>' for h, t in navs)
+    nav_html = "".join(f'<a href="{h}" class="{"on" if nav == t else ""}{" shop-link" if t == "Shop" else ""}"'
+                       f'{" aria-current=\"page\"" if nav == t else ""}>{t}</a>' for h, t in navs)
     year = dt.date.today().year
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en-IN" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{{var q=new URLSearchParams(location.search).get('theme'),t=(q==='light'||q==='dark')?q:localStorage.getItem('bv-theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <title>{esc(full)}</title>
 <meta name="description" content="{esc(desc or TAGLINE)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="Mohamed Fahim">
 <link rel="canonical" href="{URL}{path}">
 <meta property="og:site_name" content="{NAME}">
+<meta property="og:locale" content="en_IN">
 <meta property="og:type" content="{kind}">
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(desc or TAGLINE)}">
 <meta property="og:url" content="{URL}{path}">
 <meta property="og:image" content="{esc(img_abs)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(full)}">
+<meta name="twitter:description" content="{esc(desc or TAGLINE)}">
+<meta name="twitter:image" content="{esc(img_abs)}">
 <meta name="theme-color" content="#0b0716">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/icon-192.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="twitter:image" content="{esc(img_abs)}">
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v={ASSET_V}">
 {f'<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>' if GOATCOUNTER else ""}
 {extra_head}</head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
-  <a class="brand" href="/"><img src="/assets/logo.jpg" alt="" width="40" height="40"><span>BRUZIVERSE</span></a>
-  <button class="menu-btn" aria-label="Menu" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
-  <nav class="nav">{nav_html}</nav>
+  <a class="brand" href="/" aria-label="BruziVerse home"><img src="/assets/logo.jpg" alt="" width="38" height="38"><span>BRUZIVERSE</span></a>
+  <nav class="nav" aria-label="Main">{nav_html}</nav>
+  <div class="head-tools">
+    <button class="icon-btn search-btn" type="button" aria-label="Search posts">{ICON_SVG["search"]}<span>Search</span><kbd>Ctrl K</kbd></button>
+    <button class="icon-btn theme-btn" type="button" aria-label="Switch theme">{ICON_SVG["moon"]}{ICON_SVG["sun"]}</button>
+    <button class="icon-btn menu-btn" type="button" aria-label="Menu" aria-expanded="false">{ICON_SVG["menu"]}</button>
+  </div>
 </div></header>
-<main>
+<main id="main">
 {body}
 </main>
 <footer class="site-foot"><div class="wrap">
-  <div><a class="brand" href="/"><img src="/assets/logo.jpg" alt="" width="40" height="40"><span>BRUZIVERSE</span></a>
-    <p style="color:var(--muted);margin:12px 0 0">{TAGLINE}. AI &amp; tech, food, fitness and everyday life, by Mohamed Fahim (Bruzi).</p></div>
-  <div><h5>Topics</h5>{"".join(f'<a href="/category/{cat_slug(c)}/">{ICONS.get(c, "")} {esc(c)}</a>' for c in FOOT_CATS)}</div>
-  <div><h5>Explore</h5><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a>
-    <h5 style="margin-top:16px">Follow</h5><a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a><a href="mailto:{EMAIL}">{EMAIL}</a></div>
-  <div class="copy">© {year} BruziVerse · Mohamed Fahim · <a href="/privacy/" style="display:inline">Privacy</a></div>
+  <div class="about-f"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="" width="38" height="38"><span>BRUZIVERSE</span></a>
+    <p>{TAGLINE}. Practical guides on AI &amp; tech, business, food, fitness, style, life, social media and travel, by Mohamed Fahim (Bruzi).</p></div>
+  <div><h2>Topics</h2>{"".join(f'<a href="/category/{cat_slug(c)}/">{ICONS.get(c, "")} {esc(c)}</a>' for c in FOOT_CATS)}</div>
+  <div><h2>Explore</h2><a href="/blog/">All posts</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a></div>
+  <div><h2>Follow</h2><a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a><a href="mailto:{EMAIL}">Email</a></div>
+  <div class="copy"><span>© {year} BruziVerse · Mohamed Fahim</span><a href="/privacy/">Privacy</a><a href="/sitemap.xml">Sitemap</a><span>Made in Chennai</span></div>
 </div></footer>
-<a href="#" class="to-top" aria-label="Back to top" onclick="scrollTo({{top:0,behavior:'smooth'}});return false">↑</a>
-<script>const tt=document.querySelector('.to-top');addEventListener('scroll',()=>tt.classList.toggle('show',scrollY>700),{{passive:true}});</script>
+<button class="to-top" type="button" aria-label="Back to top">↑</button>
+<div class="sbox" role="dialog" aria-modal="true" aria-label="Search posts"><div class="panel-s">
+  <div class="row">{ICON_SVG["search"]}<input type="search" placeholder="Search {len(SEARCH_COUNT) and SEARCH_COUNT[0] or ""} posts…" aria-label="Search posts" autocomplete="off"><button class="icon-btn close-s" type="button" aria-label="Close search">Esc</button></div>
+  <div class="res" aria-live="polite"></div></div></div>
+<script src="/assets/site.js?v={ASSET_V}" defer></script>
 </body>
 </html>
 """
 
 
-def card(p, big=False):
-    # real <img loading="lazy"> so a picture only downloads when its card scrolls into view (fast pages)
-    if p.get("anim"):  # animated topic thumbnail; the still one for people who turn off motion
-        thumb = (f'<div class="thumb"><picture><source srcset="{esc(p["thumb"])}" media="(prefers-reduced-motion: reduce)">'
-                 f'<img src="{esc(p["anim"])}" alt="" loading="lazy" decoding="async" width="800" height="450"></picture></div>')
-    elif p["thumb"]:
-        thumb = (f'<div class="thumb"><img src="{esc(p["thumb"])}" alt="" loading="lazy" decoding="async" '
-                 f'referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></div>')
-    else:
-        thumb = f'<div class="thumb noimg">{ICONS.get(p["cat"], "✨")}</div>'
-    return (f'<a class="card{" big" if big else ""}" href="/blog/{p["slug"]}/" data-cat="{esc(p["cat"])}" '
-            f'data-q="{esc((p["title"] + " " + p["excerpt"]).lower())}">{thumb}<div class="body">'
-            f'<span class="cat">{esc(p["cat"])}</span><h3>{esc(p["title"])}</h3><p>{esc(p["excerpt"])}</p>'
+SEARCH_COUNT = []   # filled in build() with the number of posts (used in the search placeholder)
+ASSET_V = dt.datetime.now().strftime("%Y%m%d%H%M")
+
+
+def thumb_html(p, eager=False):
+    lazy = "" if eager else ' loading="lazy"'
+    if p.get("anim"):
+        return (f'<picture><source srcset="{esc(p["thumb"])}" media="(prefers-reduced-motion: reduce)">'
+                f'<img src="{esc(p["anim"])}" alt=""{lazy} decoding="async" width="1200" height="675"></picture>')
+    if p["thumb"]:
+        return (f'<img src="{esc(p["thumb"])}" alt=""{lazy} decoding="async" referrerpolicy="no-referrer" '
+                f'onerror="this.parentNode.classList.add(\'noimg\');this.remove()">')
+    return ""
+
+
+def card(p):
+    t = thumb_html(p)
+    thumb = f'<div class="thumb">{t}</div>' if t else f'<div class="thumb noimg">{ICONS.get(p["cat"], "✨")}</div>'
+    return (f'<a class="card" href="/blog/{p["slug"]}/" style="{cat_style(p["cat"])}" data-cat="{esc(p["cat"])}" '
+            f'data-t="{esc(p["title"].lower())}" data-q="{esc((p["title"] + " " + p["excerpt"] + " " + " ".join(p["tags"])).lower())}">'
+            f'{thumb}<div class="body"><span><span class="chip">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</span></span>'
+            f'<h3>{esc(p["title"])}</h3><p>{esc(p["excerpt"])}</p>'
             f'<span class="meta">{p["date_h"]} · {p["mins"]} min read</span></div></a>')
 
 
@@ -265,8 +322,84 @@ def social_block():
   <a class="social" href="{YOUTUBE}" target="_blank" rel="noopener"><span class="dot" style="background:#ff0033">▶</span><span>YouTube<small>@BruziVerse</small></span></a>
   <a class="social" href="{INSTAGRAM}" target="_blank" rel="noopener"><span class="dot" style="background:linear-gradient(45deg,#f59e0b,#ec4899,#a855f7)">◎</span><span>Instagram<small>@bruziverse</small></span></a>
   <a class="social" href="{FACEBOOK}" target="_blank" rel="noopener"><span class="dot" style="background:#1877f2">f</span><span>Facebook<small>BruziVerse</small></span></a>
-  <a class="social" href="mailto:{EMAIL}"><span class="dot" style="background:#3b2a63">✉</span><span>Email<small>{EMAIL}</small></span></a>
+  <a class="social" href="mailto:{EMAIL}"><span class="dot" style="background:#5b3fa0">✉</span><span>Email<small>{EMAIL}</small></span></a>
 </div>"""
+
+
+def youtube_videos(n=8):
+    """latest public videos from the channel's RSS feed (cached, so a failed fetch keeps the last list)"""
+    cache = os.path.join(HERE, "cache", "youtube_feed.xml")
+    try:
+        with urllib.request.urlopen(urllib.request.Request(
+                f"https://www.youtube.com/feeds/videos.xml?channel_id={YT_CHANNEL}", headers=UA), timeout=20) as r:
+            data = r.read()
+        with open(cache, "wb") as f:
+            f.write(data)
+    except Exception as e:
+        print("  youtube feed:", e)
+        if not os.path.exists(cache):
+            return []
+        data = open(cache, "rb").read()
+    out = []
+    for m in re.finditer(rb"<entry>(.*?)</entry>", data, re.S):
+        e = m.group(1).decode("utf-8", "replace")
+        vid = re.search(r"<yt:videoId>([^<]+)", e)
+        tit = re.search(r"<title>([^<]+)", e)
+        if vid and tit:
+            out.append({"id": vid.group(1), "title": html.unescape(tit.group(1)).replace(" #shorts", "")})
+    return out[:n]
+
+
+def enhance(body):
+    """post body -> (html, headings for the TOC, FAQ pairs). Adds heading ids, turns the FAQ section into an
+    accordion, boxes 'The takeaway', and wraps tables so they scroll on phones."""
+    soup = BeautifulSoup(body, "html.parser")
+    heads, used, faqs = [], set(), []
+    for h in soup.find_all("h2"):
+        txt = h.get_text(" ", strip=True)
+        hid = re.sub(r"[^a-z0-9]+", "-", txt.lower()).strip("-")[:60] or "section"
+        while hid in used:
+            hid += "-x"
+        used.add(hid)
+        h["id"] = hid
+        heads.append((hid, txt))
+    for t in soup.find_all("table"):
+        w = soup.new_tag("div", attrs={"class": "table-wrap"})
+        t.wrap(w)
+    for h in soup.find_all("h2"):
+        title = h.get_text(" ", strip=True).lower()
+        if title.startswith("frequently asked") or title == "faq" or title.startswith("faqs"):
+            box = soup.new_tag("div", attrs={"class": "faq"})
+            sib = h.find_next_sibling()
+            cur = None
+            while sib is not None and sib.name != "h2":
+                nxt = sib.find_next_sibling()
+                if sib.name == "h3":
+                    det = soup.new_tag("details")
+                    summ = soup.new_tag("summary")
+                    summ.string = sib.get_text(" ", strip=True)
+                    det.append(summ)
+                    cur = soup.new_tag("div")
+                    det.append(cur)
+                    box.append(det)
+                    faqs.append([summ.string, ""])
+                    sib.decompose()
+                elif cur is not None:
+                    faqs[-1][1] += (" " if faqs[-1][1] else "") + sib.get_text(" ", strip=True)
+                    cur.append(sib.extract())
+                sib = nxt
+            if faqs:
+                h.insert_after(box)
+        elif title.startswith("the takeaway") or title in ("takeaway", "the bottom line", "conclusion"):
+            box = soup.new_tag("section", attrs={"class": "takeaway"})
+            sib = h.find_next_sibling()
+            h.wrap(box)
+            while sib is not None and sib.name != "h2":
+                nxt = sib.find_next_sibling()
+                box.append(sib.extract())
+                sib = nxt
+    return str(soup), heads, faqs
+
 
 
 # ---------------------------------------------------------------- build
@@ -280,7 +413,8 @@ def write(rel, text):
 def assets():
     a = os.path.join(SITE, "assets")
     os.makedirs(a, exist_ok=True)
-    shutil.copyfile(os.path.join(HERE, "theme", "style.css"), os.path.join(a, "style.css"))
+    for f in ("style.css", "site.js"):
+        shutil.copyfile(os.path.join(HERE, "theme", f), os.path.join(a, f))
     pic = Image.open(os.path.join(BRANDING, "profile_picture.jpg")).convert("RGB")
     pic.resize((256, 256), Image.LANCZOS).save(os.path.join(a, "logo.jpg"), quality=88)
     pic.resize((96, 96), Image.LANCZOS).save(os.path.join(a, "favicon.png"))
@@ -292,6 +426,7 @@ def assets():
     ch = round(w * 630 / 1200)
     ban.crop((0, (h - ch) // 2, w, (h - ch) // 2 + ch)).resize((1200, 630), Image.LANCZOS).save(
         os.path.join(a, "og.jpg"), quality=85)
+
 
 
 def load():
@@ -358,7 +493,7 @@ def load_new():
             date = dt.datetime.fromisoformat(meta.get("date", "2000-01-01"))
             if date.tzinfo is None:
                 date = date.replace(tzinfo=ist)
-            if date > now:
+            if date > now and not os.environ.get("BV_PREVIEW"):  # BV_PREVIEW=1: local preview build with scheduled posts
                 continue
             cat = meta.get("category", "Life")
             if cat not in NEW_CATS:
@@ -380,6 +515,7 @@ def build():
     os.makedirs(SITE, exist_ok=True)
     assets()
     posts, hidden = load()
+    SEARCH_COUNT[:] = [len(posts)]
     # every post without its own picture gets a branded topic thumbnail (also used as hero + share image)
     import thumbs
     os.makedirs(os.path.join(SITE, "images", "thumbs"), exist_ok=True)
@@ -395,91 +531,121 @@ def build():
     cats = {}
     for p in posts:
         cats.setdefault(p["cat"], []).append(p)
+    order = [c for c in FOOT_CATS if c in cats] + [c for c in cats if c not in FOOT_CATS]
+    vids = youtube_videos()
+    print(f"  {len(vids)} YouTube videos from the channel feed")
 
-    # home
-    latest = posts[:5]  # big card + 1, then a row of 3
-    # (icon, title, text, blog category it opens) - user 28-11: "add business, life, style to title like ai"
-    topics = [("🤖", "AI & Tech", "Simple prompts, tools and tech hacks that save time.", "AI & Tech"),
-              ("🚀", "Business", "Startup ideas, side hustles and growing online.", "Business"),
-              ("🍛", "Food", "Honest reviews, tasty finds and easy meal ideas.", "Food"),
-              ("💪", "Fitness", "Workouts, nutrition experiments and healthy habits.", "Health & Fitness"),
-              ("👔", "Style", "Men's fashion, outfits and grooming that work.", "Style"),
-              ("💜", "Life", "Love, friendship, stress and growing up.", "Love & Life"),
-              ("🌿", "Lifestyle", "Daily routines, personal growth and vlogs.", "Life"),
-              ("🎧", "ASMR Shorts", "Quick, relaxing and satisfying moments.", None)]
+    # ------------------------------------------------ home
+    feat, side = posts[0], posts[1:6]
+    feature = (f'<a class="feature" href="/blog/{feat["slug"]}/" style="{cat_style(feat["cat"])}"><div class="f-img">{thumb_html(feat, eager=True)}</div><div class="f-body">'
+               f'<span class="chip">{ICONS.get(feat["cat"], "")} {esc(feat["cat"])}</span><h2>{esc(feat["title"])}</h2>'
+               f'<p>{esc(feat["excerpt"])}</p><span class="meta">{feat["date_h"]} · {feat["mins"]} min read</span></div></a>')
+    minis = "".join(f'<a class="mini" href="/blog/{q["slug"]}/" style="{cat_style(q["cat"])}"><div class="t">{thumb_html(q)}</div>'
+                    f'<div><span class="c">{esc(q["cat"])}</span><h3>{esc(q["title"])}</h3></div></a>' for q in side)
+    catbar = "".join(f'<a href="/category/{cat_slug(c)}/" style="{cat_style(c)}"><span class="e">{ICONS.get(c, "")}</span>'
+                     f'{esc(c)} <small>{len(cats[c])}</small></a>' for c in order)
 
-    def topic_card(i, t, d, c):
-        inner = f'<div class="ico">{i}</div><h4>{t}</h4><p>{d}</p>'
-        if c and c in cats:
-            return f'<a class="topic" href="/blog/?c={urllib.parse.quote(c)}">{inner}</a>'
-        if c is None:
-            return f'<a class="topic" href="{YOUTUBE}/shorts" target="_blank" rel="noopener">{inner}</a>'
-        return f'<div class="topic">{inner}</div>'
-    home = f"""<section class="hero"><div class="hero-art" style="background-image:url('/assets/hero.jpg')"></div><div class="wrap"><div class="inner">
-  <div class="eyebrow">Welcome to BruziVerse</div>
-  <h1><span class="grad-text">{TAGLINE}.</span></h1>
-  <p>I'm Mohamed Fahim, also known as Bruzi. Smart everyday living in one place: AI &amp; tech, business, food, fitness, style and life. Eat well. Work smart. Stay fit. Relax.</p>
-  <div class="pills">{"".join(f'<span class="pill">{i} {t}</span>' for i, t, _, _ in topics)}</div>
-  <div class="btns"><a class="btn primary" href="{YOUTUBE}" target="_blank" rel="noopener">▶ Watch on YouTube</a><a class="btn" href="/blog/">Read the blog →</a></div>
-</div></div></section>
-<section class="section"><div class="wrap">
-  <div class="section-head"><div><h2>Latest from the blog</h2><p>Stories, guides and tips from the BruziVerse archive.</p></div><a class="btn" href="/blog/">All {len(posts)} posts →</a></div>
-  <div class="grid">{card(latest[0], big=True)}{"".join(card(p) for p in latest[1:])}</div>
-</div></section>
-<section class="section" style="padding-top:0"><div class="wrap">
-  <div class="section-head"><div><h2>What you'll find here</h2><p>The same worlds as the channel, in one place.</p></div></div>
-  <div class="topics">{"".join(topic_card(*x) for x in topics)}</div>
-</div></section>
-<section class="section" style="padding-top:0"><div class="wrap"><div class="watch">
-  <div><div class="eyebrow">New videos every day</div><h2>Watch BruziVerse</h2>
-  <p>Daily AI tips, food, fitness and fun Shorts on YouTube, with Reels on Instagram and Facebook. Subscribe so you never miss one.</p>
-  <a class="btn primary" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">🔔 Subscribe on YouTube</a></div>
+    def cat_row(c):
+        return f"""<section class="section tight"><div class="wrap">
+  <div class="section-head"><div class="dot-title" style="{cat_style(c)}"><span class="e">{ICONS.get(c, "")}</span><div><h2>{esc(c)}</h2><p>{esc(CAT_BLURB.get(c, ""))}</p></div></div>
+  <a class="more" href="/category/{cat_slug(c)}/">All {len(cats[c])} →</a></div>
+  <div class="grid four">{"".join(card(q) for q in cats[c][:4])}</div>
+</div></section>"""
+    rows = [cat_row(c) for c in order if c in FOOT_CATS]
+    vid_html = ("<div class=\"vids\">" + "".join(
+        f'<a class="vid" href="https://www.youtube.com/watch?v={v["id"]}" target="_blank" rel="noopener"><div class="t">'
+        f'<img src="https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></div>'
+        f'<h3>{esc(v["title"])}</h3></a>' for v in vids) + "</div>") if vids else ""
+    watch = f"""<section class="section"><div class="wrap"><div class="watch">
+  <div class="top"><div><div class="eyebrow">New videos every day</div><h2>Watch BruziVerse</h2>
+  <p>Daily AI tips, food, fitness and fun Shorts on YouTube, plus Reels on Instagram and Facebook.</p></div>
+  <a class="btn yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe on YouTube</a></div>
+  {vid_html}
   {social_block()}
 </div></div></section>"""
-    write("index.html", shell(NAME, home, desc=f"{TAGLINE}. AI & tech, food, fitness and lifestyle by Mohamed Fahim (Bruzi).", nav="Home"))
-
-    # blog index
-    filt = "".join(f'<button data-c="{esc(c)}">{ICONS.get(c, "")} {esc(c)} <small>({len(v)})</small></button>'
-                   for c, v in sorted(cats.items(), key=lambda x: -len(x[1])))
-    blog = f"""<section class="section"><div class="wrap">
-  <div class="section-head"><div><h2>The BruziVerse blog</h2><p>{len(posts)} posts on style, food, business, life and more.</p></div>
-  <input class="search" type="search" placeholder="Search posts…" oninput="bvFilter()"></div>
-  <div class="filters"><button class="on" data-c="">All</button>{filt}</div>
-  <div class="grid" id="posts">{"".join(card(p) for p in posts)}</div>
-  <p id="none" style="display:none;color:var(--muted)">No posts match that search.</p>
-</div></section>
-<script>
-let cat = '';
-document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {{
-  document.querySelectorAll('.filters button').forEach(x => x.classList.remove('on')); b.classList.add('on'); cat = b.dataset.c; bvFilter(); }});
-function bvFilter() {{
-  const q = document.querySelector('.search').value.trim().toLowerCase(); let n = 0;
-  document.querySelectorAll('#posts .card').forEach(c => {{
-    const ok = (!cat || c.dataset.cat === cat) && (!q || c.dataset.q.includes(q)); c.style.display = ok ? '' : 'none'; n += ok; }});
-  document.getElementById('none').style.display = n ? 'none' : ''; }}
-const want = new URLSearchParams(location.search).get('c');
-if (want) document.querySelectorAll('.filters button').forEach(b => {{ if (b.dataset.c === want) b.click(); }});
-</script>"""
-    write("blog/index.html", shell("Blog", blog, desc="All BruziVerse blog posts.", path="/blog/", nav="Blog"))
-
-    # one page per topic: /category/<slug>/
-    others = "".join(f'<a class="pill" href="/category/{cat_slug(c)}/">{ICONS.get(c, "")} {esc(c)}</a>' for c in cats)
-    for c, items in cats.items():
-        cpage = f"""<section class="section"><div class="wrap">
-  <nav class="crumbs"><a href="/">Home</a> › <a href="/blog/">Blog</a> › {esc(c)}</nav>
-  <div class="section-head"><div><h2>{ICONS.get(c, "")} {esc(c)}</h2><p>{len(items)} posts</p></div></div>
-  <div class="grid">{"".join(card(q) for q in items)}</div>
-  <h3 style="margin:48px 0 14px">More topics</h3><div class="pills">{others}</div>
+    shop_follow = f"""<section class="section tight"><div class="wrap">
+  <div class="panel"><div class="eyebrow">Never miss a post</div><h2>Follow along</h2>
+    <p>Ten new guides go live every morning. Follow on your favourite app or add the RSS feed to your reader.</p>
+    <div class="follow-list"><a class="btn small yt" href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>
+    <a class="btn small" href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>
+    <a class="btn small" href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a>
+    <a class="btn small" href="/feed.xml">RSS</a></div></div>
 </div></section>"""
-        write(f"category/{cat_slug(c)}/index.html", shell(c, cpage, desc=f"BruziVerse posts about {c}.",
-                                                          path=f"/category/{cat_slug(c)}/", nav="Blog"))
+    home = f"""<section class="mag"><div class="wrap">
+  <div class="mag-grid">{feature}<aside class="latest-list" aria-label="Latest posts"><h2>Just published</h2>{minis}
+  <a class="more" href="/blog/" style="padding:12px 0 8px;font-weight:700">All {len(posts)} posts →</a></aside></div>
+  <div class="intro"><div class="who"><img src="/assets/logo.jpg" alt="Mohamed Fahim (Bruzi)" width="58" height="58">
+    <div><h1>{TAGLINE}: <span class="grad-text">smart everyday living</span></h1>
+    <p>I'm Mohamed Fahim (Bruzi). Practical guides on AI, business, food, fitness, style, life and travel, written for India.</p></div></div>
+    <div class="btns"><a class="btn primary" href="/blog/">Start reading</a><a class="btn" href="{YOUTUBE}" target="_blank" rel="noopener">▶ Watch</a></div></div>
+</div></section>
+<section class="section tight"><div class="wrap"><nav class="catbar" aria-label="Topics">{catbar}</nav></div></section>
+<section class="section tight"><div class="wrap">
+  <div class="section-head"><div><h2>New this week</h2><p>Fresh guides from every corner of BruziVerse.</p></div><a class="more" href="/blog/">See all →</a></div>
+  <div class="grid">{"".join(card(p) for p in posts[6:12])}</div>
+</div></section>
+{"".join(rows[:4])}
+{watch}
+{"".join(rows[4:])}
+{shop_follow}"""
+    site_ld = json.dumps([
+        {"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": URL + "/", "description": TAGLINE,
+         "inLanguage": "en-IN", "potentialAction": {"@type": "SearchAction", "target": URL + "/blog/?q={search_term_string}",
+                                                     "query-input": "required name=search_term_string"}},
+        {"@context": "https://schema.org", "@type": "Person", "name": "Mohamed Fahim", "alternateName": "Bruzi", "url": URL + "/about/",
+         "image": URL + "/assets/icon-512.png", "sameAs": [YOUTUBE, INSTAGRAM, FACEBOOK]}], ensure_ascii=False)
+    write("index.html", shell(NAME, home, desc=f"{TAGLINE}. Practical guides on AI & tech, business, food, fitness, style, life, social media and travel by Mohamed Fahim (Bruzi).",
+                              nav="Home", extra_head=f'<script type="application/ld+json">{site_ld}</script>\n'))
 
-    write("privacy/index.html", shell("Privacy", f"""<section class="section"><div class="wrap page-box"><div class="prose" style="margin:0">
+    # ------------------------------------------------ blog index
+    filt = "".join(f'<button type="button" aria-pressed="false" data-c="{esc(c)}">{ICONS.get(c, "")} {esc(c)} <small>{len(cats[c])}</small></button>'
+                   for c in order)
+    blog = f"""<section class="list-head"><div class="wrap">
+  <div class="eyebrow">The blog</div><h1>Every BruziVerse guide</h1>
+  <p>{len(posts)} posts on AI &amp; tech, business, food, fitness, style, life, social media and travel. New ones every morning.</p>
+</div></section>
+<section class="section tight"><div class="wrap">
+  <div class="toolbar"><label class="sr-only" for="q">Search posts</label><input id="q" class="search" type="search" placeholder="Search posts…">
+    <div style="display:flex;gap:10px;align-items:center"><span class="count-note" id="count"></span>
+    <label class="sr-only" for="sort">Sort posts</label><select id="sort" class="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option></select></div></div>
+  <div class="filters" role="group" aria-label="Filter by topic"><button type="button" class="on" aria-pressed="true" data-c="">All <small>{len(posts)}</small></button>{filt}</div>
+  <div class="grid" id="posts">{"".join(card(p) for p in posts)}</div>
+  <p id="none" hidden style="color:var(--muted)">No posts match that search. Try a shorter word.</p>
+  <div class="load-more"><button class="btn" type="button" id="more">Load more posts</button></div>
+</div></section>"""
+    write("blog/index.html", shell("Blog", blog, desc=f"All {len(posts)} BruziVerse blog posts: practical guides on AI, business, food, fitness, style, life, social media and travel.",
+                                   path="/blog/", nav="Blog"))
+
+    # ------------------------------------------------ category pages
+    for c, items in cats.items():
+        others = "".join(f'<a class="chip" style="{cat_style(o)}" href="/category/{cat_slug(o)}/">{ICONS.get(o, "")} {esc(o)}</a>' for o in order if o != c)
+        bc = json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": URL + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Blog", "item": URL + "/blog/"},
+            {"@type": "ListItem", "position": 3, "name": c, "item": f"{URL}/category/{cat_slug(c)}/"}]}, ensure_ascii=False)
+        cpage = f"""<section class="list-head"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog/">Blog</a> › {esc(c)}</nav>
+  <div class="dot-title" style="{cat_style(c)};margin-top:18px"><span class="e">{ICONS.get(c, "")}</span><div class="eyebrow" style="color:var(--c)">{len(items)} posts</div></div>
+  <h1>{esc(c)}</h1><p>{esc(CAT_BLURB.get(c, ""))}</p>
+</div></section>
+<section class="section tight"><div class="wrap">
+  <div class="grid">{"".join(card(q) for q in items)}</div>
+  <h2 style="margin:56px 0 14px;font-size:22px">More topics</h2><div class="follow-list">{others}</div>
+</div></section>"""
+        write(f"category/{cat_slug(c)}/index.html", shell(c, cpage, desc=f"BruziVerse {c} guides: {CAT_BLURB.get(c, '')}",
+                                                          path=f"/category/{cat_slug(c)}/", nav="Blog",
+                                                          extra_head=f'<script type="application/ld+json">{bc}</script>\n'))
+
+    # ------------------------------------------------ privacy
+    write("privacy/index.html", shell("Privacy", f"""<section class="section"><div class="wrap page-box"><div class="prose">
   <h1>Privacy policy</h1><p>Last updated: {dt.date.today():%d %B %Y}</p>
   <p>BruziVerse (bruziverse.com) is a personal blog by Mohamed Fahim. This page explains what happens to your information when you visit.</p>
   <h2>What we collect</h2><p>This website does not ask you to log in, does not set cookies of its own and does not run advertising.
   The site is hosted on GitHub Pages, which may keep standard server logs (such as IP addresses) for security; see GitHub's privacy statement.
-  Fonts are loaded from Google Fonts.</p>
+  Fonts are loaded from Google Fonts, and video thumbnails on the home page are loaded from YouTube (i.ytimg.com).</p>
+  <h2>Settings saved in your browser</h2><p>If you switch between the dark and light theme or change the text size, that choice is saved in
+  your own browser (local storage) so the site remembers it next time. It never leaves your device.</p>
+  <h2>Listen to a post</h2><p>The “Listen” button uses your browser's built-in text-to-speech voice. The text is read on your device and is not sent to us.</p>
   <h2>Visitor statistics</h2><p>We count page views with GoatCounter, a privacy-friendly analytics service that does not use cookies
   and does not track you across websites. It records things like the page visited, the referring site, browser type, screen size
   and country, in aggregate. See GoatCounter's privacy policy for details.</p>
@@ -488,96 +654,127 @@ if (want) document.querySelectorAll('.filters button').forEach(b => {{ if (b.dat
   <h2>Links and sharing</h2><p>Share buttons are plain links. Nothing is sent to social networks unless you click one. Links to YouTube, Instagram,
   Facebook and other sites are covered by those sites' own privacy policies.</p>
   <h2>Contact</h2><p>Questions? Email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
-  <h2>Changes</h2><p>If we add features such as comments, analytics or ads, this page will be updated first.</p>
-</div></div></section>""", desc="BruziVerse privacy policy.", path="/privacy/"))
+</div></div></section>""", desc="BruziVerse privacy policy: no cookies or ads, privacy-friendly visitor counts, how comments and saved theme settings work.", path="/privacy/"))
 
     write("site.webmanifest", json.dumps({"name": "BruziVerse", "short_name": "BruziVerse", "start_url": "/",
-                                          "display": "standalone", "background_color": "#0b0716", "theme_color": "#0b0716",
+                                          "description": TAGLINE, "display": "standalone", "background_color": "#0b0716",
+                                          "theme_color": "#0b0716",
                                           "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
                                                     {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
 
-    # posts
+    # ------------------------------------------------ posts
+    def related(p):
+        tags = {t.lower() for t in p["tags"]}
+        scored = []
+        for q in posts:
+            if q is p:
+                continue
+            s = 2 * len(tags & {t.lower() for t in q["tags"]}) + (3 if q["cat"] == p["cat"] else 0)
+            if s:
+                scored.append((s, q["date"], q))
+        scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        return [q for _, _, q in scored[:3]]
+
     for i, p in enumerate(posts):
         newer, older = (posts[i - 1] if i else None), (posts[i + 1] if i + 1 < len(posts) else None)
-        rel = [q for q in cats[p["cat"]] if q is not p][:3]
-        if p.get("anim"):
-            hero = (f'<div class="post-hero"><picture><source srcset="{esc(p["thumb"])}" media="(prefers-reduced-motion: reduce)">'
-                    f'<img src="{esc(p["anim"])}" alt="{esc(p["title"])}" width="800" height="450"></picture></div>')
+        rel = related(p)
+        if p.get("anim") or (p["thumb"] and p["thumb"].startswith("/images/")):
+            hero = f'<div class="post-hero">{thumb_html(p, eager=True)}</div>'
         else:
-            hero = f'<div class="post-hero"><img src="{esc(p["thumb"])}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>' if p["thumb"] and p["thumb"].startswith("/images/") else ""
-        pager = '<div class="pager">' + (f'<a href="/blog/{newer["slug"]}/"><small>← Newer</small>{esc(newer["title"])}</a>' if newer else "<span></span>") + \
-                (f'<a class="next" href="/blog/{older["slug"]}/"><small>Older →</small>{esc(older["title"])}</a>' if older else "<span></span>") + "</div>"
-        tags = ('<div class="tags">' + "".join(f'<span class="pill">#{esc(t)}</span>' for t in p["tags"]) + "</div>") if p["tags"] else ""
-        # table of contents from the H2 headings (ids added to the headings)
-        heads, used = [], set()
-
-        def _hid(m):
-            txt = re.sub(r"<[^>]+>", "", m.group(1)).strip()
-            hid = re.sub(r"[^a-z0-9]+", "-", html.unescape(txt).lower()).strip("-")[:60] or "section"
-            while hid in used:
-                hid += "-x"
-            used.add(hid)
-            heads.append((hid, txt))
-            return f'<h2 id="{hid}">{m.group(1)}</h2>'
-        p_body = re.sub(r"<h2>(.*?)</h2>", _hid, p["body"], flags=re.S)
-        toc = ('<nav class="toc"><strong>In this post</strong><ol>' + "".join(
-            f'<li><a href="#{h}">{t}</a></li>' for h, t in heads) + "</ol></nav>") if len(heads) >= 3 else ""
+            hero = ""
+        pager = '<nav class="pager" aria-label="More posts">' + (f'<a href="/blog/{newer["slug"]}/"><small>← Newer</small>{esc(newer["title"])}</a>' if newer else "<span></span>") + \
+                (f'<a class="next" href="/blog/{older["slug"]}/"><small>Older →</small>{esc(older["title"])}</a>' if older else "<span></span>") + "</nav>"
+        tags = ('<div class="tags">' + "".join(f'<a class="pill" href="/blog/?q={urllib.parse.quote(t)}">#{esc(t)}</a>' for t in p["tags"]) + "</div>") if p["tags"] else ""
+        p_body, heads, faqs = enhance(p["body"])
+        toc_list = "".join(f'<li><a href="#{h}">{esc(t)}</a></li>' for h, t in heads)
+        toc = f'<nav class="toc" aria-label="In this post"><strong>In this post</strong><ol>{toc_list}</ol></nav>' if len(heads) >= 3 else ""
         purl = urllib.parse.quote(f"{URL}/blog/{p['slug']}/", safe="")
         ptxt = urllib.parse.quote(p["title"], safe="")
         share = f"""<div class="share"><span>Share</span>
-  <a href="https://wa.me/?text={ptxt}%20{purl}" target="_blank" rel="noopener" style="--b:#25d366">WhatsApp</a>
-  <a href="https://www.facebook.com/sharer/sharer.php?u={purl}" target="_blank" rel="noopener" style="--b:#1877f2">Facebook</a>
-  <a href="https://twitter.com/intent/tweet?text={ptxt}&url={purl}" target="_blank" rel="noopener" style="--b:#111">X</a>
+  <a href="https://wa.me/?text={ptxt}%20{purl}" target="_blank" rel="noopener" style="--b:#0f7a3f">WhatsApp</a>
+  <a href="https://www.facebook.com/sharer/sharer.php?u={purl}" target="_blank" rel="noopener" style="--b:#1565d8">Facebook</a>
+  <a href="https://twitter.com/intent/tweet?text={ptxt}&amp;url={purl}" target="_blank" rel="noopener" style="--b:#111">X</a>
   <a href="https://www.linkedin.com/sharing/share-offsite/?url={purl}" target="_blank" rel="noopener" style="--b:#0a66c2">LinkedIn</a>
-  <a href="https://t.me/share/url?url={purl}&text={ptxt}" target="_blank" rel="noopener" style="--b:#229ed9">Telegram</a>
-  <button onclick="navigator.clipboard.writeText(location.href);this.textContent='Link copied ✓'">Copy link</button></div>"""
-        crumbs = (f'<nav class="crumbs"><a href="/">Home</a> › <a href="/blog/">Blog</a> › '
+  <a href="https://t.me/share/url?url={purl}&amp;text={ptxt}" target="_blank" rel="noopener" style="--b:#17739e">Telegram</a>
+  <button type="button" class="copy copy-link">{ICON_SVG["link"]} Copy link</button></div>"""
+        tools = f"""<div class="tools" role="toolbar" aria-label="Reading tools">
+  <button type="button" class="tool listen" aria-pressed="false">{ICON_SVG["listen"]}<span class="lbl">Listen</span></button>
+  <button type="button" class="tool" data-size="-1" aria-label="Smaller text">A−</button><button type="button" class="tool" data-size="1" aria-label="Larger text">A+</button>
+  <span class="sep"></span>
+  <button type="button" class="tool native-share">{ICON_SVG["share"]}<span class="lbl">Share</span></button>
+  <button type="button" class="tool copy-link">{ICON_SVG["link"]}<span class="lbl">Copy link</span></button>
+  <button type="button" class="tool" onclick="print()">{ICON_SVG["print"]}<span class="lbl">Print</span></button></div>"""
+        crumbs = (f'<nav class="crumbs post-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog/">Blog</a> › '
                   f'<a href="/category/{cat_slug(p["cat"])}/">{esc(p["cat"])}</a></nav>')
-        ld = json.dumps({"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"],
-                         "datePublished": p["date"].isoformat(), "author": {"@type": "Person", "name": "Mohamed Fahim"},
-                         "publisher": {"@type": "Organization", "name": NAME}, "mainEntityOfPage": f"{URL}/blog/{p['slug']}/"})
+        img_abs = URL + (p["thumb"] if p["thumb"] and p["thumb"].startswith("/") else "/assets/og.jpg")
+        ld = [{"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"], "description": p["excerpt"],
+               "image": img_abs, "datePublished": p["date"].isoformat(), "dateModified": p["date"].isoformat(),
+               "inLanguage": "en-IN", "articleSection": p["cat"], "keywords": ", ".join(p["tags"]),
+               "wordCount": p["mins"] * 220,
+               "author": {"@type": "Person", "name": "Mohamed Fahim", "url": URL + "/about/"},
+               "publisher": {"@type": "Organization", "name": NAME, "logo": {"@type": "ImageObject", "url": URL + "/assets/icon-512.png"}},
+               "mainEntityOfPage": f"{URL}/blog/{p['slug']}/"},
+              {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                  {"@type": "ListItem", "position": 1, "name": "Home", "item": URL + "/"},
+                  {"@type": "ListItem", "position": 2, "name": p["cat"], "item": f"{URL}/category/{cat_slug(p['cat'])}/"},
+                  {"@type": "ListItem", "position": 3, "name": p["title"], "item": f"{URL}/blog/{p['slug']}/"}]}]
+        if faqs:
+            ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                {"@type": "Question", "name": str(q), "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs if a]})
+        ld_s = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
+        side = f"""<aside class="post-side">{toc}
+  <div class="side-card"><h4>📺 Watch BruziVerse</h4><p>Daily Shorts on AI, food, fitness and life.</p><a class="btn small yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a></div></aside>"""
         body = f"""<div class="progress" id="progress"></div>
 <article class="wrap">
   {crumbs}
-  <header class="post-head"><div class="cat">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</div><h1>{esc(p["title"])}</h1>
-  <div class="meta">By Bruzi · {p["date_h"]} · {p["mins"]} min read</div></header>
+  <header class="post-head"><span class="chip" style="{cat_style(p["cat"])}">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</span><h1>{esc(p["title"])}</h1>
+  <p class="dek">{esc(p["excerpt"])}</p>
+  <div class="byline"><img src="/assets/logo.jpg" alt="" width="40" height="40"><span>By <strong>Mohamed Fahim (Bruzi)</strong></span><span>·</span>
+  <time datetime="{p["date"].date().isoformat()}">{p["date_h"]}</time><span>·</span><span>{p["mins"]} min read</span></div></header>
   {hero}
-  {share}
-  {toc}
+  <div class="post-layout"><div class="post-main">
+  {tools}
+  {f'<div class="toc-inline">{toc}</div>' if toc else ""}
   <div class="prose">{p_body}</div>
   {tags}
   {share}
-  <div class="post-foot"><img src="/assets/logo.jpg" alt=""><div><strong>Mohamed Fahim (Bruzi)</strong>
-  <p>Creator of BruziVerse. New videos every day on <a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>, plus Reels on <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>.</p></div></div>
+  <div class="author"><img src="/assets/logo.jpg" alt="" width="68" height="68"><div><strong>Mohamed Fahim (Bruzi)</strong>
+  <p>Creator of BruziVerse. New videos every day on <a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>, plus Reels on <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>. <a href="/about/">More about me</a>.</p></div></div>
   {pager}
-  {f"""<section class="comments"><h2>Comments</h2><p>Questions or your own tips? Comment below (sign in with GitHub), or message me on
+  {f'''<section class="comments"><h2>Comments</h2><p>Questions or your own tips? Comment below (sign in with GitHub), or message me on
   <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>.</p>
-  <script src="https://giscus.app/client.js" data-repo="{GISCUS['repo']}" data-repo-id="{GISCUS['repo_id']}"
-   data-category="{GISCUS['category']}" data-category-id="{GISCUS['category_id']}" data-mapping="pathname" data-strict="1"
-   data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="transparent_dark"
-   data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></section>""" if GISCUS else ""}
+  <div id="giscus" data-repo="{GISCUS['repo']}" data-repo-id="{GISCUS['repo_id']}" data-category="{GISCUS['category']}"
+   data-category-id="{GISCUS['category_id']}" data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0"
+   data-input-position="top" data-lang="en" data-loading="lazy"></div></section>''' if GISCUS else ""}
+  </div>{side}</div>
 </article>
-{f'<section class="section"><div class="wrap"><div class="section-head"><div><h2>More {esc(p["cat"])}</h2></div></div><div class="grid">{"".join(card(q) for q in rel)}</div></div></section>' if rel else ""}
-<script>addEventListener('scroll',()=>{{const h=document.documentElement,b=document.getElementById('progress');if(b)b.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+'%';}},{{passive:true}});</script>"""
+{f'<section class="section related"><div class="wrap"><div class="section-head"><div><h2>Keep reading</h2><p>More guides like this one.</p></div><a class="more" href="/category/{cat_slug(p["cat"])}/">More {esc(p["cat"])} →</a></div><div class="grid">{"".join(card(q) for q in rel)}</div></div></section>' if rel else ""}"""
         write(f"blog/{p['slug']}/index.html", shell(p["title"], body, desc=p["excerpt"], path=f"/blog/{p['slug']}/",
                                                     image=p["thumb"] if p["thumb"] and p["thumb"].startswith("/images/") else None,
                                                     nav="Blog", kind="article",
-                                                    extra_head=f'<script type="application/ld+json">{ld}</script>\n'))
+                                                    extra_head=(f'<meta property="article:published_time" content="{p["date"].isoformat()}">\n'
+                                                                f'<meta property="article:section" content="{esc(p["cat"])}">\n'
+                                                                f'<script type="application/ld+json">{ld_s}</script>\n')))
 
-    # about
+    # ------------------------------------------------ search index
+    write("search.json", json.dumps([{"t": p["title"], "u": f"/blog/{p['slug']}/", "c": p["cat"], "col": CAT_HEX.get(p["cat"], "#a855f7"),
+                                      "e": p["excerpt"], "k": " ".join(p["tags"])} for p in posts], ensure_ascii=False, separators=(",", ":")))
+
+    # ------------------------------------------------ about / contact / 404
     about = f"""<section class="section"><div class="wrap page-box">
-  <div class="eyebrow">About</div><h1 style="font-size:clamp(34px,5vw,52px);margin:10px 0 18px">Hi, I'm <span class="grad-text">Bruzi</span> 👋</h1>
-  <div class="prose" style="margin:0">
+  <div class="eyebrow">About</div><h1>Hi, I'm <span class="grad-text">Bruzi</span> 👋</h1>
+  <div class="prose">
   <p>I'm Mohamed Fahim, also known as Bruzi, and this is <strong>BruziVerse: {TAGLINE}</strong>.</p>
   <p>BruziVerse brings smart everyday living into one place:</p>
   <ul>
     <li><strong>🤖 AI &amp; Tech:</strong> simple AI prompts, tools and tech hacks that save time and make daily life easier.</li>
     <li><strong>🚀 Business:</strong> startup ideas, side hustles and growing online.</li>
-    <li><strong>🍔 Food:</strong> honest food reviews, tasty finds and practical meal ideas.</li>
+    <li><strong>🍛 Food:</strong> honest food reviews, tasty finds and practical meal ideas.</li>
+    <li><strong>💪 Fitness:</strong> workouts, calorie and nutrition experiments, and real-life healthy habits.</li>
     <li><strong>👔 Style:</strong> men's fashion, outfits and grooming that work.</li>
     <li><strong>💜 Life:</strong> love, friendship, stress and growing up.</li>
-    <li><strong>💪 Fitness:</strong> workouts, calorie and nutrition experiments, and real-life healthy habits.</li>
-    <li><strong>🌿 Lifestyle:</strong> daily routines, personal growth and vlogs.</li>
+    <li><strong>📱 Social Media:</strong> growing on YouTube and Instagram, captions and content ideas.</li>
+    <li><strong>🌴 Travel:</strong> practical guides for trips across India.</li>
     <li><strong>🎧 ASMR Shorts:</strong> quick, relaxing and satisfying visual and sound moments.</li>
   </ul>
   <p>This website started life as <em>Bruzi blog</em> back in 2017, where I wrote about fashion, food, business, love and life in Chennai. Those posts live on here in the <a href="/blog/">blog</a>, alongside everything new.</p>
@@ -585,29 +782,36 @@ if (want) document.querySelectorAll('.filters button').forEach(b => {{ if (b.dat
   </div>
   <div style="margin-top:30px">{social_block()}</div>
 </div></section>"""
-    write("about/index.html", shell("About", about, desc="About Mohamed Fahim (Bruzi) and BruziVerse.", path="/about/", nav="About"))
+    write("about/index.html", shell("About", about, desc="About Mohamed Fahim (Bruzi), the Chennai creator behind BruziVerse: practical guides and daily videos on AI, business, food, fitness, style and life.", path="/about/", nav="About"))
 
     contact = f"""<section class="section"><div class="wrap page-box">
-  <div class="eyebrow">Contact</div><h1 style="font-size:clamp(34px,5vw,52px);margin:10px 0 12px">Let's <span class="grad-text">work together</span></h1>
+  <div class="eyebrow">Contact</div><h1>Let's <span class="grad-text">work together</span></h1>
   <p style="color:var(--muted);font-size:19px">Collaborations, brand deals and business enquiries are welcome. Email me and I'll get back to you.</p>
-  <a class="btn primary" href="mailto:{EMAIL}" style="margin:8px 0 26px">✉ {EMAIL}</a>
-  {social_block()}
+  <a class="btn primary" href="mailto:{EMAIL}" style="margin:8px 0 10px">✉ {EMAIL}</a>
+  <div class="contact-grid">
+  <a class="social" href="mailto:{EMAIL}?subject=Collaboration"><span class="dot" style="background:#7c3aed">🤝</span><span>Brand collaboration<small>Sponsored videos and posts</small></span></a>
+  <a class="social" href="{FACEBOOK}" target="_blank" rel="noopener"><span class="dot" style="background:#1877f2">f</span><span>Facebook<small>BruziVerse</small></span></a>
+  <a class="social" href="https://ig.me/m/bruziverse" target="_blank" rel="noopener"><span class="dot" style="background:linear-gradient(45deg,#f59e0b,#ec4899,#a855f7)">◎</span><span>Instagram DM<small>@bruziverse</small></span></a>
+  <a class="social" href="{YOUTUBE}" target="_blank" rel="noopener"><span class="dot" style="background:#ff0033">▶</span><span>YouTube<small>@BruziVerse</small></span></a>
+  </div>
 </div></section>"""
-    write("contact/index.html", shell("Contact", contact, desc="Contact BruziVerse for collaborations and business.", path="/contact/", nav="Contact"))
+    write("contact/index.html", shell("Contact", contact, desc="Contact BruziVerse for brand collaborations, sponsored videos and business enquiries. Email or message @bruziverse on Instagram.", path="/contact/", nav="Contact"))
 
     write("404.html", shell("Page not found", f"""<section class="section"><div class="wrap page-box" style="text-align:center">
-  <h1 style="font-size:64px;margin:0" class="grad-text">404</h1><p style="color:var(--muted)">This page drifted outside the wall.</p>
-  <a class="btn primary" href="/">Back home</a> <a class="btn" href="/blog/">Browse the blog</a></div></section>""", path="/404.html"))
+  <h1 style="font-size:72px;margin:0" class="grad-text">404</h1><p style="color:var(--muted);font-size:18px">This page drifted outside the wall.</p>
+  <p><a class="btn primary" href="/">Back home</a> <a class="btn" href="/blog/">Browse the blog</a> <button class="btn search-btn" type="button">Search</button></p></div></section>""", path="/404.html"))
 
-    # feed, sitemap, robots, CNAME
+    # ------------------------------------------------ feed, sitemap, robots, CNAME
     items = "".join(f"""<item><title>{esc(p["title"])}</title><link>{URL}/blog/{p["slug"]}/</link><guid>{URL}/blog/{p["slug"]}/</guid>
-<pubDate>{format_datetime(p["date"])}</pubDate><description>{esc(p["excerpt"])}</description></item>""" for p in posts[:30])
+<pubDate>{format_datetime(p["date"])}</pubDate><category>{esc(p["cat"])}</category><description>{esc(p["excerpt"])}</description></item>""" for p in posts[:30])
     write("feed.xml", f"""<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><link>{URL}/</link>
-<description>{TAGLINE}</description><language>en</language>{items}</channel></rss>""")
-    urls = (["/", "/blog/", "/about/", "/contact/", "/privacy/"] + [f"/category/{cat_slug(c)}/" for c in cats]
-            + [f"/blog/{p['slug']}/" for p in posts])
+<description>{TAGLINE}</description><language>en-in</language>{items}</channel></rss>""")
+    today = dt.date.today().isoformat()
+    urls = ([("/", today), ("/blog/", today), ("/about/", None), ("/contact/", None), ("/privacy/", None)]
+            + [(f"/category/{cat_slug(c)}/", today) for c in cats]
+            + [(f"/blog/{p['slug']}/", p["date"].date().isoformat()) for p in posts])
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-          + "".join(f"<url><loc>{URL}{u}</loc></url>" for u in urls) + "</urlset>")
+          + "".join(f"<url><loc>{URL}{u}</loc>{f'<lastmod>{m}</lastmod>' if m else ''}</url>" for u, m in urls) + "</urlset>")
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n")
     write("CNAME", "bruziverse.com\n")
     n_img = len(os.listdir(os.path.join(SITE, "images"))) if os.path.isdir(os.path.join(SITE, "images")) else 0
