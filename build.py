@@ -420,7 +420,12 @@ def assets():
     for s in (192, 512):
         pic.resize((s, s), Image.LANCZOS).save(os.path.join(a, f"icon-{s}.png"))
     ban = Image.open(os.path.join(BRANDING, "banner.jpg")).convert("RGB")
-    ban.resize((1600, 900), Image.LANCZOS).save(os.path.join(a, "hero.jpg"), quality=82, optimize=True)
+    ban.resize((1600, 900), Image.LANCZOS).save(os.path.join(a, "hero.jpg"), quality=82, optimize=True, progressive=True)
+    ban.resize((800, 450), Image.LANCZOS).save(os.path.join(a, "hero-800.jpg"), quality=80, optimize=True, progressive=True)
+    # page background (dark theme): the banner, blurred and dimmed, so the space look shows behind every page
+    from PIL import ImageEnhance, ImageFilter
+    bg = ban.resize((960, 540), Image.LANCZOS).filter(ImageFilter.GaussianBlur(18))
+    ImageEnhance.Brightness(bg).enhance(0.6).save(os.path.join(a, "bg.jpg"), quality=70, optimize=True, progressive=True)
     w, h = ban.size
     ch = round(w * 630 / 1200)
     ban.crop((0, (h - ch) // 2, w, (h - ch) // 2 + ch)).resize((1200, 630), Image.LANCZOS).save(
@@ -535,10 +540,8 @@ def build():
     print(f"  {len(vids)} YouTube videos from the channel feed")
 
     # ------------------------------------------------ home
-    feat, side = posts[0], posts[1:6]
-    feature = (f'<a class="feature" href="/blog/{feat["slug"]}/" style="{cat_style(feat["cat"])}"><div class="f-img">{thumb_html(feat, eager=True)}</div><div class="f-body">'
-               f'<span class="chip">{ICONS.get(feat["cat"], "")} {esc(feat["cat"])}</span><h2>{esc(feat["title"])}</h2>'
-               f'<p>{esc(feat["excerpt"])}</p><span class="meta">{feat["date_h"]} · {feat["mins"]} min read</span></div></a>')
+    # user 29-11: banner on top, no featured post, "Just published" at the bottom
+    side = posts[:8]
     minis = "".join(f'<a class="mini" href="/blog/{q["slug"]}/" style="{cat_style(q["cat"])}"><div class="t">{thumb_html(q)}</div>'
                     f'<div><span class="c">{esc(q["cat"])}</span><h3>{esc(q["title"])}</h3></div></a>' for q in side)
     catbar = "".join(f'<a href="/category/{cat_slug(c)}/" style="{cat_style(c)}"><span class="e">{ICONS.get(c, "")}</span>'
@@ -570,22 +573,21 @@ def build():
     <a class="btn small" href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a>
     <a class="btn small" href="/feed.xml">RSS</a></div></div>
 </div></section>"""
-    home = f"""<section class="mag"><div class="wrap">
-  <div class="mag-grid">{feature}<aside class="latest-list" aria-label="Latest posts"><h2>Just published</h2>{minis}
-  <a class="more" href="/blog/" style="padding:12px 0 8px;font-weight:700">All {len(posts)} posts →</a></aside></div>
-  <div class="intro"><div class="who"><img src="/assets/logo.jpg" alt="Mohamed Fahim (Bruzi)" width="58" height="58">
-    <div><h1>{TAGLINE}: <span class="grad-text">smart everyday living</span></h1>
-    <p>I'm Mohamed Fahim (Bruzi). Practical guides on AI, business, food, fitness, style, life and travel, written for India.</p></div></div>
-    <div class="btns"><a class="btn primary" href="/blog/">Start reading</a><a class="btn" href="{YOUTUBE}" target="_blank" rel="noopener">▶ Watch</a></div></div>
+    home = f"""<section class="hero2"><div class="wrap">
+  <div class="banner"><picture><source media="(max-width: 700px)" srcset="/assets/hero-800.jpg">
+    <img src="/assets/hero.jpg" alt="BruziVerse: Life Outside the Wall, by Mohamed Fahim (Bruzi). AI and tech, food, fitness, lifestyle and ASMR." width="1600" height="900" fetchpriority="high"></picture></div>
+  <div class="hero-bar"><div><h1>Welcome to <span class="grad-text">BruziVerse</span></h1>
+    <p>Practical guides on AI, business, food, fitness, style, life and travel, written for India. New posts every morning.</p></div>
+    <div class="btns"><a class="btn primary" href="/blog/">Start reading</a><a class="btn yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe</a></div></div>
 </div></section>
 <section class="section tight"><div class="wrap"><nav class="catbar" aria-label="Topics">{catbar}</nav></div></section>
-<section class="section tight"><div class="wrap">
-  <div class="section-head"><div><h2>New this week</h2><p>Fresh guides from every corner of BruziVerse.</p></div><a class="more" href="/blog/">See all →</a></div>
-  <div class="grid">{"".join(card(p) for p in posts[6:12])}</div>
-</div></section>
 {"".join(rows[:4])}
 {watch}
 {"".join(rows[4:])}
+<section class="section tight"><div class="wrap">
+  <div class="section-head"><div><h2>Just published</h2><p>The newest guides on BruziVerse.</p></div><a class="more" href="/blog/">All {len(posts)} posts →</a></div>
+  <div class="latest-grid">{minis}</div>
+</div></section>
 {shop_follow}"""
     site_ld = json.dumps([
         {"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": URL + "/", "description": TAGLINE,
