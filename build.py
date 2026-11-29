@@ -298,9 +298,8 @@ ASSET_V = dt.datetime.now().strftime("%Y%m%d%H%M")
 
 def thumb_html(p, eager=False):
     lazy = "" if eager else ' loading="lazy"'
-    if p.get("anim"):
-        return (f'<picture><source srcset="{esc(p["thumb"])}" media="(prefers-reduced-motion: reduce)">'
-                f'<img src="{esc(p["anim"])}" alt=""{lazy} decoding="async" width="1200" height="675"></picture>')
+    if p.get("anim"):  # always the animated thumbnail (user 29-11: phones in battery saver / reduce-motion showed the still one)
+        return (f'<picture><img src="{esc(p["anim"])}" alt=""{lazy} decoding="async" width="1200" height="675"></picture>')
     if p["thumb"]:
         return (f'<img src="{esc(p["thumb"])}" alt=""{lazy} decoding="async" referrerpolicy="no-referrer" '
                 f'onerror="this.parentNode.classList.add(\'noimg\');this.remove()">')
