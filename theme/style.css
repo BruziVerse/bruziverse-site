@@ -80,15 +80,32 @@ body {
 :root[data-theme="dark"] body::after {
   content: ""; position: fixed; inset: -8%; z-index: -2; pointer-events: none; will-change: transform;
   background: linear-gradient(180deg, rgba(8, 5, 18, .18), rgba(8, 5, 18, .42)), url("/assets/galaxy.jpg") center / cover no-repeat;
-  animation: galaxyDrift 45s ease-in-out infinite alternate;
+  animation: galaxyDrift 24s ease-in-out infinite alternate;
 }
 :root[data-theme="dark"] body::before { top: -300px !important; background-size: 300px 300px !important; will-change: transform, opacity;
   animation: starDrift 80s linear infinite, twinkle 4s ease-in-out infinite alternate; }
 :root[data-theme="dark"] body { background: #08050f; }
 @keyframes galaxyDrift {
   0%   { transform: scale(1) translate(0, 0) rotate(0deg); }
-  50%  { transform: scale(1.08) translate(-2%, 1.5%) rotate(.8deg); }
-  100% { transform: scale(1.14) translate(1.5%, -2%) rotate(-.6deg); }
+  50%  { transform: scale(1.14) translate(-4%, 3%) rotate(2deg); }
+  100% { transform: scale(1.22) translate(3%, -4%) rotate(-1.5deg); }
+}
+/* animated sky: twinkling glow stars + shooting stars (dark theme) */
+.sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+:root[data-theme="light"] .sky { display: none; }
+.sky i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px 2px rgba(233, 213, 255, .85), 0 0 14px 4px rgba(236, 72, 153, .35);
+  animation: tw var(--d) ease-in-out infinite; animation-delay: var(--w); will-change: opacity, transform; }
+@keyframes tw { 0%, 100% { opacity: .1; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.5); } }
+.sky b { position: absolute; width: 160px; height: 2px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, #fff, rgba(233, 213, 255, .6) 30%, transparent);
+  filter: drop-shadow(0 0 4px #fff); transform: rotate(-32deg);
+  animation: shoot var(--t) linear infinite; animation-delay: var(--w); will-change: transform, opacity; }
+@keyframes shoot {
+  0%   { opacity: 0; transform: translate(0, 0) rotate(-32deg); }
+  1.5% { opacity: 1; }
+  9%   { opacity: 0; transform: translate(-46vw, 29vw) rotate(-32deg); }
+  100% { opacity: 0; transform: translate(-46vw, 29vw) rotate(-32deg); }
 }
 @keyframes galaxyGlow { from { filter: brightness(.95) saturate(1); } to { filter: brightness(1.12) saturate(1.15); } }
 @keyframes starDrift { from { transform: translateY(0); } to { transform: translateY(300px); } }

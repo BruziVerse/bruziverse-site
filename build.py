@@ -212,6 +212,20 @@ ICON_SVG = {
 }
 
 
+def _sky():
+    """animated sky layer behind every page (dark theme): twinkling glow stars + shooting stars (fixed positions)"""
+    import random
+    r = random.Random(11)
+    stars = "".join(f'<i style="left:{r.uniform(1, 99):.1f}%;top:{r.uniform(1, 99):.1f}%;--s:{r.choice((2, 2, 3, 3, 4))}px;'
+                    f'--d:{r.uniform(2.2, 5.5):.1f}s;--w:-{r.uniform(0, 5):.1f}s"></i>' for _ in range(55))
+    shoots = "".join(f'<b style="left:{x}%;top:{y}%;--w:{w}s;--t:{t}s"></b>'
+                     for x, y, w, t in ((88, 6, 0, 7), (70, 30, 2.5, 9), (96, 48, 5, 11), (55, 12, 8, 13)))
+    return f'<div class="sky" aria-hidden="true">{stars}{shoots}</div>'
+
+
+SKY = _sky()
+
+
 def cat_style(c):
     return f'--c:{CAT_HEX.get(c, "#a855f7")}'
 
@@ -261,6 +275,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 {f'<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>' if GOATCOUNTER else ""}
 {extra_head}</head>
 <body>
+{SKY}
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
   <a class="brand" href="/" aria-label="BruziVerse home"><img src="/assets/logo.jpg" alt="" width="38" height="38"><span>BRUZIVERSE</span></a>
