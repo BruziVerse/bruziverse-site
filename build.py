@@ -415,18 +415,52 @@ def assets():
     for f in ("style.css", "site.js"):
         shutil.copyfile(os.path.join(HERE, "theme", f), os.path.join(a, f))
     pic = Image.open(os.path.join(BRANDING, "profile_picture.jpg")).convert("RGB")
-    pic.resize((256, 256), Image.LANCZOS).save(os.path.join(a, "logo.jpg"), quality=88)
+    pic.resize((512, 512), Image.LANCZOS).save(os.path.join(a, "logo.jpg"), quality=92)
     pic.resize((96, 96), Image.LANCZOS).save(os.path.join(a, "favicon.png"))
     for s in (192, 512):
         pic.resize((s, s), Image.LANCZOS).save(os.path.join(a, f"icon-{s}.png"))
-    ban = Image.open(os.path.join(BRANDING, "banner.jpg")).convert("RGB")
+    ban = remove_banner_handles(Image.open(os.path.join(BRANDING, "banner.jpg")).convert("RGB"))
     ban.resize((1600, 900), Image.LANCZOS).save(os.path.join(a, "hero.jpg"), quality=82, optimize=True, progressive=True)
-    ban.resize((800, 450), Image.LANCZOS).save(os.path.join(a, "hero-800.jpg"), quality=80, optimize=True, progressive=True)
+    # HD banner (user 29-11 "image is not clear, make it HD"): sharp WebP sizes so phones (about 1200 px wide at 3x)
+    # and big screens each get a crisp copy
+    from PIL import ImageFilter as _IF
+    for bw in (1280, 1920, 2560):
+        hb = ban.resize((bw, round(bw * ban.height / ban.width)), Image.LANCZOS) if bw < ban.width else ban.copy()
+        hb = hb.filter(_IF.UnsharpMask(radius=1.1, percent=55, threshold=2))
+        hb.save(os.path.join(a, f"hero-{bw}.webp"), quality=90, method=6)
     w, h = ban.size
     ch = round(w * 630 / 1200)
     ban.crop((0, (h - ch) // 2, w, (h - ch) // 2 + ch)).resize((1200, 630), Image.LANCZOS).save(
         os.path.join(a, "og.jpg"), quality=85)
     galaxy_background(os.path.join(a, "galaxy.jpg"))
+
+
+def remove_banner_handles(ban):
+    """user 29-11: remove the "@fahimbruzi | @bruziverse" line from the website banner. The text strip is covered
+    with galaxy texture cloned (mirrored) from just below it, blended in with soft edges."""
+    from PIL import ImageDraw, ImageFilter
+    sx, sy = ban.width / 2560, ban.height / 1440          # coordinates measured on the 2560x1440 banner
+    x0, y0, x1, y1 = int(1466 * sx), int(1022 * sy), int(2050 * sx), int(1086 * sy)
+    import numpy as np
+    h, w = y1 - y0, x1 - x0
+    a = np.asarray(ban, dtype=np.float32)
+    k = np.exp(-0.5 * (np.arange(-45, 46) / 15.0) ** 2); k /= k.sum()      # smooth rows sideways (no streaks)
+    smooth = lambda r: np.stack([np.convolve(np.pad(r[:, c], 45, mode="edge"), k, mode="valid") for c in range(3)], 1)
+    top = smooth(a[y0 + 1:y0 + 5, x0:x1].mean(0))                            # gap between the two text lines
+    bot = smooth(a[y1:y1 + 4, x0:x1].mean(0))                                # just below the handle text
+    t = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
+    fill = top[None] * (1 - t) + bot[None] * t                                 # smooth vertical blend
+    src = a[y1 + 4:y1 + 4 + h, x0:x1]                                          # nearby galaxy for stars/texture
+    blur = np.asarray(Image.fromarray(src.astype(np.uint8)).filter(ImageFilter.GaussianBlur(4)), dtype=np.float32)
+    fill = np.clip(fill + (src - blur) * 0.9, 0, 255).astype(np.uint8)
+    patch = Image.fromarray(fill).filter(ImageFilter.GaussianBlur(0.6))
+    mask = Image.new("L", (w, h), 0)
+    f = int(10 * sx)
+    ImageDraw.Draw(mask).rectangle((f, f // 2 + 2, x1 - x0 - f, h - f // 2 - 2), fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(f / 2))
+    out = ban.copy()
+    out.paste(patch, (x0, y0), mask)
+    return out
 
 
 def galaxy_background(out):
@@ -624,20 +658,18 @@ def build():
     <a class="btn small" href="/feed.xml">RSS</a></div></div>
 </div></section>"""
     home = f"""<section class="hero2">
-  <div class="banner"><picture><source media="(max-width: 700px)" srcset="/assets/hero-800.jpg">
+  <div class="banner"><picture><source type="image/webp" sizes="(max-width: 1600px) 100vw, 1600px"
+    srcset="/assets/hero-1280.webp 1280w, /assets/hero-1920.webp 1920w, /assets/hero-2560.webp 2560w">
     <img src="/assets/hero.jpg" alt="BruziVerse: Life Outside the Wall, by Mohamed Fahim (Bruzi). AI and tech, food, fitness, lifestyle and ASMR." width="1600" height="900" fetchpriority="high"></picture></div>
   <div class="wrap bar-wrap"><div class="hero-bar"><div><h1>Welcome to <span class="grad-text">BruziVerse</span></h1>
     <p>Practical guides on AI, business, food, fitness, style, life and travel, written for India. New posts every morning.</p></div>
     <div class="btns"><a class="btn primary" href="/blog/">Start reading</a><a class="btn yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe</a></div></div>
 </div></section>
+<section class="section tight"><div class="wrap"><nav class="catbar" aria-label="Topics">{catbar}</nav></div></section>
 <section class="section tight"><div class="wrap">
-  <div class="section-head"><div><h2>All posts <span class="grad-text">{len(posts)}</span></h2><p>Every BruziVerse upload, newest first.</p></div></div>
-  <div class="toolbar" style="margin-top:0"><label class="sr-only" for="q">Search posts</label><input id="q" class="search" type="search" placeholder="Search {len(posts)} posts…">
-    <div style="display:flex;gap:10px;align-items:center"><span class="count-note" id="count"></span>
-    <label class="sr-only" for="sort">Sort posts</label><select id="sort" class="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option></select></div></div>
-  <div class="grid" id="posts">{"".join(card(p) for p in posts)}</div>
-  <p id="none" hidden style="color:var(--muted)">No posts match that search. Try a shorter word.</p>
-  <div class="load-more"><button class="btn" type="button" id="more">Load more posts</button></div>
+  <div class="section-head"><div><h2>Latest posts</h2><p>The newest {min(20, len(posts))} of {len(posts)} BruziVerse posts.</p></div><a class="more" href="/blog/">All {len(posts)} →</a></div>
+  <div class="grid">{"".join(card(p) for p in posts[:20])}</div>
+  <div class="load-more"><a class="btn primary" href="/blog/">View all {len(posts)} posts →</a></div>
 </div></section>
 {watch}
 {shop_follow}"""
