@@ -125,7 +125,7 @@ If you're reading this for someone else:
 - **Check in regularly**, especially around anniversaries, birthdays and festivals.
 - **Watch for warning signs** like withdrawal, heavy drinking or talk of hopelessness, and gently encourage professional help.
 
-Sometimes the most healing thing is simply knowing someone is there.
+Sometimes the most healing thing is simply knowing someone is there. A message like "Thinking of you, no need to reply" can mean more than you realise, especially in the quiet late evenings when breakups hurt the most.
 
 ## When you feel tempted to reach out
 
