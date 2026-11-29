@@ -27,9 +27,7 @@ Every post without its own photo gets a branded topic thumbnail automatically at
 from the title, category colour, title, BruziVerse logo). Nothing to do per post; just build/publish.
 
 ## Progress
-- [x] AI & Tech   - [x] Business   - [x] Food (written 29-11, not yet published)  Health & Fitness: 01-05 written; 06-10 to write
-  (planned: 06 fitness trackers & smart rings, 07 text neck / phone posture, 08 workout habit for busy weeks,
-  09 breathing for stress, 10 walking & step goals)   - [ ] Health & Fitness
+- [x] AI & Tech   - [x] Business   - [x] Food   - [x] Health & Fitness   (batch 2 published 29-11 ~07:25, site now 99 posts)
 - [ ] Style       - [ ] Love & Life - [ ] Social Media - [ ] Travel
 - [x] build.py Markdown support + future-date hiding   - [x] first publish (29-11: 20 posts, dated 29-11 00:00-02:32)
 - User 29-11 "UPLOAD IT IN WEBSITE": publish each batch right after writing it (date = day of writing), not the
