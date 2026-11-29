@@ -422,14 +422,64 @@ def assets():
     ban = Image.open(os.path.join(BRANDING, "banner.jpg")).convert("RGB")
     ban.resize((1600, 900), Image.LANCZOS).save(os.path.join(a, "hero.jpg"), quality=82, optimize=True, progressive=True)
     ban.resize((800, 450), Image.LANCZOS).save(os.path.join(a, "hero-800.jpg"), quality=80, optimize=True, progressive=True)
-    # page background (dark theme): the banner, blurred and dimmed, so the space look shows behind every page
-    from PIL import ImageEnhance, ImageFilter
-    bg = ban.resize((960, 540), Image.LANCZOS).filter(ImageFilter.GaussianBlur(18))
-    ImageEnhance.Brightness(bg).enhance(0.6).save(os.path.join(a, "bg.jpg"), quality=70, optimize=True, progressive=True)
     w, h = ban.size
     ch = round(w * 630 / 1200)
     ban.crop((0, (h - ch) // 2, w, (h - ch) // 2 + ch)).resize((1200, 630), Image.LANCZOS).save(
         os.path.join(a, "og.jpg"), quality=85)
+    galaxy_background(os.path.join(a, "galaxy.jpg"))
+
+
+def galaxy_background(out):
+    """full-page galaxy background (dark theme), drawn once and cached: nebula clouds in the banner colours
+    (purple, magenta, orange), a milky-way band and a star field. Fixed seed, so every build makes the same file."""
+    import random
+    from PIL import ImageDraw, ImageFilter, ImageChops
+    cache = os.path.join(HERE, "cache", "galaxy-v2.jpg")
+    if not os.path.exists(cache):
+        rnd = random.Random(7)
+        W, H = 1800, 1100
+        img = Image.new("RGB", (W, H), (8, 5, 18))
+        # nebula clouds: big soft clouds, then smaller brighter knots for texture
+        for col, n, (lo, hi), alpha, blur in (((110, 40, 190), 8, (300, 560), 60, 150), ((200, 45, 140), 6, (260, 460), 55, 140),
+                                              ((230, 120, 40), 3, (200, 340), 38, 130), ((60, 55, 170), 6, (300, 520), 50, 150),
+                                              ((170, 70, 230), 26, (60, 180), 70, 45), ((235, 80, 170), 18, (50, 150), 60, 40),
+                                              ((250, 160, 70), 8, (40, 110), 45, 35)):
+            layer = Image.new("RGB", (W, H), (0, 0, 0))
+            d = ImageDraw.Draw(layer)
+            for _ in range(n):
+                cx, cy = rnd.randint(-100, W + 100), rnd.randint(-100, H + 100)
+                if blur < 60:  # small knots cluster along the milky-way diagonal
+                    t = rnd.random(); cx = int(t * W + rnd.gauss(0, 120)); cy = int(H * .85 - t * H * .7 + rnd.gauss(0, 110))
+                rx, ry = rnd.randint(lo, hi), rnd.randint(lo // 2, hi)
+                k = alpha / 255 * rnd.uniform(.5, 1)
+                d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=tuple(int(c * k) for c in col))
+            img = ImageChops.add(img, layer.filter(ImageFilter.GaussianBlur(blur)))
+        # milky-way band (diagonal), made of many faint dots, softened
+        band = Image.new("RGB", (W, H), (0, 0, 0))
+        d = ImageDraw.Draw(band)
+        for _ in range(26000):
+            t = rnd.random()
+            x = t * W
+            y = H * .85 - t * H * .7 + rnd.gauss(0, 85)
+            v = rnd.randint(50, 170)
+            d.point((x, y), fill=(v, int(v * .88), v))
+        img = ImageChops.add(img, band.filter(ImageFilter.GaussianBlur(1.2)))
+        img = ImageChops.add(img, band.filter(ImageFilter.GaussianBlur(28)))
+        # stars: many faint points, a few bright ones with a soft halo
+        d = ImageDraw.Draw(img)
+        for _ in range(6000):
+            x, y = rnd.randrange(W), rnd.randrange(H)
+            v = int(rnd.uniform(60, 255) * (1 if rnd.random() < .2 else .6))
+            tint = rnd.choice(((255, 255, 255), (255, 255, 255), (233, 213, 255), (251, 207, 232), (253, 230, 138)))
+            c = tuple(int(t_ * v / 255) for t_ in tint)
+            if rnd.random() < .025:
+                d.ellipse((x - 1.5, y - 1.5, x + 1.5, y + 1.5), fill=c)
+            else:
+                d.point((x, y), fill=c)
+        glow = img.filter(ImageFilter.GaussianBlur(2))
+        img = ImageChops.lighter(img, glow)
+        img.save(cache, quality=82, optimize=True, progressive=True)
+    shutil.copyfile(cache, out)
 
 
 
@@ -573,21 +623,23 @@ def build():
     <a class="btn small" href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a>
     <a class="btn small" href="/feed.xml">RSS</a></div></div>
 </div></section>"""
-    home = f"""<section class="hero2"><div class="wrap">
+    home = f"""<section class="hero2">
   <div class="banner"><picture><source media="(max-width: 700px)" srcset="/assets/hero-800.jpg">
     <img src="/assets/hero.jpg" alt="BruziVerse: Life Outside the Wall, by Mohamed Fahim (Bruzi). AI and tech, food, fitness, lifestyle and ASMR." width="1600" height="900" fetchpriority="high"></picture></div>
-  <div class="hero-bar"><div><h1>Welcome to <span class="grad-text">BruziVerse</span></h1>
+  <div class="wrap bar-wrap"><div class="hero-bar"><div><h1>Welcome to <span class="grad-text">BruziVerse</span></h1>
     <p>Practical guides on AI, business, food, fitness, style, life and travel, written for India. New posts every morning.</p></div>
     <div class="btns"><a class="btn primary" href="/blog/">Start reading</a><a class="btn yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe</a></div></div>
 </div></section>
-<section class="section tight"><div class="wrap"><nav class="catbar" aria-label="Topics">{catbar}</nav></div></section>
-{"".join(rows[:4])}
-{watch}
-{"".join(rows[4:])}
 <section class="section tight"><div class="wrap">
-  <div class="section-head"><div><h2>Just published</h2><p>The newest guides on BruziVerse.</p></div><a class="more" href="/blog/">All {len(posts)} posts →</a></div>
-  <div class="latest-grid">{minis}</div>
+  <div class="section-head"><div><h2>All posts <span class="grad-text">{len(posts)}</span></h2><p>Every BruziVerse upload, newest first.</p></div></div>
+  <div class="toolbar" style="margin-top:0"><label class="sr-only" for="q">Search posts</label><input id="q" class="search" type="search" placeholder="Search {len(posts)} posts…">
+    <div style="display:flex;gap:10px;align-items:center"><span class="count-note" id="count"></span>
+    <label class="sr-only" for="sort">Sort posts</label><select id="sort" class="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option></select></div></div>
+  <div class="grid" id="posts">{"".join(card(p) for p in posts)}</div>
+  <p id="none" hidden style="color:var(--muted)">No posts match that search. Try a shorter word.</p>
+  <div class="load-more"><button class="btn" type="button" id="more">Load more posts</button></div>
 </div></section>
+{watch}
 {shop_follow}"""
     site_ld = json.dumps([
         {"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": URL + "/", "description": TAGLINE,
