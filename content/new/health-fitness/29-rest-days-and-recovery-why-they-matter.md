@@ -204,6 +204,10 @@ A doctor or physiotherapist can identify problems and adjust your training.
 
 It improves blood flow, eases stiffness and keeps the habit of moving every day without adding stress.
 
+## Recovery and age
+
+As we get older, recovery generally takes longer. People in their forties and beyond may need an extra day between hard sessions, more attention to sleep and protein, and regular mobility work. That's not a reason to stop training; strength and fitness are even more valuable with age.
+
 ## Frequently asked questions
 
 ### Is it okay to walk on rest days?

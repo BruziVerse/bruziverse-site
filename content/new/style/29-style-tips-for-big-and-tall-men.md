@@ -194,6 +194,12 @@ Compare with size charts online; they vary by brand.
 | Shoes | Brown brogues, black derbies, white sneakers |
 | Accessories | Wide leather belts, larger-face watch |
 
+## Posture and presence
+
+- **Stand tall** with shoulders relaxed and back; tall men sometimes stoop to fit in, which hides their natural presence.
+- **Strength training** for the back and core improves posture and how clothes hang.
+- **Choose chairs and desks** that suit your height to avoid slouching at work.
+
 ## Common mistakes
 
 - Wearing oversized clothes to "hide" size
