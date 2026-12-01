@@ -194,7 +194,7 @@ Many Indian parents compare children, sometimes without realising the hurt it ca
 - **Praise each other** in front of parents and relatives.
 - **Talk privately** about how comparisons affected you as children.
 
-Standing together against comparison can strengthen your bond.
+Standing together against comparison can strengthen your bond, and it shows your parents a better way too.
 
 ## Frequently asked questions
 
