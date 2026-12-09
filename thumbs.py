@@ -214,6 +214,18 @@ def make_anim(slug, title, cat):
     return path
 
 
+def make_anim_small(anim_path, w=480):
+    """card-size copy of an animated thumbnail (09-12-2026: cards show it only 300-400 px wide, so the 800 px one
+    was mostly wasted download). Same frames and speed; re-made when the big one changes (its name changes)."""
+    from PIL import ImageSequence
+    out = anim_path[:-len(".webp")] + f"-{w}.webp"
+    if not os.path.exists(out):
+        im = Image.open(anim_path)
+        frames = [f.convert("RGB").resize((w, w * ANIM_H // ANIM_W), Image.LANCZOS) for f in ImageSequence.Iterator(im)]
+        frames[0].save(out, save_all=True, append_images=frames[1:], duration=MS, loop=0, quality=72, method=4)
+    return out
+
+
 if __name__ == "__main__":
     import sys
     t = sys.argv[1] if len(sys.argv) > 1 else "It Sounded Exactly Like My Cousin: How to Spot a Deepfake Voice Call"

@@ -164,7 +164,10 @@ def clean(htm):
                 if not loc:
                     t.decompose()
                     continue
-                t.attrs = {"src": loc, "alt": alt, "loading": "lazy"}
+                v = web_variants(loc)
+                t.attrs = {"src": v["src"] if v else loc, "alt": alt, "loading": "lazy", "decoding": "async"}
+                if v:   # WebP copies + the size, so the text does not jump when the picture arrives
+                    t.attrs.update({"srcset": v["srcset"], "sizes": BODY_SIZES, "width": str(v["w"]), "height": str(v["h"])})
             else:  # image that the old post took from another website: keep the original link, hide it if it is gone
                 t.attrs = {"src": src.split("?")[0] if "wp.com" in src else src, "alt": alt, "loading": "lazy",
                            "referrerpolicy": "no-referrer", "data-fb": "rm"}
@@ -271,8 +274,8 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 <link rel="apple-touch-icon" href="/assets/icon-192.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="/feed.xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/spacegrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css?v={ASSET_V}">
 {f'<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if GOATCOUNTER else ""}
 {extra_head}</head>
@@ -331,8 +334,8 @@ def _csp():
     return "; ".join([
         "default-src 'self'",
         f"script-src 'self' 'sha256-{h}' https://gc.zgo.at https://giscus.app",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://giscus.app",
-        "font-src 'self' https://fonts.gstatic.com",
+        "style-src 'self' 'unsafe-inline' https://giscus.app",
+        "font-src 'self'",
         "img-src 'self' data: https:",
         f"connect-src 'self' https://{GOATCOUNTER}.goatcounter.com https://giscus.app",
         "frame-src https://giscus.app https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
@@ -343,12 +346,66 @@ def _csp():
 CSP = _csp()
 
 
+# how wide pictures are on screen, so the browser picks the smallest copy that is still sharp (09-12-2026)
+CARD_SIZES = "(max-width: 640px) calc(100vw - 32px), (max-width: 980px) 46vw, 380px"
+POST_HERO_SIZES = "(max-width: 1100px) calc(100vw - 32px), 1200px"
+BODY_SIZES = "(max-width: 980px) calc(100vw - 32px), 860px"
+WEBP_CACHE = os.path.join(HERE, "cache", "webp")
+ORIG_OF = {}   # WebP copy -> the original picture (share previews keep the JPG/PNG)
+
+
+def web_variants(site_path, widths=(480, 1200)):
+    """/images/x.jpg -> WebP copies 480 px and 1200 px wide (made once in cache/webp/, copied into the site) and
+    the size of the larger one, for srcset + width/height. None for remote, animated or unreadable pictures."""
+    if not site_path or not site_path.startswith("/images/") or site_path.startswith("/images/thumbs/"):
+        return None
+    src = os.path.join(SITE, *site_path.lstrip("/").split("/"))
+    try:
+        im = Image.open(src)
+        if getattr(im, "is_animated", False):     # GIFs keep moving
+            return None
+        W, H = im.size
+    except Exception:
+        return None
+    os.makedirs(WEBP_CACHE, exist_ok=True)
+    base = os.path.splitext(os.path.basename(src))[0]
+    out = []
+    for w in widths:
+        w = min(w, W)
+        name = f"{base}-w{w}.webp"
+        cached = os.path.join(WEBP_CACHE, name)
+        if not os.path.exists(cached):
+            pic = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
+            if w < W:
+                pic = pic.resize((w, round(H * w / W)), Image.LANCZOS)
+            pic.save(cached, "WEBP", quality=80, method=6)
+        dst = os.path.join(SITE, "images", name)
+        if not os.path.exists(dst):
+            shutil.copyfile(cached, dst)
+        out.append((w, "/images/" + name))
+        if w == W:
+            break
+    w, big = out[-1]
+    for _, pth in out:
+        ORIG_OF[pth] = site_path
+    return {"src": big, "srcset": ", ".join(f"{p} {x}w" for x, p in out), "w": w, "h": round(H * w / W)}
+
+
 def thumb_html(p, eager=False):
-    lazy = "" if eager else ' loading="lazy"'
+    # the picture at the top of a post is the biggest thing on screen: load it first; cards load when scrolled to
+    load = ' fetchpriority="high"' if eager else ' loading="lazy"'
     if p.get("anim"):  # always the animated thumbnail (user 29-11: phones in battery saver / reduce-motion showed the still one)
-        return (f'<picture><img src="{esc(p["anim"])}" alt=""{lazy} decoding="async" width="1200" height="675"></picture>')
+        small = p.get("anim_small")
+        if eager or not small:
+            return f'<picture><img src="{esc(p["anim"])}" alt=""{load} decoding="async" width="800" height="450"></picture>'
+        return (f'<picture><img src="{esc(small)}" srcset="{esc(small)} 480w, {esc(p["anim"])} 800w" '
+                f'sizes="{CARD_SIZES}" alt=""{load} decoding="async" width="800" height="450"></picture>')
     if p["thumb"]:
-        return (f'<img src="{esc(p["thumb"])}" alt=""{lazy} decoding="async" referrerpolicy="no-referrer" '
+        v = p.get("thumb_v")
+        if v:
+            return (f'<img src="{v["src"]}" srcset="{v["srcset"]}" sizes="{POST_HERO_SIZES if eager else CARD_SIZES}" '
+                    f'alt=""{load} decoding="async" width="{v["w"]}" height="{v["h"]}" data-fb="card">')
+        return (f'<img src="{esc(p["thumb"])}" alt=""{load} decoding="async" referrerpolicy="no-referrer" '
                 f'data-fb="card">')
     return ""
 
@@ -467,10 +524,14 @@ def assets():
     write("assets/style.css", css)
     write("assets/site.js", js)
     write("sw.js", SERVICE_WORKER)
+    fonts = os.path.join(HERE, "theme", "fonts")      # self-hosted Inter + Space Grotesk (see theme/style.css)
+    os.makedirs(os.path.join(a, "fonts"), exist_ok=True)
+    for f in os.listdir(fonts):
+        shutil.copyfile(os.path.join(fonts, f), os.path.join(a, "fonts", f))
     # branding images are made once and cached in cache/brand-<hash>/; the hash covers the source files and the
     # settings below, so a new banner/logo (or new settings) re-makes them and the old folder is removed
     src_pic, src_ban = os.path.join(BRANDING, "profile_picture.jpg"), os.path.join(BRANDING, "banner.jpg")
-    h = hashlib.sha1(f"brand-v5|{HERO_W}".encode())
+    h = hashlib.sha1(f"brand-v6|{HERO_W}".encode())
     for p in (src_pic, src_ban):
         with open(p, "rb") as f:
             h.update(f.read())
@@ -483,8 +544,10 @@ def assets():
         pic = Image.open(src_pic).convert("RGB")
         pic.resize((192, 192), Image.LANCZOS).save(os.path.join(bdir, "logo.jpg"), quality=90, optimize=True)  # 38-68 px on screen
         pic.resize((96, 96), Image.LANCZOS).save(os.path.join(bdir, "favicon.png"), optimize=True)
-        for s in (192, 512):
-            pic.resize((s, s), Image.LANCZOS).save(os.path.join(bdir, f"icon-{s}.png"), optimize=True)
+        for s in (192, 512):   # 256-colour PNG (still PNG for iPhones): 26 KB / 128 KB instead of 71 KB / 424 KB
+            pic.resize((s, s), Image.LANCZOS).quantize(colors=256, method=Image.Quantize.MEDIANCUT,
+                                                       dither=Image.Dither.FLOYDSTEINBERG).save(
+                os.path.join(bdir, f"icon-{s}.png"), optimize=True)
         ban = remove_banner_handles(Image.open(src_ban).convert("RGB"))
         ban.resize((1600, 900), Image.LANCZOS).save(os.path.join(bdir, "hero.jpg"), quality=82, optimize=True, progressive=True)
         # HD banner (user 29-11 "image is not clear, make it HD"): sharp WebP sizes so phones (about 1200 px wide
@@ -648,7 +711,7 @@ def load():
         thumb = (local_image(fi) if fi and is_own(fi) else (fi.split("?")[0] if fi else None))
         if not thumb:
             m = re.search(r'<img src="([^"]+)"', body)
-            thumb = m.group(1) if m else None
+            thumb = ORIG_OF.get(m.group(1), m.group(1)) if m else None   # the original, not its WebP copy
         out.append({"slug": p["slug"], "title": nice_title(p["title"]), "date": d, "date_h": d.strftime("%d %b %Y"),
                     "cat": cat, "body": body, "mins": max(1, round(words / 220)), "thumb": thumb,
                     "excerpt": plain(p["excerpt"] or body), "tags": [html.unescape(t) for t in p["tags"]][:8],
@@ -719,8 +782,14 @@ def build():
                 src = fn(p["slug"], p["title"], p["cat"])
                 shutil.copyfile(src, os.path.join(SITE, "images", "thumbs", os.path.basename(src)))
                 p[key] = "/images/thumbs/" + os.path.basename(src)
+                if key == "anim":   # card-size copy (cards show it 300-400 px wide): about half the download
+                    small = thumbs.make_anim_small(src)
+                    shutil.copyfile(small, os.path.join(SITE, "images", "thumbs", os.path.basename(small)))
+                    p["anim_small"] = "/images/thumbs/" + os.path.basename(small)
             n_gen += 1
-    print(f"  {n_gen} topic thumbnails (still + animated)")
+        else:
+            p["thumb_v"] = web_variants(p["thumb"])
+    print(f"  {n_gen} topic thumbnails (still + animated + card size)")
     cats = {}
     for p in posts:
         cats.setdefault(p["cat"], []).append(p)
@@ -824,7 +893,7 @@ def build():
   <p>BruziVerse (bruziverse.com) is a personal blog by Mohamed Fahim. This page explains what happens to your information when you visit.</p>
   <h2>What we collect</h2><p>This website does not ask you to log in, does not set cookies of its own and does not run advertising.
   The site is hosted on GitHub Pages, which may keep standard server logs (such as IP addresses) for security; see GitHub's privacy statement.
-  Fonts are loaded from Google Fonts, and video thumbnails on the home page are loaded from YouTube (i.ytimg.com).</p>
+  Fonts are served from this website itself. Video thumbnails on the home page are loaded from YouTube (i.ytimg.com).</p>
   <h2>Settings saved in your browser</h2><p>If you switch between the dark and light theme or change the text size, that choice is saved in
   your own browser (local storage) so the site remembers it next time. It never leaves your device.</p>
   <h2>Listen to a post</h2><p>The “Listen” button uses your browser's built-in text-to-speech voice. The text is read on your device and is not sent to us.</p>
