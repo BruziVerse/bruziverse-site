@@ -31,6 +31,7 @@ TAGLINE = "Life Outside the Wall"
 EMAIL = "email@bruziverse.com"
 YOUTUBE = "https://www.youtube.com/@BruziVerse"
 INSTAGRAM = "https://www.instagram.com/bruziverse"
+X = "https://x.com/BruziVerse"
 FACEBOOK = "https://www.facebook.com/profile.php?id=61596713894389"
 YT_CHANNEL = "UCHQObDZEqK3OV298xSJg1LQ"
 OWN_HOSTS = ("bruziblog.files.wordpress.com", "bruziblog.wordpress.com")
@@ -266,6 +267,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 <meta property="og:url" content="{URL}{path}">
 <meta property="og:image" content="{esc(img_abs)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@BruziVerse">
 <meta name="twitter:title" content="{esc(full)}">
 <meta name="twitter:description" content="{esc(desc or TAGLINE)}">
 <meta name="twitter:image" content="{esc(img_abs)}">
@@ -299,7 +301,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
     <p>{TAGLINE}. Practical guides on AI &amp; tech, business, food, fitness, style, life, social media and travel, by Mohamed Fahim (Bruzi).</p></div>
   <div><h2>Topics</h2>{"".join(f'<a href="/category/{cat_slug(c)}/">{ICONS.get(c, "")} {esc(c)}</a>' for c in FOOT_CATS)}</div>
   <div><h2>Explore</h2><a href="/blog/">All posts</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a></div>
-  <div><h2>Follow</h2><a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a><a href="mailto:{EMAIL}">Email</a></div>
+  <div><h2>Follow</h2><a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a><a href="{X}" target="_blank" rel="noopener">X</a><a href="mailto:{EMAIL}">Email</a></div>
   <div class="copy"><span>© {year} BruziVerse · Mohamed Fahim</span><a href="/privacy/">Privacy</a><a href="/sitemap.xml">Sitemap</a><span>Made in Chennai</span></div>
 </div></footer>
 <button class="to-top" type="button" aria-label="Back to top">↑</button>
@@ -425,6 +427,7 @@ def social_block():
   <a class="social" href="{YOUTUBE}" target="_blank" rel="noopener"><span class="dot" style="background:#ff0033">▶</span><span>YouTube<small>@BruziVerse</small></span></a>
   <a class="social" href="{INSTAGRAM}" target="_blank" rel="noopener"><span class="dot" style="background:linear-gradient(45deg,#f59e0b,#ec4899,#a855f7)">◎</span><span>Instagram<small>@bruziverse</small></span></a>
   <a class="social" href="{FACEBOOK}" target="_blank" rel="noopener"><span class="dot" style="background:#1877f2">f</span><span>Facebook<small>BruziVerse</small></span></a>
+  <a class="social" href="{X}" target="_blank" rel="noopener"><span class="dot" style="background:#111">𝕏</span><span>X<small>@BruziVerse</small></span></a>
   <a class="social" href="mailto:{EMAIL}"><span class="dot" style="background:#5b3fa0">✉</span><span>Email<small>{EMAIL}</small></span></a>
 </div>"""
 
@@ -819,6 +822,7 @@ def build():
     <div class="follow-list"><a class="btn small yt" href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>
     <a class="btn small" href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>
     <a class="btn small" href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a>
+    <a class="btn small" href="{X}" target="_blank" rel="noopener">X</a>
     <a class="btn small" href="/feed.xml">RSS</a></div></div>
 </div></section>"""
     home = f"""<section class="hero2">
@@ -841,7 +845,7 @@ def build():
          "inLanguage": "en-IN", "potentialAction": {"@type": "SearchAction", "target": URL + "/blog/?q={search_term_string}",
                                                      "query-input": "required name=search_term_string"}},
         {"@context": "https://schema.org", "@type": "Person", "name": "Mohamed Fahim", "alternateName": "Bruzi", "url": URL + "/about/",
-         "image": URL + "/assets/icon-512.png", "sameAs": [YOUTUBE, INSTAGRAM, FACEBOOK]}], ensure_ascii=False)
+         "image": URL + "/assets/icon-512.png", "sameAs": [YOUTUBE, INSTAGRAM, FACEBOOK, X]}], ensure_ascii=False)
     write("index.html", shell(NAME, home, desc=f"{TAGLINE}. Practical guides on AI & tech, business, food, fitness, style, life, social media and travel by Mohamed Fahim (Bruzi).",
                               nav="Home", extra_head=(
         f'<link rel="preload" as="image" type="image/webp" fetchpriority="high" imagesizes="{HERO_SIZES}" '
@@ -944,7 +948,7 @@ def build():
         share = f"""<div class="share"><span>Share</span>
   <a href="https://wa.me/?text={ptxt}%20{purl}" target="_blank" rel="noopener" style="--b:#0f7a3f">WhatsApp</a>
   <a href="https://www.facebook.com/sharer/sharer.php?u={purl}" target="_blank" rel="noopener" style="--b:#1565d8">Facebook</a>
-  <a href="https://twitter.com/intent/tweet?text={ptxt}&amp;url={purl}" target="_blank" rel="noopener" style="--b:#111">X</a>
+  <a href="https://x.com/intent/post?text={ptxt}&amp;url={purl}&amp;via=BruziVerse" target="_blank" rel="noopener" style="--b:#111">X</a>
   <a href="https://www.linkedin.com/sharing/share-offsite/?url={purl}" target="_blank" rel="noopener" style="--b:#0a66c2">LinkedIn</a>
   <a href="https://t.me/share/url?url={purl}&amp;text={ptxt}" target="_blank" rel="noopener" style="--b:#17739e">Telegram</a>
   <button type="button" class="copy copy-link">{ICON_SVG["link"]} Copy link</button></div>"""
@@ -1044,6 +1048,7 @@ def build():
   <a class="social" href="{FACEBOOK}" target="_blank" rel="noopener"><span class="dot" style="background:#1877f2">f</span><span>Facebook<small>BruziVerse</small></span></a>
   <a class="social" href="https://ig.me/m/bruziverse" target="_blank" rel="noopener"><span class="dot" style="background:linear-gradient(45deg,#f59e0b,#ec4899,#a855f7)">◎</span><span>Instagram DM<small>@bruziverse</small></span></a>
   <a class="social" href="{YOUTUBE}" target="_blank" rel="noopener"><span class="dot" style="background:#ff0033">▶</span><span>YouTube<small>@BruziVerse</small></span></a>
+  <a class="social" href="{X}" target="_blank" rel="noopener"><span class="dot" style="background:#111">𝕏</span><span>X<small>@BruziVerse</small></span></a>
   </div>
 </div></section>"""
     write("contact/index.html", shell("Contact", contact, desc="Contact BruziVerse for brand collaborations, sponsored videos and business enquiries. Email or message @bruziverse on Instagram.", path="/contact/", nav="Contact"))
