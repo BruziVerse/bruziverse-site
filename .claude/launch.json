@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "bruziverse-site",
-      "runtimeExecutable": "C:\\Users\\FAHIM\\OneDrive\\Desktop\\AI-Diet-Video\\.venv\\Scripts\\python.exe",
-      "runtimeArgs": ["-m", "http.server", "8770", "--bind", "127.0.0.1", "--directory", "C:\\Users\\FAHIM\\OneDrive\\Desktop\\BruziVerse-Site\\docs"],
+      "runtimeExecutable": "E:\\BruziVerse\\AI-Diet-Video\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "http.server", "8770", "--bind", "127.0.0.1", "--directory", "E:\\BruziVerse\\BruziVerse-Site\\docs"],
       "port": 8770
     }
   ]
