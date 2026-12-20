@@ -1121,7 +1121,8 @@ def build():
   <h1 style="font-size:72px;margin:0" class="grad-text">404</h1><p style="color:var(--muted);font-size:18px">This page drifted outside the wall.</p>
   <p><a class="btn primary" href="/">Back home</a> <a class="btn" href="/blog/">Browse the blog</a> <button class="btn search-btn" type="button">Search</button></p></div></section>""", path="/404.html"))
 
-    # ------------------------------------------------ shop (user 20-12: "add shop and digital product BruziVerse Uploader")
+    # ------------------------------------------------ shop (user 20-12: "add shop and digital product BruziVerse Uploader";
+    # "dont mention merch now": merch in shop.json stays, merch_html is kept for later but not shown)
     shop = json.load(open(os.path.join(CONTENT, "shop.json"), encoding="utf-8"))
     os.makedirs(os.path.join(SITE, "shop"), exist_ok=True)
     for f in os.listdir(os.path.join(CONTENT, "shop")):
@@ -1159,15 +1160,12 @@ def build():
                           for d in digs], ensure_ascii=False).replace("</", "<\\/")
     shop_page = f"""<section class="list-head"><div class="wrap">
   <h1>BruziVerse <span class="grad-text">Shop</span></h1>
-  <p>Tools I built for creators, and BruziVerse merch that's on the way.</p>
+  <p>Tools I built for creators, to save you time every week.</p>
 </div></section>
 <section class="section tight"><div class="wrap">
-  <div class="filters shopf" role="group" aria-label="Show"><button type="button" class="on" aria-pressed="true" data-k="">All</button><button type="button" aria-pressed="false" data-k="digital">💾 Digital</button><button type="button" aria-pressed="false" data-k="merch">👕 Merch</button></div>
   {"".join(digital_html(d) for d in digs)}
-  <div class="merch-head" data-k="merch"><h2>Merch</h2><p>Tees, a hoodie, a kaapi mug and more are on the way. Tap Notify me and I'll email you when they're ready.</p></div>
-  <div class="grid merch">{"".join(merch_html(m) for m in shop.get("products", []))}</div>
 </div></section>"""
-    write("shop/index.html", shell("Shop", shop_page, desc="BruziVerse shop: the BruziVerse Uploader app that schedules YouTube videos, Shorts and Reels, plus BruziVerse merch coming soon.",
+    write("shop/index.html", shell("Shop", shop_page, desc="BruziVerse shop: the BruziVerse Uploader, a Windows app that schedules your YouTube videos, Shorts, Instagram Reels and Facebook Reels.",
                                    path="/shop/", nav="Shop", page="shop", extra_head=f'<script type="application/ld+json">{shop_ld}</script>\n'))
 
     # ------------------------------------------------ feed, sitemap, robots, CNAME

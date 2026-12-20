@@ -453,8 +453,8 @@
       const n = g.closest('.mcard').querySelector('.notify');
       if (n) n.href = n.href.replace(/(subject=)[^&]*/, '$1' + encodeURIComponent('Notify me: ' + n.dataset.name + ' (' + b.textContent + ')'));
     }));
-    d.querySelectorAll('.shot').forEach(s => s.addEventListener('click', () => { const i = s.querySelector('img'); openBox(`<img src="${escA(i.currentSrc || i.src)}" alt="${escA(i.alt)}">`, 'pic'); }));
   }
+  d.querySelectorAll('.shot').forEach(s => s.addEventListener('click', () => { const i = s.querySelector('img'); openBox(`<img src="${escA(i.currentSrc || i.src)}" alt="${escA(i.alt)}">`, 'pic'); }));
 
   /* ---------- blog list: filters, search, sort, saved / unread, grid or list, endless scroll, ?c= and ?q= */
   const list = d.getElementById('posts');
