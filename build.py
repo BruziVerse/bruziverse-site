@@ -194,15 +194,15 @@ def clean(htm):
 # ---------------------------------------------------------------- design v2 helpers
 CAT_HEX = {"AI & Tech": "#a855f7", "Business": "#f59e0b", "Food": "#22c55e", "Health & Fitness": "#22d3ee",
            "Style": "#ec4899", "Love & Life": "#f472b6", "Social Media": "#3b82f6", "Travel": "#14b8a6", "Life": "#facc15"}
-CAT_BLURB = {"AI & Tech": "AI tools, prompts, phone and online-safety guides that save time.",
-             "Business": "Small business, startups, side hustles, money and growing online.",
-             "Food": "Indian recipes, kitchen basics, honest food finds and healthy eating.",
-             "Health & Fitness": "Workouts, nutrition, sleep and habits that fit real life.",
-             "Style": "Men's fashion, fit guides, grooming and skincare for Indian weather.",
-             "Love & Life": "Relationships, family, friendship, goals and growing up.",
-             "Social Media": "Instagram, YouTube and creator growth, captions and content ideas.",
-             "Travel": "Itineraries and practical guides for India, from Goa to Hampi.",
-             "Life": "Everyday stories and the original Bruzi blog archive."}
+CAT_BLURB = {"AI & Tech": "AI tools, prompts and phone tips, explained simply, so tech saves you time instead of eating it.",
+             "Business": "Side hustles, small business and money, the practical way, for people starting from zero.",
+             "Food": "Indian recipes, kitchen basics and honest food finds. Chennai taste buds, healthy where it counts.",
+             "Health & Fitness": "Workouts, food and sleep habits that fit a busy Indian life, no fancy gym needed.",
+             "Style": "Men's fashion and grooming that work in our weather and on a real budget.",
+             "Love & Life": "Relationships, family, friends and growing up. The stuff we all think about but rarely talk about.",
+             "Social Media": "Growing on Instagram and YouTube, shared as I learn it myself.",
+             "Travel": "Trips across India, from Goa to Hampi, with the practical bits people forget to tell you.",
+             "Life": "Everyday stories and the original Bruzi blog from 2017."}
 
 ICON_SVG = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -305,7 +305,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 </main>
 <footer class="site-foot"><div class="wrap">
   <div class="about-f"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="" width="38" height="38"><span>BRUZIVERSE</span></a>
-    <p>{TAGLINE}. Practical guides on AI &amp; tech, business, food, fitness, style, life, social media and travel, by Mohamed Fahim (Bruzi).</p></div>
+    <p>{TAGLINE}. I'm Bruzi (Mohamed Fahim), and I write simple, practical guides from Chennai on AI, money, food, fitness, style, life and travel.</p></div>
   <div><h2>Topics</h2>{"".join(f'<a href="/category/{cat_slug(c)}/">{ICONS.get(c, "")} {esc(c)}</a>' for c in FOOT_CATS)}</div>
   <div><h2>Explore</h2><a href="/blog/">All posts</a><a href="/shop/">Shop</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a><button type="button" class="link-btn install-btn" hidden>Install the app</button><button type="button" class="link-btn keys-btn">Keyboard shortcuts</button></div>
   <div><h2>Follow</h2><a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a><a href="{X}" target="_blank" rel="noopener">X</a><a href="mailto:{EMAIL}">Email</a></div>
@@ -826,7 +826,7 @@ def build():
     rot_words = "|".join(order)
     hours = round(sum(p["mins"] for p in posts) / 60)
     stats = "".join(f'<div class="stat"><b data-count="{n}">{n}{suf}</b><span>{lbl}</span></div>' for n, suf, lbl in (
-        (len(posts), "", "guides to read"), (len(order), "", "topics"), (hours, "", "hours of reading"), (2017, "", "writing since")))
+        (len(posts), "", "guides so far"), (len(order), "", "topics I write about"), (hours, "", "hours of reading"), (2017, "", "writing since")))
     slides = "".join(
         f'<article class="slide" style="{cat_style(p["cat"])}" data-slug="{esc(p["slug"])}"><a href="/blog/{p["slug"]}/">'
         f'<div class="s-img">{thumb_html(p) or ICONS.get(p["cat"], "✨")}</div>'
@@ -846,15 +846,15 @@ def build():
         f'<img src="https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></div>'
         f'<h3>{esc(v["title"])}</h3></a>' for v in vids) + "</div>") if vids else ""
     watch = f"""<section class="section reveal"><div class="wrap"><div class="watch">
-  <div class="top"><div><h2>Watch BruziVerse</h2>
-  <p>Daily AI tips, food, fitness and fun Shorts. Tap a video to play it right here.</p></div>
+  <div class="top"><div><h2>Watch me on YouTube</h2>
+  <p>Quick AI tips, food, fitness and fun Shorts, new every day. Tap one to play it right here.</p></div>
   <a class="btn yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe on YouTube</a></div>
   {vid_html}
   {social_block()}
 </div></div></section>"""
     follow = f"""<section class="section tight reveal"><div class="wrap">
-  <div class="panel follow"><div><h2>Never miss a post</h2>
-    <p>New guides go live every morning. Follow on your favourite app, add the RSS feed, or install BruziVerse on your phone like an app.</p></div>
+  <div class="panel follow"><div><h2>Let's stay in touch</h2>
+    <p>I post new guides every morning and Shorts every day. Follow me wherever you hang out, or add BruziVerse to your phone like an app.</p></div>
     <div class="follow-list"><a class="btn small yt" href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>
     <a class="btn small" href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>
     <a class="btn small" href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a>
@@ -866,31 +866,37 @@ def build():
     dig = (shop.get("digital") or [None])[0]
     shop_band = f"""<section class="section tight reveal"><div class="wrap"><a class="shop-band" href="/shop/">
   <img src="/shop/{esc(dig["shots"][0])}" alt="The {esc(dig["name"])} app window" loading="lazy" width="700" height="441">
-  <div><span class="chip">💾 New in the shop</span><h2>{esc(dig["name"])}</h2><p>{esc(dig["tagline"])} {esc(dig["desc"])}</p>
+  <div><span class="chip">💾 Something I made</span><h2>{esc(dig["name"])}</h2><p>{esc(dig["tagline"])} {esc(dig["desc"])}</p>
   <span class="price"><b>₹{dig["price"]}</b>{f' <s>₹{dig["was"]}</s>' if dig.get("was") else ""} <small>{esc(dig["billing"])}</small></span>
   <span class="btn primary small">See the app →</span></div></a></div></section>""" if dig else ""
     home = f"""<section class="hero2">
   <div class="banner"><picture><source type="image/webp" sizes="{HERO_SIZES}" srcset="{HERO_SRCSET}">
     <img src="/assets/hero.jpg" alt="BruziVerse: Life Outside the Wall, by Mohamed Fahim (Bruzi). AI and tech, food, fitness, lifestyle and ASMR." width="1600" height="900" fetchpriority="high"></picture></div>
-  <div class="wrap bar-wrap"><div class="hero-bar"><div><h1>Welcome to <span class="grad-text">BruziVerse</span></h1>
-    <p>Practical guides on <span class="rotator" data-words="{esc(rot_words)}">{esc(order[0])}</span>, written for India. New posts every morning.</p></div>
+  <div class="wrap bar-wrap"><div class="hero-bar"><div><h1>Vanakkam, I'm <span class="grad-text">Bruzi</span> 👋</h1>
+    <p>I write simple, practical guides on <span class="rotator" data-words="{esc(rot_words)}">{esc(order[0])}</span> for life in India. New ones every morning, from Chennai.</p></div>
     <div class="btns"><a class="btn primary" href="/blog/">Start reading</a>
     <button class="btn random-btn" type="button">{ICON_SVG["dice"]} Surprise me</button>
     <a class="btn yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe</a></div></div>
     <div class="stats">{stats}</div>
 </div></section>
+<section class="section tight reveal"><div class="wrap"><div class="hello">
+  <img src="/assets/logo.jpg" alt="Bruzi" width="96" height="96" loading="lazy">
+  <div><h2>Hi, glad you're here</h2>
+  <p>BruziVerse started as a small blog I wrote in Chennai back in 2017. Today it's where I share what I learn about AI, money, food, fitness and life, in plain words, the way I'd explain it to a friend.</p>
+  <p>Got a question, or a topic you want me to cover? <a href="https://ig.me/m/bruziverse" target="_blank" rel="noopener">Message me on Instagram</a>.</p>
+  <p class="sign">Bruzi</p></div></div></div></section>
 <section class="section tight" id="resume" hidden><div class="wrap">
   <div class="section-head"><div><h2>Pick up where you left off</h2><p>Saved on this device only.</p></div><button class="more link-btn saved-btn" type="button">Saved and history →</button></div>
   <div class="resume-row"></div>
 </div></section>
 <section class="section tight"><div class="wrap">
-  <div class="section-head"><div><h2>Fresh this morning</h2><p>The newest {len(latest)} of {len(posts)} posts. Swipe, or use the arrows.</p></div>
+  <div class="section-head"><div><h2>New this morning</h2><p>My latest {len(latest)} guides. Swipe, or use the arrows.</p></div>
     <div class="rail-nav"><button class="icon-btn prev" type="button" aria-label="Previous post">←</button><button class="icon-btn next" type="button" aria-label="Next post">→</button></div></div>
   <div class="rail" tabindex="0" aria-label="Newest posts" aria-roledescription="carousel">{slides}</div>
   <div class="dots" aria-hidden="true"></div>
 </div></section>
 <section class="section tight reveal"><div class="wrap">
-  <div class="section-head"><div><h2>Explore by topic</h2><p>Pick a topic to see its newest guides.</p></div><a class="more" href="/blog/">All {len(posts)} posts →</a></div>
+  <div class="section-head"><div><h2>What are you into today?</h2><p>Pick a topic and I'll show you my newest guides on it.</p></div><a class="more" href="/blog/">All {len(posts)} posts →</a></div>
   <div class="tabs" role="tablist" aria-label="Topics">{tabs}</div>
   {panels}
 </div></section>
@@ -913,8 +919,8 @@ def build():
     filt = "".join(f'<button type="button" aria-pressed="false" data-c="{esc(c)}">{ICONS.get(c, "")} {esc(c)} <small>{len(cats[c])}</small></button>'
                    for c in order)
     blog = f"""<section class="list-head"><div class="wrap">
-  <div class="eyebrow">The blog</div><h1>Every BruziVerse guide</h1>
-  <p>{len(posts)} posts on AI &amp; tech, business, food, fitness, style, life, social media and travel. New ones every morning.</p>
+  <div class="eyebrow">The blog</div><h1>Everything I've written</h1>
+  <p>{len(posts)} guides on AI, business, food, fitness, style, life, social media and travel, from my first posts in 2017 to this morning's.</p>
 </div></section>
 <section class="section tight"><div class="wrap">
   <div class="toolbar"><label class="sr-only" for="q">Search posts</label><input id="q" class="search" type="search" placeholder="Search posts…">
@@ -1039,7 +1045,7 @@ def build():
                 {"@type": "Question", "name": str(q), "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs if a]})
         ld_s = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
         side = f"""<aside class="post-side">{toc}
-  <div class="side-card"><h4>📺 Watch BruziVerse</h4><p>Daily Shorts on AI, food, fitness and life.</p><a class="btn small yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a></div></aside>"""
+  <div class="side-card"><h4>📺 Watch me on YouTube</h4><p>A new Short every day on AI, food, fitness and life.</p><a class="btn small yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a></div></aside>"""
         body = f"""<div class="progress" id="progress"></div>
 <article class="wrap post" data-slug="{esc(p["slug"])}" data-t="{esc(p["title"])}" data-c="{esc(p["cat"])}" data-i="{esc(card_img(p))}" data-m="{p["mins"]}">
   <div class="left-pill" aria-hidden="true"></div>
@@ -1054,10 +1060,10 @@ def build():
   {f'<div class="toc-inline">{toc}</div>' if toc else ""}
   <div class="prose">{p_body}</div>
   {tags}
-  <div class="helpful" data-slug="{esc(p["slug"])}"><span>Was this guide helpful?</span><button type="button" class="btn small" data-v="yes">👍 Yes</button><button type="button" class="btn small" data-v="no">👎 Not really</button><span class="thanks" hidden>Thanks! That helps me write better guides.</span></div>
+  <div class="helpful" data-slug="{esc(p["slug"])}"><span>Did this help you?</span><button type="button" class="btn small" data-v="yes">👍 Yes</button><button type="button" class="btn small" data-v="no">👎 Not really</button><span class="thanks" hidden>Thank you! It tells me what to write more of.</span></div>
   {share}
-  <div class="author"><img src="/assets/logo.jpg" alt="" width="68" height="68"><div><strong>Mohamed Fahim (Bruzi)</strong>
-  <p>Creator of BruziVerse. New videos every day on <a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>, plus Reels on <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>. <a href="/about/">More about me</a>.</p></div></div>
+  <div class="author"><img src="/assets/logo.jpg" alt="" width="68" height="68"><div><strong>Written by Bruzi (Mohamed Fahim)</strong>
+  <p>Hi, I'm the person behind BruziVerse. I write these guides from Chennai and post Shorts every day on <a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a> and Reels on <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>. If this helped, say hi there. <a href="/about/">More about me</a>.</p></div></div>
   {pager}
   {f'''<section class="comments"><h2>Comments</h2><p>Questions or your own tips? Comment below (sign in with GitHub), or message me on
   <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>.</p>
@@ -1160,7 +1166,7 @@ def build():
                           for d in digs], ensure_ascii=False).replace("</", "<\\/")
     shop_page = f"""<section class="list-head"><div class="wrap">
   <h1>BruziVerse <span class="grad-text">Shop</span></h1>
-  <p>Tools I built for creators, to save you time every week.</p>
+  <p>Things I made to make a creator's life easier. Right now that's one app.</p>
 </div></section>
 <section class="section tight"><div class="wrap">
   {"".join(digital_html(d) for d in digs)}

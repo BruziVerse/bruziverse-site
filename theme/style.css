@@ -666,6 +666,15 @@ body.focus .left-pill { top: 14px; }
 .grid.as-list .card p { -webkit-line-clamp: 2; }
 .grid.as-list .card .save { right: auto; left: 192px; }
 
+/* a personal note from Bruzi on the home page (20-12-2026, "humanize the website") */
+.hello { display: flex; gap: 22px; align-items: flex-start; padding: 26px 28px; border-radius: 24px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 86%, transparent); position: relative; }
+.hello img { width: 96px; height: 96px; border-radius: 50%; flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-2) 70%, transparent); }
+.hello h2 { margin: 0 0 8px; font-size: clamp(22px, 2.4vw, 28px); }
+.hello p { margin: 0 0 10px; color: var(--text-2); max-width: 68ch; }
+.hello .sign { margin: 6px 0 0; font: italic 600 22px/1 var(--display); color: var(--brand-2); }
+@media (max-width: 640px) { .hello { flex-direction: column; padding: 20px; } .hello img { width: 72px; height: 72px; } }
+
 /* shop (20-12-2026): BruziVerse Uploader + merch */
 .shop-band { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: center; padding: 22px; border-radius: 24px;
   border: 1px solid var(--line); background: linear-gradient(120deg, color-mix(in srgb, var(--brand) 16%, var(--surface)), var(--surface)); color: var(--text); }
