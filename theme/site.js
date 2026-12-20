@@ -25,11 +25,16 @@
   const getIndex = () => indexP || (indexP = fetch('/search.json').then(r => r.json()).catch(() => []));
 
   /* ---------- theme */
+  // user 20-12-2026: dark by default; once a reader picks a theme it stays, and nothing else may switch it
   const themeBtn = d.querySelector('.theme-btn');
   const label = t => themeBtn && themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-  label(root.dataset.theme);
+  let theme = store.get('bv-theme') === 'light' ? 'light' : 'dark';
+  const tc = d.querySelector('meta[name=theme-color]');
+  root.dataset.theme = theme; label(theme); if (tc) tc.content = theme === 'dark' ? '#0b0716' : '#faf8ff';
+  new MutationObserver(() => { if (root.dataset.theme !== theme) root.dataset.theme = theme; })
+    .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   themeBtn && themeBtn.addEventListener('click', () => {
-    const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    const t = theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = t; store.set('bv-theme', t); label(t);
     d.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0b0716' : '#faf8ff';
     const f = d.querySelector('iframe.giscus-frame');
@@ -403,8 +408,7 @@
 
   /* ---------- keyboard shortcuts */
   const keys = d.createElement('div'); keys.className = 'lbox keys'; keys.setAttribute('role', 'dialog'); keys.setAttribute('aria-modal', 'true'); keys.setAttribute('aria-label', 'Keyboard shortcuts');
-  keys.innerHTML = '<div class="kpanel"><h2>Keyboard shortcuts</h2><dl>' + [['/ or Ctrl K', 'Search'], ['R', 'Surprise me (random post)'], ['B', 'Saved posts and history'], ['T', 'Switch dark / light'],
-    ['S', 'Save this post'], ['F', 'Focus mode'], ['J / K', 'Older / newer post'], ['G then H', 'Home'], ['?', 'This list'], ['Esc', 'Close']].map(([k, v]) => `<div><dt>${k.split(' ').map(x => /^(or|then|\/)$/.test(x) ? x : `<kbd>${x}</kbd>`).join(' ')}</dt><dd>${v}</dd></div>`).join('') +
+  keys.innerHTML = '<div class="kpanel"><h2>Keyboard shortcuts</h2><dl>' + [['/ or Ctrl K', 'Search'], ['R', 'Surprise me (random post)'], ['B', 'Saved posts and history'], ['S', 'Save this post'], ['F', 'Focus mode'], ['J / K', 'Older / newer post'], ['G then H', 'Home'], ['?', 'This list'], ['Esc', 'Close']].map(([k, v]) => `<div><dt>${k.split(' ').map(x => /^(or|then|\/)$/.test(x) ? x : `<kbd>${x}</kbd>`).join(' ')}</dt><dd>${v}</dd></div>`).join('') +
     '</dl><button type="button" class="btn small kclose">Close</button></div>';
   d.body.appendChild(keys);
   const openKeys = () => { keys.classList.add('open'); keys.querySelector('.kclose').focus(); };
@@ -420,7 +424,7 @@
     if (k === 'g') { gPressed = Date.now(); return; }
     if (k === 'h' && Date.now() - gPressed < 900) { location.href = '/'; return; }
     const pager = d.querySelector('.pager');
-    const map = { r: randomPost, b: () => openDrawer(), t: actions.theme, '?': openKeys,
+    const map = { r: randomPost, b: () => openDrawer(), '?': openKeys,
       s: () => { const sp = d.querySelector('.save-post'); sp && sp.click(); }, f: () => { post && toggleFocus(); },
       j: () => { const a = pager && pager.querySelector('a.next'); a && (location.href = a.href); },
       k: () => { const a = pager && pager.querySelector('a:not(.next)'); a && (location.href = a.href); } };
@@ -434,6 +438,23 @@
     if (e.shiftKey && d.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && d.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   }));
+
+  /* ---------- shop: digital / merch filter, size picks, screenshots full size, notify me */
+  const shopF = d.querySelectorAll('.shopf button');
+  if (shopF.length) {
+    shopF.forEach(b => b.addEventListener('click', () => {
+      shopF.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      d.querySelectorAll('[data-k]').forEach(el => { if (el.closest('.shopf')) return; el.hidden = !!b.dataset.k && el.dataset.k !== b.dataset.k; });
+      const g = d.querySelector('.grid.merch'); if (g) g.hidden = b.dataset.k === 'digital';
+    }));
+    d.querySelectorAll('.opts').forEach(g => g.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      const n = g.closest('.mcard').querySelector('.notify');
+      if (n) n.href = n.href.replace(/(subject=)[^&]*/, '$1' + encodeURIComponent('Notify me: ' + n.dataset.name + ' (' + b.textContent + ')'));
+    }));
+    d.querySelectorAll('.shot').forEach(s => s.addEventListener('click', () => { const i = s.querySelector('img'); openBox(`<img src="${escA(i.currentSrc || i.src)}" alt="${escA(i.alt)}">`, 'pic'); }));
+  }
 
   /* ---------- blog list: filters, search, sort, saved / unread, grid or list, endless scroll, ?c= and ?q= */
   const list = d.getElementById('posts');

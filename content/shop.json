@@ -1,6 +1,16 @@
 {
   "_help": "BruziVerse merchandise. For each product: price = number in rupees (or null = 'Price coming soon'); url = the product's page on your store (Fourthwall, Qikink, Printrove, Shopify, Instamojo, Razorpay payment link, YouTube Shopping...) or '' = 'Notify me' button. status: 'soon' or 'live'. color = mockup background.",
   "store_name": "",
+  "digital": [
+    {"id": "bruziverse-uploader", "name": "BruziVerse Uploader", "logo": "uploader-logo.png", "shots": ["uploader-app.webp", "uploader-settings.webp"],
+     "tagline": "Drop videos in a folder. They schedule themselves.",
+     "desc": "A Windows app that schedules your YouTube videos, Shorts, Instagram Reels and Facebook Page Reels by itself, with titles, hashtags, thumbnails and times.",
+     "price": 199, "was": 399, "billing": "one time, no subscription", "status": "live",
+     "url": "https://fahimflare0.gumroad.com/l/bruziverse-uploader", "button": "Buy on Gumroad",
+     "features": ["Pick a folder for long videos and one for Shorts", "Every upload is scheduled, never rushed out", "Titles, hashtags and thumbnails from a .txt and .jpg", "Control it from your phone on the same Wi-Fi", "Knows YouTube's daily upload limit", "One licence key for up to 3 PCs, free version 1 updates"],
+     "needs": ["Windows 10 or 11", "Google Chrome", "YouTube Studio in English", "Meta Business Suite for Reels"],
+     "note": "Pay once on Gumroad and get your licence key by email. All sales are final, so please check what you need first. It works by clicking through YouTube Studio and Meta Business Suite for you, and isn't made by or connected to YouTube, Google or Meta."}
+  ],
   "products": [
     {"id": "classic-tee", "name": "BruziVerse Classic Tee", "emoji": "👕", "color": "#7c3aed", "status": "soon", "price": null, "url": "",
      "desc": "Soft 180 GSM cotton T-shirt with the BruziVerse logo on the chest. Everyday fit.", "options": ["S", "M", "L", "XL", "XXL"]},

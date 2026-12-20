@@ -247,7 +247,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
         desc = desc[:157].rsplit(" ", 1)[0].rstrip(",;:") + "…"
     img = image or "/assets/og.jpg"
     img_abs = img if img.startswith("http") else URL + img
-    navs = [("/", "Home"), ("/blog/", "Blog"), ("/about/", "About"), ("/contact/", "Contact")]
+    navs = [("/", "Home"), ("/blog/", "Blog"), ("/shop/", "Shop"), ("/about/", "About"), ("/contact/", "Contact")]
     nav_html = "".join(f'<a href="{h}" class="{"on" if nav == t else ""}"'
                        f'{" aria-current=\"page\"" if nav == t else ""}>{t}</a>' for h, t in navs)
     year = dt.date.today().year
@@ -307,7 +307,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
   <div class="about-f"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="" width="38" height="38"><span>BRUZIVERSE</span></a>
     <p>{TAGLINE}. Practical guides on AI &amp; tech, business, food, fitness, style, life, social media and travel, by Mohamed Fahim (Bruzi).</p></div>
   <div><h2>Topics</h2>{"".join(f'<a href="/category/{cat_slug(c)}/">{ICONS.get(c, "")} {esc(c)}</a>' for c in FOOT_CATS)}</div>
-  <div><h2>Explore</h2><a href="/blog/">All posts</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a><button type="button" class="link-btn install-btn" hidden>Install the app</button><button type="button" class="link-btn keys-btn">Keyboard shortcuts</button></div>
+  <div><h2>Explore</h2><a href="/blog/">All posts</a><a href="/shop/">Shop</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a><button type="button" class="link-btn install-btn" hidden>Install the app</button><button type="button" class="link-btn keys-btn">Keyboard shortcuts</button></div>
   <div><h2>Follow</h2><a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a><a href="{X}" target="_blank" rel="noopener">X</a><a href="mailto:{EMAIL}">Email</a></div>
   <div class="copy"><span>© {year} BruziVerse · Mohamed Fahim</span><a href="/privacy/">Privacy</a><a href="/sitemap.xml">Sitemap</a><span>Made in Chennai</span></div>
 </div></footer>
@@ -328,10 +328,10 @@ HERO_SRCSET = ", ".join(f"/assets/hero-{w}.webp {w}w" for w in HERO_W)
 HERO_SIZES = "(max-width: 1600px) 100vw, 1600px"
 
 
-# The only inline script (runs in <head> before the page paints): saved theme, hiding images that fail to load
+# The only inline script (runs in <head> before the page paints): saved theme (dark unless the reader picked light, user 20-12), hiding images that fail to load
 # (data-fb, instead of inline onerror handlers) and refusing to be framed by other sites (clickjacking).
-HEAD_JS = ("try{var q=new URLSearchParams(location.search).get('theme'),t=(q==='light'||q==='dark')?q:"
-           "localStorage.getItem('bv-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}"
+HEAD_JS = ("try{var t=localStorage.getItem('bv-theme');document.documentElement.dataset.theme=(t==='light'?'light':'dark')}"
+           "catch(e){document.documentElement.dataset.theme='dark'}"
            "document.addEventListener('error',function(e){var i=e.target;if(i.tagName==='IMG'&&i.dataset.fb){"
            "if(i.dataset.fb==='card')i.parentNode.classList.add('noimg');i.remove()}},true);"
            "if(top!==self){try{top.location=self.location}catch(e){}}")
@@ -862,6 +862,13 @@ def build():
     <a class="btn small" href="/feed.xml">RSS</a>
     <button type="button" class="btn small primary install-btn" hidden>⬇ Install the app</button></div></div>
 </div></section>"""
+    shop = json.load(open(os.path.join(CONTENT, "shop.json"), encoding="utf-8"))
+    dig = (shop.get("digital") or [None])[0]
+    shop_band = f"""<section class="section tight reveal"><div class="wrap"><a class="shop-band" href="/shop/">
+  <img src="/shop/{esc(dig["shots"][0])}" alt="The {esc(dig["name"])} app window" loading="lazy" width="700" height="441">
+  <div><span class="chip">💾 New in the shop</span><h2>{esc(dig["name"])}</h2><p>{esc(dig["tagline"])} {esc(dig["desc"])}</p>
+  <span class="price"><b>₹{dig["price"]}</b>{f' <s>₹{dig["was"]}</s>' if dig.get("was") else ""} <small>{esc(dig["billing"])}</small></span>
+  <span class="btn primary small">See the app →</span></div></a></div></section>""" if dig else ""
     home = f"""<section class="hero2">
   <div class="banner"><picture><source type="image/webp" sizes="{HERO_SIZES}" srcset="{HERO_SRCSET}">
     <img src="/assets/hero.jpg" alt="BruziVerse: Life Outside the Wall, by Mohamed Fahim (Bruzi). AI and tech, food, fitness, lifestyle and ASMR." width="1600" height="900" fetchpriority="high"></picture></div>
@@ -887,6 +894,7 @@ def build():
   <div class="tabs" role="tablist" aria-label="Topics">{tabs}</div>
   {panels}
 </div></section>
+{shop_band}
 {watch}
 {follow}"""
     site_ld = json.dumps([
@@ -1113,13 +1121,62 @@ def build():
   <h1 style="font-size:72px;margin:0" class="grad-text">404</h1><p style="color:var(--muted);font-size:18px">This page drifted outside the wall.</p>
   <p><a class="btn primary" href="/">Back home</a> <a class="btn" href="/blog/">Browse the blog</a> <button class="btn search-btn" type="button">Search</button></p></div></section>""", path="/404.html"))
 
+    # ------------------------------------------------ shop (user 20-12: "add shop and digital product BruziVerse Uploader")
+    shop = json.load(open(os.path.join(CONTENT, "shop.json"), encoding="utf-8"))
+    os.makedirs(os.path.join(SITE, "shop"), exist_ok=True)
+    for f in os.listdir(os.path.join(CONTENT, "shop")):
+        shutil.copyfile(os.path.join(CONTENT, "shop", f), os.path.join(SITE, "shop", f))
+    def digital_html(d):
+        shots = "".join(f'<button type="button" class="shot" aria-label="View screenshot {i + 1} full size"><img src="/shop/{esc(x)}" alt="{esc(d["name"])} screenshot {i + 1}" loading="{"eager" if i == 0 else "lazy"}" width="1400" height="881"></button>'
+                        for i, x in enumerate(d["shots"]))
+        live = d.get("status") == "live" and d.get("url")
+        buy = (f'<a class="btn primary" href="{esc(d["url"])}" target="_blank" rel="noopener">{esc(d.get("button") or "Buy")} · ₹{d["price"]}</a>' if live
+               else f'<a class="btn" href="mailto:{EMAIL}?subject={urllib.parse.quote("Notify me: " + d["name"])}">Notify me</a>')
+        return f"""<article class="dprod" data-k="digital" id="{esc(d["id"])}">
+  <div class="dp-shots"><div class="shotrail">{shots}</div><p class="hint-s">Tap a screenshot to see it bigger.</p></div>
+  <div class="dp-info"><div class="dp-name"><img src="/shop/{esc(d["logo"])}" alt="" width="56" height="56"><div><span class="chip">💾 Digital product · Windows app</span><h2>{esc(d["name"])}</h2></div></div>
+    <p class="tag">{esc(d["tagline"])}</p><p>{esc(d["desc"])}</p>
+    <div class="price"><b>₹{d["price"]}</b>{f' <s>₹{d["was"]}</s>' if d.get("was") else ""} <small>{esc(d["billing"])}</small></div>
+    {buy}
+    <ul class="ticks">{"".join(f"<li>{esc(x)}</li>" for x in d["features"])}</ul>
+    <div class="needs"><strong>What you need</strong>{"".join(f'<span class="pill">{esc(x)}</span>' for x in d["needs"])}</div>
+    <p class="fine">{esc(d["note"])}</p></div>
+</article>"""
+    def merch_html(m):
+        opts = "".join(f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}">{esc(o)}</button>' for i, o in enumerate(m.get("options", [])))
+        live = m.get("status") == "live" and m.get("url")
+        price = f'₹{m["price"]}' if m.get("price") else "Price coming soon"
+        act = (f'<a class="btn small primary" href="{esc(m["url"])}" target="_blank" rel="noopener">Buy</a>' if live
+               else f'<a class="btn small notify" href="mailto:{EMAIL}?subject={urllib.parse.quote("Notify me: " + m["name"])}" data-name="{esc(m["name"])}">Notify me</a>')
+        return (f'<article class="mcard" data-k="merch" style="--c:{esc(m.get("color", "#7c3aed"))}"><div class="mock"><span>{m.get("emoji", "✨")}</span>'
+                f'<em>{"Available" if live else "Coming soon"}</em></div><div class="body"><h3>{esc(m["name"])}</h3><p>{esc(m["desc"])}</p>'
+                f'{f"<div class=opts role=group aria-label=Options>{opts}</div>" if opts else ""}<div class="mrow"><b>{price}</b>{act}</div></div></article>')
+    digs = shop.get("digital", [])
+    shop_ld = json.dumps([{"@context": "https://schema.org", "@type": "Product", "name": d["name"], "description": d["desc"],
+                           "image": URL + "/shop/" + d["shots"][0], "brand": {"@type": "Brand", "name": NAME},
+                           "offers": {"@type": "Offer", "price": str(d["price"]), "priceCurrency": "INR", "url": d.get("url") or URL + "/shop/",
+                                      "availability": "https://schema.org/InStock" if d.get("status") == "live" else "https://schema.org/PreOrder"}}
+                          for d in digs], ensure_ascii=False).replace("</", "<\\/")
+    shop_page = f"""<section class="list-head"><div class="wrap">
+  <h1>BruziVerse <span class="grad-text">Shop</span></h1>
+  <p>Tools I built for creators, and BruziVerse merch that's on the way.</p>
+</div></section>
+<section class="section tight"><div class="wrap">
+  <div class="filters shopf" role="group" aria-label="Show"><button type="button" class="on" aria-pressed="true" data-k="">All</button><button type="button" aria-pressed="false" data-k="digital">💾 Digital</button><button type="button" aria-pressed="false" data-k="merch">👕 Merch</button></div>
+  {"".join(digital_html(d) for d in digs)}
+  <div class="merch-head" data-k="merch"><h2>Merch</h2><p>Tees, a hoodie, a kaapi mug and more are on the way. Tap Notify me and I'll email you when they're ready.</p></div>
+  <div class="grid merch">{"".join(merch_html(m) for m in shop.get("products", []))}</div>
+</div></section>"""
+    write("shop/index.html", shell("Shop", shop_page, desc="BruziVerse shop: the BruziVerse Uploader app that schedules YouTube videos, Shorts and Reels, plus BruziVerse merch coming soon.",
+                                   path="/shop/", nav="Shop", page="shop", extra_head=f'<script type="application/ld+json">{shop_ld}</script>\n'))
+
     # ------------------------------------------------ feed, sitemap, robots, CNAME
     items = "".join(f"""<item><title>{esc(p["title"])}</title><link>{URL}/blog/{p["slug"]}/</link><guid>{URL}/blog/{p["slug"]}/</guid>
 <pubDate>{format_datetime(p["date"])}</pubDate><category>{esc(p["cat"])}</category><description>{esc(p["excerpt"])}</description></item>""" for p in posts[:30])
     write("feed.xml", f"""<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><link>{URL}/</link>
 <description>{TAGLINE}</description><language>en-in</language>{items}</channel></rss>""")
     today = dt.date.today().isoformat()
-    urls = ([("/", today), ("/blog/", today), ("/about/", None), ("/contact/", None), ("/privacy/", None)]
+    urls = ([("/", today), ("/blog/", today), ("/shop/", today), ("/about/", None), ("/contact/", None), ("/privacy/", None)]
             + [(f"/category/{cat_slug(c)}/", today) for c in cats]
             + [(f"/blog/{p['slug']}/", p["date"].date().isoformat()) for p in posts])
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
