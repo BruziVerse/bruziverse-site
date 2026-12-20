@@ -212,6 +212,11 @@ ICON_SVG = {
     "listen": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
     "share": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
     "print": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>',
+    "bookmark": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+    "dice": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
+    "focus": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="3"/></svg>',
+    "grid": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    "list": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg>',
     "link": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
 }
 
@@ -235,7 +240,7 @@ def cat_style(c):
 
 
 # ---------------------------------------------------------------- page shell
-def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website", extra_head=""):
+def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website", extra_head="", page="page"):
     full = title if title == NAME else (f"{title} | {NAME}" if len(title) <= 48 else title)  # keep titles near 60 chars for search results
     desc = desc or TAGLINE
     if len(desc) > 160:
@@ -281,7 +286,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 <link rel="stylesheet" href="/assets/style.css?v={ASSET_V}">
 {f'<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if GOATCOUNTER else ""}
 {extra_head}</head>
-<body>
+<body data-page="{page}">
 {SKY}
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
@@ -289,6 +294,8 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
   <nav class="nav" aria-label="Main">{nav_html}</nav>
   <div class="head-tools">
     <button class="icon-btn search-btn" type="button" aria-label="Search posts">{ICON_SVG["search"]}<span>Search</span><kbd>Ctrl K</kbd></button>
+    <button class="icon-btn random-btn" type="button" aria-label="Surprise me: open a random post" title="Surprise me (R)">{ICON_SVG["dice"]}</button>
+    <button class="icon-btn saved-btn" type="button" aria-label="Saved posts and reading history" title="Saved posts (B)">{ICON_SVG["bookmark"]}<span class="badge" hidden>0</span></button>
     <button class="icon-btn theme-btn" type="button" aria-label="Switch theme">{ICON_SVG["moon"]}{ICON_SVG["sun"]}</button>
     <button class="icon-btn menu-btn" type="button" aria-label="Menu" aria-expanded="false">{ICON_SVG["menu"]}</button>
   </div>
@@ -300,7 +307,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
   <div class="about-f"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="" width="38" height="38"><span>BRUZIVERSE</span></a>
     <p>{TAGLINE}. Practical guides on AI &amp; tech, business, food, fitness, style, life, social media and travel, by Mohamed Fahim (Bruzi).</p></div>
   <div><h2>Topics</h2>{"".join(f'<a href="/category/{cat_slug(c)}/">{ICONS.get(c, "")} {esc(c)}</a>' for c in FOOT_CATS)}</div>
-  <div><h2>Explore</h2><a href="/blog/">All posts</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a></div>
+  <div><h2>Explore</h2><a href="/blog/">All posts</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a><button type="button" class="link-btn install-btn" hidden>Install the app</button><button type="button" class="link-btn keys-btn">Keyboard shortcuts</button></div>
   <div><h2>Follow</h2><a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a><a href="{X}" target="_blank" rel="noopener">X</a><a href="mailto:{EMAIL}">Email</a></div>
   <div class="copy"><span>© {year} BruziVerse · Mohamed Fahim</span><a href="/privacy/">Privacy</a><a href="/sitemap.xml">Sitemap</a><span>Made in Chennai</span></div>
 </div></footer>
@@ -412,14 +419,26 @@ def thumb_html(p, eager=False):
     return ""
 
 
+def card_img(p):
+    """the smallest picture for a post (cards, search results, saved list)"""
+    if p.get("anim"):
+        return p.get("anim_small") or p["anim"]
+    v = p.get("thumb_v")
+    if v:
+        return v["srcset"].split(" ")[0]
+    return p["thumb"] or ""
+
+
 def card(p):
     t = thumb_html(p)
     thumb = f'<div class="thumb">{t}</div>' if t else f'<div class="thumb noimg">{ICONS.get(p["cat"], "✨")}</div>'
-    return (f'<a class="card" href="/blog/{p["slug"]}/" style="{cat_style(p["cat"])}" data-cat="{esc(p["cat"])}" '
+    return (f'<article class="card" style="{cat_style(p["cat"])}" data-cat="{esc(p["cat"])}" data-slug="{esc(p["slug"])}" data-m="{p["mins"]}" '
             f'data-t="{esc(p["title"].lower())}" data-q="{esc((p["title"] + " " + p["excerpt"] + " " + " ".join(p["tags"])).lower())}">'
+            f'<a class="card-a" href="/blog/{p["slug"]}/">'
             f'{thumb}<div class="body"><span><span class="chip">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</span></span>'
             f'<h3>{esc(p["title"])}</h3><p>{esc(p["excerpt"])}</p>'
-            f'<span class="meta">{p["date_h"]} · {p["mins"]} min read</span></div></a>')
+            f'<span class="meta">{p["date_h"]} · {p["mins"]} min read</span></div></a>'
+            f'<button type="button" class="save" aria-pressed="false" aria-label="Save for later: {esc(p["title"])}">{ICON_SVG["bookmark"]}</button></article>')
 
 
 def social_block():
@@ -803,40 +822,70 @@ def build():
     # ------------------------------------------------ home
     # user 29-11: HD banner on top, topic buttons, then only the newest 8 posts
     latest = posts[:8]
-    catbar = "".join(f'<a href="/category/{cat_slug(c)}/" style="{cat_style(c)}"><span class="e">{ICONS.get(c, "")}</span>'
-                     f'{esc(c)} <small>{len(cats[c])}</small></a>' for c in order)
+    # redesign v3 (20-12-2026, user: "redesign with every plugin available, make it more interactive")
+    rot_words = "|".join(order)
+    hours = round(sum(p["mins"] for p in posts) / 60)
+    stats = "".join(f'<div class="stat"><b data-count="{n}">{n}{suf}</b><span>{lbl}</span></div>' for n, suf, lbl in (
+        (len(posts), "", "guides to read"), (len(order), "", "topics"), (hours, "", "hours of reading"), (2017, "", "writing since")))
+    slides = "".join(
+        f'<article class="slide" style="{cat_style(p["cat"])}" data-slug="{esc(p["slug"])}"><a href="/blog/{p["slug"]}/">'
+        f'<div class="s-img">{thumb_html(p) or ICONS.get(p["cat"], "✨")}</div>'
+        f'<div class="s-txt"><span class="chip">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</span><h3>{esc(p["title"])}</h3>'
+        f'<p>{esc(p["excerpt"])}</p><span class="meta">{p["date_h"]} · {p["mins"]} min read</span></div></a></article>'
+        for p in latest)
+    tabs = "".join(f'<button type="button" role="tab" id="tab-{cat_slug(c)}" aria-controls="tp-{cat_slug(c)}" '
+                   f'aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}" style="{cat_style(c)}">'
+                   f'<span class="e">{ICONS.get(c, "")}</span>{esc(c)} <small>{len(cats[c])}</small></button>'
+                   for i, c in enumerate(order))
+    panels = "".join(f'<div class="tpanel" role="tabpanel" id="tp-{cat_slug(c)}" aria-labelledby="tab-{cat_slug(c)}" style="{cat_style(c)}"{"" if i == 0 else " hidden"}>'
+                     f'<p class="blurb">{esc(CAT_BLURB.get(c, ""))}</p><div class="grid four">{"".join(card(q) for q in cats[c][:4])}</div>'
+                     f'<a class="more" href="/category/{cat_slug(c)}/">All {len(cats[c])} {esc(c)} posts →</a></div>'
+                     for i, c in enumerate(order))
     vid_html = ("<div class=\"vids\">" + "".join(
-        f'<a class="vid" href="https://www.youtube.com/watch?v={v["id"]}" target="_blank" rel="noopener"><div class="t">'
+        f'<a class="vid" href="https://www.youtube.com/watch?v={v["id"]}" data-yt="{esc(v["id"])}" target="_blank" rel="noopener"><div class="t">'
         f'<img src="https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></div>'
         f'<h3>{esc(v["title"])}</h3></a>' for v in vids) + "</div>") if vids else ""
-    watch = f"""<section class="section"><div class="wrap"><div class="watch">
-  <div class="top"><div><div class="eyebrow">New videos every day</div><h2>Watch BruziVerse</h2>
-  <p>Daily AI tips, food, fitness and fun Shorts on YouTube, plus Reels on Instagram and Facebook.</p></div>
+    watch = f"""<section class="section reveal"><div class="wrap"><div class="watch">
+  <div class="top"><div><h2>Watch BruziVerse</h2>
+  <p>Daily AI tips, food, fitness and fun Shorts. Tap a video to play it right here.</p></div>
   <a class="btn yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe on YouTube</a></div>
   {vid_html}
   {social_block()}
 </div></div></section>"""
-    follow = f"""<section class="section tight"><div class="wrap">
-  <div class="panel"><div class="eyebrow">Never miss a post</div><h2>Follow along</h2>
-    <p>Ten new guides go live every morning. Follow on your favourite app or add the RSS feed to your reader.</p>
+    follow = f"""<section class="section tight reveal"><div class="wrap">
+  <div class="panel follow"><div><h2>Never miss a post</h2>
+    <p>New guides go live every morning. Follow on your favourite app, add the RSS feed, or install BruziVerse on your phone like an app.</p></div>
     <div class="follow-list"><a class="btn small yt" href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>
     <a class="btn small" href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>
     <a class="btn small" href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a>
     <a class="btn small" href="{X}" target="_blank" rel="noopener">X</a>
-    <a class="btn small" href="/feed.xml">RSS</a></div></div>
+    <a class="btn small" href="/feed.xml">RSS</a>
+    <button type="button" class="btn small primary install-btn" hidden>⬇ Install the app</button></div></div>
 </div></section>"""
     home = f"""<section class="hero2">
   <div class="banner"><picture><source type="image/webp" sizes="{HERO_SIZES}" srcset="{HERO_SRCSET}">
     <img src="/assets/hero.jpg" alt="BruziVerse: Life Outside the Wall, by Mohamed Fahim (Bruzi). AI and tech, food, fitness, lifestyle and ASMR." width="1600" height="900" fetchpriority="high"></picture></div>
   <div class="wrap bar-wrap"><div class="hero-bar"><div><h1>Welcome to <span class="grad-text">BruziVerse</span></h1>
-    <p>Practical guides on AI, business, food, fitness, style, life and travel, written for India. New posts every morning.</p></div>
-    <div class="btns"><a class="btn primary" href="/blog/">Start reading</a><a class="btn yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe</a></div></div>
+    <p>Practical guides on <span class="rotator" data-words="{esc(rot_words)}">{esc(order[0])}</span>, written for India. New posts every morning.</p></div>
+    <div class="btns"><a class="btn primary" href="/blog/">Start reading</a>
+    <button class="btn random-btn" type="button">{ICON_SVG["dice"]} Surprise me</button>
+    <a class="btn yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe</a></div></div>
+    <div class="stats">{stats}</div>
 </div></section>
-<section class="section tight"><div class="wrap"><nav class="catbar" aria-label="Topics">{catbar}</nav></div></section>
+<section class="section tight" id="resume" hidden><div class="wrap">
+  <div class="section-head"><div><h2>Pick up where you left off</h2><p>Saved on this device only.</p></div><button class="more link-btn saved-btn" type="button">Saved and history →</button></div>
+  <div class="resume-row"></div>
+</div></section>
 <section class="section tight"><div class="wrap">
-  <div class="section-head"><div><h2>Latest posts</h2><p>The newest {len(latest)} of {len(posts)} BruziVerse posts.</p></div><a class="more" href="/blog/">All {len(posts)} →</a></div>
-  <div class="grid four">{"".join(card(p) for p in latest)}</div>
-  <div class="load-more"><a class="btn primary" href="/blog/">View all {len(posts)} posts →</a></div>
+  <div class="section-head"><div><h2>Fresh this morning</h2><p>The newest {len(latest)} of {len(posts)} posts. Swipe, or use the arrows.</p></div>
+    <div class="rail-nav"><button class="icon-btn prev" type="button" aria-label="Previous post">←</button><button class="icon-btn next" type="button" aria-label="Next post">→</button></div></div>
+  <div class="rail" tabindex="0" aria-label="Newest posts" aria-roledescription="carousel">{slides}</div>
+  <div class="dots" aria-hidden="true"></div>
+</div></section>
+<section class="section tight reveal"><div class="wrap">
+  <div class="section-head"><div><h2>Explore by topic</h2><p>Pick a topic to see its newest guides.</p></div><a class="more" href="/blog/">All {len(posts)} posts →</a></div>
+  <div class="tabs" role="tablist" aria-label="Topics">{tabs}</div>
+  {panels}
 </div></section>
 {watch}
 {follow}"""
@@ -847,7 +896,7 @@ def build():
         {"@context": "https://schema.org", "@type": "Person", "name": "Mohamed Fahim", "alternateName": "Bruzi", "url": URL + "/about/",
          "image": URL + "/assets/icon-512.png", "sameAs": [YOUTUBE, INSTAGRAM, FACEBOOK, X]}], ensure_ascii=False)
     write("index.html", shell(NAME, home, desc=f"{TAGLINE}. Practical guides on AI & tech, business, food, fitness, style, life, social media and travel by Mohamed Fahim (Bruzi).",
-                              nav="Home", extra_head=(
+                              nav="Home", page="home", extra_head=(
         f'<link rel="preload" as="image" type="image/webp" fetchpriority="high" imagesizes="{HERO_SIZES}" '
         f'imagesrcset="{HERO_SRCSET}">\n'
         f'<script type="application/ld+json">{site_ld}</script>\n')))
@@ -862,14 +911,16 @@ def build():
 <section class="section tight"><div class="wrap">
   <div class="toolbar"><label class="sr-only" for="q">Search posts</label><input id="q" class="search" type="search" placeholder="Search posts…">
     <div style="display:flex;gap:10px;align-items:center"><span class="count-note" id="count"></span>
-    <label class="sr-only" for="sort">Sort posts</label><select id="sort" class="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option></select></div></div>
+    <label class="sr-only" for="sort">Sort posts</label><select id="sort" class="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option><option value="short">Quick reads first</option></select>
+    <div class="view-sw" role="group" aria-label="Layout"><button type="button" class="icon-btn" data-view="grid" aria-pressed="true" aria-label="Grid view">{ICON_SVG["grid"]}</button><button type="button" class="icon-btn" data-view="list" aria-pressed="false" aria-label="List view">{ICON_SVG["list"]}</button></div></div></div>
   <div class="filters" role="group" aria-label="Filter by topic"><button type="button" class="on" aria-pressed="true" data-c="">All <small>{len(posts)}</small></button>{filt}</div>
+  <div class="filters mine" role="group" aria-label="Your posts"><button type="button" class="tog" id="only-saved" aria-pressed="false">{ICON_SVG["bookmark"]} Saved only</button><button type="button" class="tog" id="hide-read" aria-pressed="false">✓ Hide posts I've read</button></div>
   <div class="grid" id="posts">{"".join(card(p) for p in posts)}</div>
   <p id="none" hidden style="color:var(--muted)">No posts match that search. Try a shorter word.</p>
   <div class="load-more"><button class="btn" type="button" id="more">Load more posts</button></div>
 </div></section>"""
     write("blog/index.html", shell("Blog", blog, desc=f"All {len(posts)} BruziVerse blog posts: practical guides on AI, business, food, fitness, style, life, social media and travel.",
-                                   path="/blog/", nav="Blog"))
+                                   path="/blog/", nav="Blog", page="blog"))
 
     # ------------------------------------------------ category pages
     for c, items in cats.items():
@@ -888,7 +939,7 @@ def build():
   <h2 style="margin:56px 0 14px;font-size:22px">More topics</h2><div class="follow-list">{others}</div>
 </div></section>"""
         write(f"category/{cat_slug(c)}/index.html", shell(c, cpage, desc=f"BruziVerse {c} guides: {CAT_BLURB.get(c, '')}",
-                                                          path=f"/category/{cat_slug(c)}/", nav="Blog",
+                                                          path=f"/category/{cat_slug(c)}/", nav="Blog", page="category",
                                                           extra_head=f'<script type="application/ld+json">{bc}</script>\n'))
 
     # ------------------------------------------------ privacy
@@ -953,12 +1004,14 @@ def build():
   <a href="https://t.me/share/url?url={purl}&amp;text={ptxt}" target="_blank" rel="noopener" style="--b:#17739e">Telegram</a>
   <button type="button" class="copy copy-link">{ICON_SVG["link"]} Copy link</button></div>"""
         tools = f"""<div class="tools" role="toolbar" aria-label="Reading tools">
+  <button type="button" class="tool save-post" aria-pressed="false">{ICON_SVG["bookmark"]}<span class="lbl">Save</span></button>
   <button type="button" class="tool listen" aria-pressed="false">{ICON_SVG["listen"]}<span class="lbl">Listen</span></button>
   <button type="button" class="tool" data-size="-1" aria-label="Smaller text">A−</button><button type="button" class="tool" data-size="1" aria-label="Larger text">A+</button>
   <span class="sep"></span>
   <button type="button" class="tool native-share">{ICON_SVG["share"]}<span class="lbl">Share</span></button>
   <button type="button" class="tool copy-link">{ICON_SVG["link"]}<span class="lbl">Copy link</span></button>
-  <button type="button" class="tool print-btn">{ICON_SVG["print"]}<span class="lbl">Print</span></button></div>"""
+  <button type="button" class="tool print-btn">{ICON_SVG["print"]}<span class="lbl">Print</span></button>
+  <button type="button" class="tool focus-btn" aria-pressed="false" title="Focus mode (F)">{ICON_SVG["focus"]}<span class="lbl">Focus</span></button></div>"""
         crumbs = (f'<nav class="crumbs post-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog/">Blog</a> › '
                   f'<a href="/category/{cat_slug(p["cat"])}/">{esc(p["cat"])}</a></nav>')
         img_abs = URL + (p["thumb"] if p["thumb"] and p["thumb"].startswith("/") else "/assets/og.jpg")
@@ -980,7 +1033,8 @@ def build():
         side = f"""<aside class="post-side">{toc}
   <div class="side-card"><h4>📺 Watch BruziVerse</h4><p>Daily Shorts on AI, food, fitness and life.</p><a class="btn small yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a></div></aside>"""
         body = f"""<div class="progress" id="progress"></div>
-<article class="wrap">
+<article class="wrap post" data-slug="{esc(p["slug"])}" data-t="{esc(p["title"])}" data-c="{esc(p["cat"])}" data-i="{esc(card_img(p))}" data-m="{p["mins"]}">
+  <div class="left-pill" aria-hidden="true"></div>
   {crumbs}
   <header class="post-head"><span class="chip" style="{cat_style(p["cat"])}">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</span><h1>{esc(p["title"])}</h1>
   <p class="dek">{esc(p["excerpt"])}</p>
@@ -992,6 +1046,7 @@ def build():
   {f'<div class="toc-inline">{toc}</div>' if toc else ""}
   <div class="prose">{p_body}</div>
   {tags}
+  <div class="helpful" data-slug="{esc(p["slug"])}"><span>Was this guide helpful?</span><button type="button" class="btn small" data-v="yes">👍 Yes</button><button type="button" class="btn small" data-v="no">👎 Not really</button><span class="thanks" hidden>Thanks! That helps me write better guides.</span></div>
   {share}
   <div class="author"><img src="/assets/logo.jpg" alt="" width="68" height="68"><div><strong>Mohamed Fahim (Bruzi)</strong>
   <p>Creator of BruziVerse. New videos every day on <a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>, plus Reels on <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>. <a href="/about/">More about me</a>.</p></div></div>
@@ -1006,14 +1061,15 @@ def build():
 {f'<section class="section related"><div class="wrap"><div class="section-head"><div><h2>Keep reading</h2><p>More guides like this one.</p></div><a class="more" href="/category/{cat_slug(p["cat"])}/">More {esc(p["cat"])} →</a></div><div class="grid">{"".join(card(q) for q in rel)}</div></div></section>' if rel else ""}"""
         write(f"blog/{p['slug']}/index.html", shell(p["title"], body, desc=p["excerpt"], path=f"/blog/{p['slug']}/",
                                                     image=p["thumb"] if p["thumb"] and p["thumb"].startswith("/images/") else None,
-                                                    nav="Blog", kind="article",
+                                                    nav="Blog", kind="article", page="post",
                                                     extra_head=(f'<meta property="article:published_time" content="{p["date"].isoformat()}">\n'
                                                                 f'<meta property="article:section" content="{esc(p["cat"])}">\n'
                                                                 f'<script type="application/ld+json">{ld_s}</script>\n')))
 
     # ------------------------------------------------ search index
-    write("search.json", json.dumps([{"t": p["title"], "u": f"/blog/{p['slug']}/", "c": p["cat"], "col": CAT_HEX.get(p["cat"], "#a855f7"),
-                                      "e": p["excerpt"], "k": " ".join(p["tags"])} for p in posts], ensure_ascii=False, separators=(",", ":")))
+    write("search.json", json.dumps([{"t": p["title"], "u": f"/blog/{p['slug']}/", "s": p["slug"], "c": p["cat"], "col": CAT_HEX.get(p["cat"], "#a855f7"),
+                                      "e": p["excerpt"], "k": " ".join(p["tags"]), "i": card_img(p), "d": p["date_h"], "m": p["mins"],
+                                      "ic": ICONS.get(p["cat"], "✨")} for p in posts], ensure_ascii=False, separators=(",", ":")))
 
     # ------------------------------------------------ about / contact / 404
     about = f"""<section class="section"><div class="wrap page-box">
