@@ -1,5 +1,6 @@
 {
  "enabled": true,
+ "daily_mode": "publish",
  "writers": ["claude", "gemini"],
  "trend_regions": ["IN", "US"],
  "min_words": 1700,

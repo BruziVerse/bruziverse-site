@@ -10,3 +10,4 @@ dns_backup_*.txt
 # auto post: local run output
 tools/auto_post_dry_run.md
 tools/auto_post_last_run.txt
+tools/drafts/

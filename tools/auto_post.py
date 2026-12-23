@@ -27,6 +27,11 @@ Standard library only, so it runs with the same Python as build.py.
 Usage:  python tools/auto_post.py            (normal daily run)
         python tools/auto_post.py --dry-run  (does everything, saves nothing)
         python tools/auto_post.py --force    (run even if today's post exists)
+        python tools/auto_post.py --draft    (keep the post in tools/drafts until it is published)
+        python tools/auto_post.py --topic "your idea" [--category Food]   (your own topic instead of a trend)
+        python tools/auto_post.py --publish tools/drafts/<file>.md        (put a draft on the site)
+"daily_mode": "draft" in the config makes the daily run keep a draft too. The window for all this is the
+BruziVerse Blog Maker app.
 """
 import datetime as dt
 import html
@@ -36,6 +41,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -45,6 +51,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "content")
 CONFIG = os.path.join(ROOT, "tools", "auto_post_config.json")
 LOG = os.path.join(CONTENT, "auto_post_log.json")
+DRAFTS = os.path.join(ROOT, "tools", "drafts")
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 
@@ -56,6 +63,7 @@ CATS = {  # category name -> folder, must match build.py NEW_CATS
 
 DEFAULT_CONFIG = {
     "enabled": True,
+    "daily_mode": "publish",
     "writers": ["claude", "gemini"],
     "trend_regions": ["IN", "US"],
     "min_words": 1700,
@@ -72,6 +80,13 @@ DEFAULT_CONFIG = {
 
 DRY = "--dry-run" in sys.argv
 FORCE = "--force" in sys.argv
+
+
+def arg(name):
+    return sys.argv[sys.argv.index(name) + 1].strip() if name in sys.argv[:-1] else ""
+
+
+OWN, OWN_CAT, PUBLISH = arg("--topic")[:300], arg("--category"), arg("--publish")
 
 
 def say(*a):
@@ -314,6 +329,24 @@ Answer with JSON only, no other text:
     return json_from(ask(prompt, cfg, state, research=True))
 
 
+def own_topic(idea, category, cfg, state):
+    """the user's own idea -> the same fields pick_topic gives"""
+    prompt = f"""A blogger wants a post for BruziVerse (bruziverse.com), an Indian lifestyle and tech blog, about this idea:
+"{idea}"
+
+Site categories (use exactly one): {', '.join(CATS)}.
+Keep to the idea; only make it clear and specific. Answer with JSON only, no other text:
+{{"title": "<working title, plain and specific, under 70 characters>",
+ "angle": "<one sentence: what the reader gets>", "category": "<one site category>"}}"""
+    t = json_from(ask(prompt, cfg, state, research=False))
+    t.update(trend=idea, trend_index=None, why_trending="the blogger's own topic")
+    if category in CATS:
+        t["category"] = category
+    if t.get("category") not in CATS or not t.get("title") or not t.get("angle"):
+        raise ValueError("the topic could not be prepared")
+    return t
+
+
 # ---------------------------------------------------------------- writing + checks
 
 FORMAT = """Reply in exactly this format and nothing else:
@@ -425,50 +458,129 @@ def next_file(cat_dir, slug):
     return os.path.join(cat_dir, f"{max(nums, default=0) + 1}-{slug}.md")
 
 
-def save(post, topic, when):
-    cat_dir = os.path.join(CONTENT, "new", CATS[topic["category"]])
-    path = next_file(cat_dir, post["slug"])
+def save(post, topic, when, draft=False):
+    if draft:
+        os.makedirs(DRAFTS, exist_ok=True)
+        path = os.path.join(DRAFTS, f"{when:%Y%m%d-%H%M}-{post['slug']}.md")
+    else:
+        path = next_file(os.path.join(CONTENT, "new", CATS[topic["category"]]), post["slug"])
     fm = (f'---\ntitle: "{post["title"].replace(chr(34), chr(39))}"\nslug: {post["slug"]}\n'
           f'category: {topic["category"]}\ndate: {when:%Y-%m-%dT%H:%M:%S}\n'
-          f'excerpt: {post["excerpt"]}\ntags: {post["tags"]}\nauto: daily trending post\n---\n\n')
+          f'excerpt: {post["excerpt"]}\ntags: {post["tags"]}\n'
+          + (f'trend: {" ".join(post.get("trend", "").split())}\nwriter: {post.get("writer", "")}\n' if draft else "") +
+          'auto: daily trending post\n---\n\n')
     if not DRY:
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(fm + post["body"])
     return path
 
 
+def move(a, b):
+    """os.replace that waits a moment when another program is just reading the file"""
+    for left in range(20, -1, -1):
+        try:
+            return os.replace(a, b)
+        except PermissionError:
+            if not left:
+                raise
+            time.sleep(0.25)
+
+
+def publish_draft(path):
+    """a draft from tools/drafts goes to content/new with today's date; the site build then shows it"""
+    path = os.path.abspath(path)
+    if os.path.dirname(path) != DRAFTS or not os.path.isfile(path):
+        say("FAILED: this draft is not there any more")
+        return 2
+    meta = front_matter(path)
+    text = re.sub(r"^---\s*\n.*?\n---\s*\n", "", open(path, encoding="utf-8-sig").read(), count=1, flags=re.S)
+    if meta.get("category") not in CATS or not meta.get("title") or not meta.get("slug") or not text.strip():
+        say("FAILED: the draft needs a title, a category and text")
+        return 2
+    post = {k: meta.get(k, "") for k in ("title", "slug", "excerpt", "tags")}
+    post["body"] = text.strip() + "\n"
+    when = now_ist().replace(second=0, microsecond=0) - dt.timedelta(minutes=2)
+    if post["slug"] in existing_posts()[1]:
+        post["slug"] += f"-{when:%Y-%m-%d-%H%M}"
+    try:
+        move(path, path + ".sent")          # first, and kept until the site build has worked: see settle_draft
+    except OSError as e:
+        say(f"FAILED: the draft is in use by another program, try again ({e})")
+        return 2
+    file = os.path.relpath(save(post, meta, when), ROOT).replace("\\", "/")
+    main, src = split_sources(text)
+    add_log({"day": when.date().isoformat(), "started": when.isoformat(timespec="seconds"), "trend": meta.get("trend", ""),
+             "category": meta["category"], "status": "saved", "title": post["title"], "slug": post["slug"], "file": file,
+             "words": count_words(main), "writer": meta.get("writer", ""),
+             "sources": re.findall(r"\((https?://[^)\s]+)\)", src), "by": "draft"})
+    say(f"NEW_POST|{file}|{post['title']}")
+    return 0
+
+
+def settle_draft(path, worked):
+    """after publish.ps1: forget the kept draft, or (build failed) take the post out again and bring the draft back"""
+    path = os.path.join(DRAFTS, os.path.basename(path))
+    if not os.path.isfile(path + ".sent"):
+        return 0
+    if worked:
+        os.remove(path + ".sent")
+        return 0
+    log = load_log()
+    if log and log[-1].get("by") == "draft" and log[-1].get("status") == "saved":
+        new = os.path.join(ROOT, log.pop()["file"])
+        if os.path.isfile(new):
+            os.remove(new)
+        with open(LOG, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(log, f, ensure_ascii=False, indent=1)
+    move(path + ".sent", path)
+    say("The post is back in your drafts.")
+    return 0
+
+
 # ---------------------------------------------------------------- main
 
 def run():
+    if "--settle" in sys.argv:
+        return settle_draft(arg("--settle"), "--worked" in sys.argv)
+    if PUBLISH:
+        return publish_draft(PUBLISH)
     cfg = load_config()
     today = now_ist().date().isoformat()
-    if not cfg.get("enabled", True):
+    draft = "--draft" in sys.argv or cfg.get("daily_mode") == "draft"
+    if not cfg.get("enabled", True) and not FORCE:
         say("Auto post is turned off (enabled: false in tools/auto_post_config.json).")
         return 0
     log = load_log()
-    if not FORCE and any(e.get("day") == today and e.get("status") == "saved" for e in log):
+    if not FORCE and any(e.get("day") == today and e.get("status") in ("saved", "draft") and not e.get("by") for e in log):
         say("Today's post is already written. Nothing to do.")
         return 0
 
     state = {}
     entry = {"day": today, "started": now_ist().isoformat(timespec="seconds")}
+    if FORCE:
+        entry["by"] = "hand"        # written from the app: today's daily post still comes
     titles, slugs = existing_posts()
     covered = titles + [e.get("title", "") for e in log if e.get("title")]
     recent_trends = {e.get("trend", "").lower() for e in log[-30:] if e.get("trend")}
     say("1/5 Reading today's trends")
-    trend_list = trends(cfg["trend_regions"])
+    trend_list = [] if OWN else trends(cfg["trend_regions"])
 
     say("2/5 Choosing the topic")
     exclude, topic = [], None
     for _ in range(3):
         try:
-            t = pick_topic(trend_list, covered, cfg, state, exclude)
+            t = own_topic(OWN, OWN_CAT, cfg, state) if OWN else pick_topic(trend_list, covered, cfg, state, exclude)
         except (WriterError, ValueError) as e:
             entry.update(status="failed", reason=f"topic: {e}")
             add_log(entry)
             say("FAILED:", entry["reason"])
             return 2
         clash = too_close(t.get("title", ""), covered)
+        if OWN:
+            if clash:
+                say(f"  note: the site already has '{clash}'")
+            topic = t
+            break
         if t.get("category") not in CATS:
             exclude.append(f'{t.get("title")} (category must be one of the site categories)')
         elif clash or t.get("trend", "").lower() in recent_trends:
@@ -539,7 +651,7 @@ def run():
     if post["slug"] in slugs:
         post["slug"] += "-" + today
     clash = too_close(post["title"], covered, 0.75)
-    if clash:
+    if clash and not OWN:
         entry.update(status="failed", title=post["title"], reason=f"final title too close to '{clash}'")
         add_log(entry)
         say("FAILED:", entry["reason"])
@@ -547,12 +659,13 @@ def run():
 
     say("5/5 Saving")
     when = now_ist().replace(second=0, microsecond=0) - dt.timedelta(minutes=2)  # in the past, so this build shows it
-    path = save(post, topic, when)
-    entry.update(status="saved" if not DRY else "dry-run", title=post["title"], slug=post["slug"],
+    post.update(trend=topic.get("trend", ""), writer=state.get("writer") or "")
+    path = save(post, topic, when, draft)
+    entry.update(status="dry-run" if DRY else "draft" if draft else "saved", title=post["title"], slug=post["slug"],
                  file=os.path.relpath(path, ROOT).replace("\\", "/"), words=count_words(main),
                  writer=state.get("writer"), sources=live)
     add_log(entry)
-    say(f"NEW_POST|{entry['file']}|{post['title']}")
+    say(f"{'DRAFT' if draft else 'NEW_POST'}|{entry['file']}|{post['title']}")
     if DRY:
         out = os.path.join(ROOT, "tools", "auto_post_dry_run.md")
         with open(out, "w", encoding="utf-8", newline="\n") as f:
