@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CONTENT = os.path.join(HERE, "content")
 SITE = os.path.join(HERE, "docs")  # GitHub Pages serves main:/docs (pushes to a gh-pages branch kept timing out)
 CACHE = os.path.join(HERE, "cache", "images")
-BRANDING = os.path.join(HERE, "..", "AI-Diet-Video", "claude_series", "output", "branding")
+BRANDING = os.path.join(HERE, "theme", "brand")  # BruziVerse brand kit (Dec 2026): logos, profile picture, app icon, banner
 
 URL = "https://bruziverse.com"
 NAME = "BruziVerse"
@@ -194,15 +194,15 @@ def clean(htm):
 # ---------------------------------------------------------------- design v2 helpers
 CAT_HEX = {"AI & Tech": "#a855f7", "Business": "#f59e0b", "Food": "#22c55e", "Health & Fitness": "#22d3ee",
            "Style": "#ec4899", "Love & Life": "#f472b6", "Social Media": "#3b82f6", "Travel": "#14b8a6", "Life": "#facc15"}
-CAT_BLURB = {"AI & Tech": "AI tools, prompts, phone and online-safety guides that save time.",
-             "Business": "Small business, startups, side hustles, money and growing online.",
-             "Food": "Indian recipes, kitchen basics, honest food finds and healthy eating.",
-             "Health & Fitness": "Workouts, nutrition, sleep and habits that fit real life.",
-             "Style": "Men's fashion, fit guides, grooming and skincare for Indian weather.",
-             "Love & Life": "Relationships, family, friendship, goals and growing up.",
-             "Social Media": "Instagram, YouTube and creator growth, captions and content ideas.",
-             "Travel": "Itineraries and practical guides for India, from Goa to Hampi.",
-             "Life": "Everyday stories and the original Bruzi blog archive."}
+CAT_BLURB = {"AI & Tech": "AI tools, prompts and phone tips, explained simply, so tech saves you time instead of eating it.",
+             "Business": "Side hustles, small business and money, the practical way, for people starting from zero.",
+             "Food": "Indian recipes, kitchen basics and honest food finds. Chennai taste buds, healthy where it counts.",
+             "Health & Fitness": "Workouts, food and sleep habits that fit a busy Indian life, no fancy gym needed.",
+             "Style": "Men's fashion and grooming that work in our weather and on a real budget.",
+             "Love & Life": "Relationships, family, friends and growing up. The stuff we all think about but rarely talk about.",
+             "Social Media": "Growing on Instagram and YouTube, shared as I learn it myself.",
+             "Travel": "Trips across India, from Goa to Hampi, with the practical bits people forget to tell you.",
+             "Life": "Everyday stories and the original Bruzi blog from 2017."}
 
 ICON_SVG = {
     "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -212,6 +212,11 @@ ICON_SVG = {
     "listen": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
     "share": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
     "print": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>',
+    "bookmark": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+    "dice": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
+    "focus": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="3"/></svg>',
+    "grid": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    "list": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg>',
     "link": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
 }
 
@@ -231,18 +236,18 @@ SKY = _sky()
 
 
 def cat_style(c):
-    return f'--c:{CAT_HEX.get(c, "#a855f7")}'
+    return f'--c:{CAT_HEX.get(c, "#8b6bff")}'
 
 
 # ---------------------------------------------------------------- page shell
-def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website", extra_head=""):
+def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website", extra_head="", page="page"):
     full = title if title == NAME else (f"{title} | {NAME}" if len(title) <= 48 else title)  # keep titles near 60 chars for search results
     desc = desc or TAGLINE
     if len(desc) > 160:
         desc = desc[:157].rsplit(" ", 1)[0].rstrip(",;:") + "…"
     img = image or "/assets/og.jpg"
     img_abs = img if img.startswith("http") else URL + img
-    navs = [("/", "Home"), ("/blog/", "Blog"), ("/about/", "About"), ("/contact/", "Contact")]
+    navs = [("/", "Home"), ("/blog/", "Blog"), ("/shop/", "Shop"), ("/about/", "About"), ("/contact/", "Contact")]
     nav_html = "".join(f'<a href="{h}" class="{"on" if nav == t else ""}"'
                        f'{" aria-current=\"page\"" if nav == t else ""}>{t}</a>' for h, t in navs)
     year = dt.date.today().year
@@ -271,24 +276,26 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 <meta name="twitter:title" content="{esc(full)}">
 <meta name="twitter:description" content="{esc(desc or TAGLINE)}">
 <meta name="twitter:image" content="{esc(img_abs)}">
-<meta name="theme-color" content="#0b0716">
+<meta name="theme-color" content="#07081a">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/icon-192.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/spacegrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/unbounded-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css?v={ASSET_V}">
 {f'<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if GOATCOUNTER else ""}
 {extra_head}</head>
-<body>
+<body data-page="{page}">
 {SKY}
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
-  <a class="brand" href="/" aria-label="BruziVerse home"><img src="/assets/logo.jpg" alt="" width="38" height="38"><span>BRUZIVERSE</span></a>
+  <a class="brand" href="/" aria-label="BruziVerse home"><img class="logo-d" src="/assets/logo-horizontal.svg" alt="BruziVerse" width="150" height="34"><img class="logo-l" src="/assets/logo-horizontal-light.svg" alt="BruziVerse" width="150" height="34"></a>
   <nav class="nav" aria-label="Main">{nav_html}</nav>
   <div class="head-tools">
     <button class="icon-btn search-btn" type="button" aria-label="Search posts">{ICON_SVG["search"]}<span>Search</span><kbd>Ctrl K</kbd></button>
+    <button class="icon-btn random-btn" type="button" aria-label="Surprise me: open a random post" title="Surprise me (R)">{ICON_SVG["dice"]}</button>
+    <button class="icon-btn saved-btn" type="button" aria-label="Saved posts and reading history" title="Saved posts (B)">{ICON_SVG["bookmark"]}<span class="badge" hidden>0</span></button>
     <button class="icon-btn theme-btn" type="button" aria-label="Switch theme">{ICON_SVG["moon"]}{ICON_SVG["sun"]}</button>
     <button class="icon-btn menu-btn" type="button" aria-label="Menu" aria-expanded="false">{ICON_SVG["menu"]}</button>
   </div>
@@ -297,10 +304,10 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 {body}
 </main>
 <footer class="site-foot"><div class="wrap">
-  <div class="about-f"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="" width="38" height="38"><span>BRUZIVERSE</span></a>
-    <p>{TAGLINE}. Practical guides on AI &amp; tech, business, food, fitness, style, life, social media and travel, by Mohamed Fahim (Bruzi).</p></div>
+  <div class="about-f"><a class="brand" href="/" aria-label="BruziVerse home"><img class="logo-d" src="/assets/logo-horizontal.svg" alt="BruziVerse" width="150" height="34"><img class="logo-l" src="/assets/logo-horizontal-light.svg" alt="BruziVerse" width="150" height="34"></a>
+    <p>{TAGLINE}. I'm Bruzi (Mohamed Fahim), and I write simple, practical guides from Chennai on AI, money, food, fitness, style, life and travel.</p></div>
   <div><h2>Topics</h2>{"".join(f'<a href="/category/{cat_slug(c)}/">{ICONS.get(c, "")} {esc(c)}</a>' for c in FOOT_CATS)}</div>
-  <div><h2>Explore</h2><a href="/blog/">All posts</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a></div>
+  <div><h2>Explore</h2><a href="/blog/">All posts</a><a href="/shop/">Shop</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a><button type="button" class="link-btn install-btn" hidden>Install the app</button><button type="button" class="link-btn keys-btn">Keyboard shortcuts</button></div>
   <div><h2>Follow</h2><a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a><a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a><a href="{X}" target="_blank" rel="noopener">X</a><a href="mailto:{EMAIL}">Email</a></div>
   <div class="copy"><span>© {year} BruziVerse · Mohamed Fahim</span><a href="/privacy/">Privacy</a><a href="/sitemap.xml">Sitemap</a><span>Made in Chennai</span></div>
 </div></footer>
@@ -321,10 +328,10 @@ HERO_SRCSET = ", ".join(f"/assets/hero-{w}.webp {w}w" for w in HERO_W)
 HERO_SIZES = "(max-width: 1600px) 100vw, 1600px"
 
 
-# The only inline script (runs in <head> before the page paints): saved theme, hiding images that fail to load
+# The only inline script (runs in <head> before the page paints): saved theme (dark unless the reader picked light, user 20-12), hiding images that fail to load
 # (data-fb, instead of inline onerror handlers) and refusing to be framed by other sites (clickjacking).
-HEAD_JS = ("try{var q=new URLSearchParams(location.search).get('theme'),t=(q==='light'||q==='dark')?q:"
-           "localStorage.getItem('bv-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}"
+HEAD_JS = ("try{var t=localStorage.getItem('bv-theme');document.documentElement.dataset.theme=(t==='light'?'light':'dark')}"
+           "catch(e){document.documentElement.dataset.theme='dark'}"
            "document.addEventListener('error',function(e){var i=e.target;if(i.tagName==='IMG'&&i.dataset.fb){"
            "if(i.dataset.fb==='card')i.parentNode.classList.add('noimg');i.remove()}},true);"
            "if(top!==self){try{top.location=self.location}catch(e){}}")
@@ -412,14 +419,26 @@ def thumb_html(p, eager=False):
     return ""
 
 
+def card_img(p):
+    """the smallest picture for a post (cards, search results, saved list)"""
+    if p.get("anim"):
+        return p.get("anim_small") or p["anim"]
+    v = p.get("thumb_v")
+    if v:
+        return v["srcset"].split(" ")[0]
+    return p["thumb"] or ""
+
+
 def card(p):
     t = thumb_html(p)
     thumb = f'<div class="thumb">{t}</div>' if t else f'<div class="thumb noimg">{ICONS.get(p["cat"], "✨")}</div>'
-    return (f'<a class="card" href="/blog/{p["slug"]}/" style="{cat_style(p["cat"])}" data-cat="{esc(p["cat"])}" '
+    return (f'<article class="card" style="{cat_style(p["cat"])}" data-cat="{esc(p["cat"])}" data-slug="{esc(p["slug"])}" data-m="{p["mins"]}" '
             f'data-t="{esc(p["title"].lower())}" data-q="{esc((p["title"] + " " + p["excerpt"] + " " + " ".join(p["tags"])).lower())}">'
+            f'<a class="card-a" href="/blog/{p["slug"]}/">'
             f'{thumb}<div class="body"><span><span class="chip">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</span></span>'
             f'<h3>{esc(p["title"])}</h3><p>{esc(p["excerpt"])}</p>'
-            f'<span class="meta">{p["date_h"]} · {p["mins"]} min read</span></div></a>')
+            f'<span class="meta">{p["date_h"]} · {p["mins"]} min read</span></div></a>'
+            f'<button type="button" class="save" aria-pressed="false" aria-label="Save for later: {esc(p["title"])}">{ICON_SVG["bookmark"]}</button></article>')
 
 
 def social_block():
@@ -527,15 +546,18 @@ def assets():
     write("assets/style.css", css)
     write("assets/site.js", js)
     write("sw.js", SERVICE_WORKER)
-    fonts = os.path.join(HERE, "theme", "fonts")      # self-hosted Inter + Space Grotesk (see theme/style.css)
+    fonts = os.path.join(HERE, "theme", "fonts")      # self-hosted Inter + Unbounded (see theme/style.css)
     os.makedirs(os.path.join(a, "fonts"), exist_ok=True)
     for f in os.listdir(fonts):
         shutil.copyfile(os.path.join(fonts, f), os.path.join(a, "fonts", f))
     # branding images are made once and cached in cache/brand-<hash>/; the hash covers the source files and the
     # settings below, so a new banner/logo (or new settings) re-makes them and the old folder is removed
-    src_pic, src_ban = os.path.join(BRANDING, "profile_picture.jpg"), os.path.join(BRANDING, "banner.jpg")
-    h = hashlib.sha1(f"brand-v6|{HERO_W}".encode())
-    for p in (src_pic, src_ban):
+    src_pic, src_ban = os.path.join(BRANDING, "profile_picture.png"), os.path.join(BRANDING, "banner.jpg")
+    src_icon = os.path.join(BRANDING, "app-icon-1024.png")
+    for f in ("logo-horizontal.svg", "logo-horizontal-light.svg"):   # header + footer logo (dark and light theme)
+        shutil.copyfile(os.path.join(BRANDING, f), os.path.join(a, f))
+    h = hashlib.sha1(f"brand-v7|{HERO_W}".encode())
+    for p in (src_pic, src_ban, src_icon):
         with open(p, "rb") as f:
             h.update(f.read())
     bdir = os.path.join(HERE, "cache", "brand-" + h.hexdigest()[:10])
@@ -546,12 +568,13 @@ def assets():
         os.makedirs(bdir)
         pic = Image.open(src_pic).convert("RGB")
         pic.resize((192, 192), Image.LANCZOS).save(os.path.join(bdir, "logo.jpg"), quality=90, optimize=True)  # 38-68 px on screen
-        pic.resize((96, 96), Image.LANCZOS).save(os.path.join(bdir, "favicon.png"), optimize=True)
-        for s in (192, 512):   # 256-colour PNG (still PNG for iPhones): 26 KB / 128 KB instead of 71 KB / 424 KB
+        icon = Image.open(src_icon).convert("RGBA")   # brand kit app icon (rounded corners, transparent outside)
+        icon.resize((96, 96), Image.LANCZOS).save(os.path.join(bdir, "favicon.png"), optimize=True)
+        for s in (192, 512):   # 256-colour PNG (still PNG for iPhones); profile picture is square, so no see-through corners
             pic.resize((s, s), Image.LANCZOS).quantize(colors=256, method=Image.Quantize.MEDIANCUT,
                                                        dither=Image.Dither.FLOYDSTEINBERG).save(
                 os.path.join(bdir, f"icon-{s}.png"), optimize=True)
-        ban = remove_banner_handles(Image.open(src_ban).convert("RGB"))
+        ban = Image.open(src_ban).convert("RGB")   # brand kit banner has no handle text, so nothing to remove
         ban.resize((1600, 900), Image.LANCZOS).save(os.path.join(bdir, "hero.jpg"), quality=82, optimize=True, progressive=True)
         # HD banner (user 29-11 "image is not clear, make it HD"): sharp WebP sizes so phones (about 1200 px wide
         # at 3x) and big screens each get a crisp copy
@@ -635,20 +658,20 @@ def remove_banner_handles(ban):
 
 
 def galaxy_background():
-    """full-page galaxy background (dark theme), drawn once and cached: nebula clouds in the banner colours
-    (purple, magenta, orange), a milky-way band and a star field. Fixed seed, so every build makes the same file."""
+    """full-page galaxy background (dark theme), drawn once and cached: nebula clouds in the brand kit colours
+    (cyan, violet, magenta), a milky-way band and a star field. Fixed seed, so every build makes the same file."""
     import random
     from PIL import ImageDraw, ImageFilter, ImageChops
-    cache = os.path.join(HERE, "cache", "galaxy-v2.png")
+    cache = os.path.join(HERE, "cache", "galaxy-v3.png")
     if not os.path.exists(cache):
         rnd = random.Random(7)
         W, H = 1800, 1100
-        img = Image.new("RGB", (W, H), (8, 5, 18))
+        img = Image.new("RGB", (W, H), (7, 8, 26))
         # nebula clouds: big soft clouds, then smaller brighter knots for texture
-        for col, n, (lo, hi), alpha, blur in (((110, 40, 190), 8, (300, 560), 60, 150), ((200, 45, 140), 6, (260, 460), 55, 140),
-                                              ((230, 120, 40), 3, (200, 340), 38, 130), ((60, 55, 170), 6, (300, 520), 50, 150),
-                                              ((170, 70, 230), 26, (60, 180), 70, 45), ((235, 80, 170), 18, (50, 150), 60, 40),
-                                              ((250, 160, 70), 8, (40, 110), 45, 35)):
+        for col, n, (lo, hi), alpha, blur in (((80, 55, 200), 8, (300, 560), 60, 150), ((200, 50, 130), 6, (260, 460), 55, 140),
+                                              ((40, 170, 200), 3, (200, 340), 38, 130), ((43, 29, 107), 6, (300, 520), 60, 150),
+                                              ((125, 95, 245), 26, (60, 180), 70, 45), ((230, 80, 160), 18, (50, 150), 60, 40),
+                                              ((60, 200, 225), 8, (40, 110), 45, 35)):
             layer = Image.new("RGB", (W, H), (0, 0, 0))
             d = ImageDraw.Draw(layer)
             for _ in range(n):
@@ -803,41 +826,85 @@ def build():
     # ------------------------------------------------ home
     # user 29-11: HD banner on top, topic buttons, then only the newest 8 posts
     latest = posts[:8]
-    catbar = "".join(f'<a href="/category/{cat_slug(c)}/" style="{cat_style(c)}"><span class="e">{ICONS.get(c, "")}</span>'
-                     f'{esc(c)} <small>{len(cats[c])}</small></a>' for c in order)
+    # redesign v3 (20-12-2026, user: "redesign with every plugin available, make it more interactive")
+    rot_words = "|".join(order)
+    hours = round(sum(p["mins"] for p in posts) / 60)
+    stats = "".join(f'<div class="stat"><b data-count="{n}">{n}{suf}</b><span>{lbl}</span></div>' for n, suf, lbl in (
+        (len(posts), "", "guides so far"), (len(order), "", "topics I write about"), (hours, "", "hours of reading"), (2017, "", "writing since")))
+    slides = "".join(
+        f'<article class="slide" style="{cat_style(p["cat"])}" data-slug="{esc(p["slug"])}"><a href="/blog/{p["slug"]}/">'
+        f'<div class="s-img">{thumb_html(p) or ICONS.get(p["cat"], "✨")}</div>'
+        f'<div class="s-txt"><span class="chip">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</span><h3>{esc(p["title"])}</h3>'
+        f'<p>{esc(p["excerpt"])}</p><span class="meta">{p["date_h"]} · {p["mins"]} min read</span></div></a></article>'
+        for p in latest)
+    tabs = "".join(f'<button type="button" role="tab" id="tab-{cat_slug(c)}" aria-controls="tp-{cat_slug(c)}" '
+                   f'aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}" style="{cat_style(c)}">'
+                   f'<span class="e">{ICONS.get(c, "")}</span>{esc(c)} <small>{len(cats[c])}</small></button>'
+                   for i, c in enumerate(order))
+    panels = "".join(f'<div class="tpanel" role="tabpanel" id="tp-{cat_slug(c)}" aria-labelledby="tab-{cat_slug(c)}" style="{cat_style(c)}"{"" if i == 0 else " hidden"}>'
+                     f'<p class="blurb">{esc(CAT_BLURB.get(c, ""))}</p><div class="grid four">{"".join(card(q) for q in cats[c][:4])}</div>'
+                     f'<a class="more" href="/category/{cat_slug(c)}/">All {len(cats[c])} {esc(c)} posts →</a></div>'
+                     for i, c in enumerate(order))
     vid_html = ("<div class=\"vids\">" + "".join(
-        f'<a class="vid" href="https://www.youtube.com/watch?v={v["id"]}" target="_blank" rel="noopener"><div class="t">'
+        f'<a class="vid" href="https://www.youtube.com/watch?v={v["id"]}" data-yt="{esc(v["id"])}" target="_blank" rel="noopener"><div class="t">'
         f'<img src="https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"></div>'
         f'<h3>{esc(v["title"])}</h3></a>' for v in vids) + "</div>") if vids else ""
-    watch = f"""<section class="section"><div class="wrap"><div class="watch">
-  <div class="top"><div><div class="eyebrow">New videos every day</div><h2>Watch BruziVerse</h2>
-  <p>Daily AI tips, food, fitness and fun Shorts on YouTube, plus Reels on Instagram and Facebook.</p></div>
+    watch = f"""<section class="section reveal"><div class="wrap"><div class="watch">
+  <div class="top"><div><h2>Watch me on YouTube</h2>
+  <p>Quick AI tips, food, fitness and fun Shorts, new every day. Tap one to play it right here.</p></div>
   <a class="btn yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe on YouTube</a></div>
   {vid_html}
   {social_block()}
 </div></div></section>"""
-    follow = f"""<section class="section tight"><div class="wrap">
-  <div class="panel"><div class="eyebrow">Never miss a post</div><h2>Follow along</h2>
-    <p>Ten new guides go live every morning. Follow on your favourite app or add the RSS feed to your reader.</p>
+    follow = f"""<section class="section tight reveal"><div class="wrap">
+  <div class="panel follow"><div><h2>Let's stay in touch</h2>
+    <p>I post new guides every morning and Shorts every day. Follow me wherever you hang out, or add BruziVerse to your phone like an app.</p></div>
     <div class="follow-list"><a class="btn small yt" href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>
     <a class="btn small" href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>
     <a class="btn small" href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a>
     <a class="btn small" href="{X}" target="_blank" rel="noopener">X</a>
-    <a class="btn small" href="/feed.xml">RSS</a></div></div>
+    <a class="btn small" href="/feed.xml">RSS</a>
+    <button type="button" class="btn small primary install-btn" hidden>⬇ Install the app</button></div></div>
 </div></section>"""
+    shop = json.load(open(os.path.join(CONTENT, "shop.json"), encoding="utf-8"))
+    dig = (shop.get("digital") or [None])[0]
+    shop_band = f"""<section class="section tight reveal"><div class="wrap"><a class="shop-band" href="/shop/">
+  <img src="/shop/{esc(dig["shots"][0])}" alt="The {esc(dig["name"])} app window" loading="lazy" width="700" height="441">
+  <div><span class="chip">💾 Something I made</span><h2>{esc(dig["name"])}</h2><p>{esc(dig["tagline"])} {esc(dig["desc"])}</p>
+  <span class="price"><b>₹{dig["price"]}</b>{f' <s>₹{dig["was"]}</s>' if dig.get("was") else ""} <small>{esc(dig["billing"])}</small></span>
+  <span class="btn primary small">See the app →</span></div></a></div></section>""" if dig else ""
     home = f"""<section class="hero2">
   <div class="banner"><picture><source type="image/webp" sizes="{HERO_SIZES}" srcset="{HERO_SRCSET}">
     <img src="/assets/hero.jpg" alt="BruziVerse: Life Outside the Wall, by Mohamed Fahim (Bruzi). AI and tech, food, fitness, lifestyle and ASMR." width="1600" height="900" fetchpriority="high"></picture></div>
-  <div class="wrap bar-wrap"><div class="hero-bar"><div><h1>Welcome to <span class="grad-text">BruziVerse</span></h1>
-    <p>Practical guides on AI, business, food, fitness, style, life and travel, written for India. New posts every morning.</p></div>
-    <div class="btns"><a class="btn primary" href="/blog/">Start reading</a><a class="btn yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe</a></div></div>
+  <div class="wrap bar-wrap"><div class="hero-bar"><div><h1>Vanakkam, I'm <span class="grad-text">Bruzi</span> 👋</h1>
+    <p>I write simple, practical guides on <span class="rotator" data-words="{esc(rot_words)}">{esc(order[0])}</span> for life in India. New ones every morning, from Chennai.</p></div>
+    <div class="btns"><a class="btn primary" href="/blog/">Start reading</a>
+    <button class="btn random-btn" type="button">{ICON_SVG["dice"]} Surprise me</button>
+    <a class="btn yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe</a></div></div>
+    <div class="stats">{stats}</div>
 </div></section>
-<section class="section tight"><div class="wrap"><nav class="catbar" aria-label="Topics">{catbar}</nav></div></section>
+<section class="section tight reveal"><div class="wrap"><div class="hello">
+  <img src="/assets/logo.jpg" alt="Bruzi" width="96" height="96" loading="lazy">
+  <div><h2>Hi, glad you're here</h2>
+  <p>BruziVerse started as a small blog I wrote in Chennai back in 2017. Today it's where I share what I learn about AI, money, food, fitness and life, in plain words, the way I'd explain it to a friend.</p>
+  <p>Got a question, or a topic you want me to cover? <a href="https://ig.me/m/bruziverse" target="_blank" rel="noopener">Message me on Instagram</a>.</p>
+  <p class="sign">Bruzi</p></div></div></div></section>
+<section class="section tight" id="resume" hidden><div class="wrap">
+  <div class="section-head"><div><h2>Pick up where you left off</h2><p>Saved on this device only.</p></div><button class="more link-btn saved-btn" type="button">Saved and history →</button></div>
+  <div class="resume-row"></div>
+</div></section>
 <section class="section tight"><div class="wrap">
-  <div class="section-head"><div><h2>Latest posts</h2><p>The newest {len(latest)} of {len(posts)} BruziVerse posts.</p></div><a class="more" href="/blog/">All {len(posts)} →</a></div>
-  <div class="grid four">{"".join(card(p) for p in latest)}</div>
-  <div class="load-more"><a class="btn primary" href="/blog/">View all {len(posts)} posts →</a></div>
+  <div class="section-head"><div><h2>New this morning</h2><p>My latest {len(latest)} guides. Swipe, or use the arrows.</p></div>
+    <div class="rail-nav"><button class="icon-btn prev" type="button" aria-label="Previous post">←</button><button class="icon-btn next" type="button" aria-label="Next post">→</button></div></div>
+  <div class="rail" tabindex="0" aria-label="Newest posts" aria-roledescription="carousel">{slides}</div>
+  <div class="dots" aria-hidden="true"></div>
 </div></section>
+<section class="section tight reveal"><div class="wrap">
+  <div class="section-head"><div><h2>What are you into today?</h2><p>Pick a topic and I'll show you my newest guides on it.</p></div><a class="more" href="/blog/">All {len(posts)} posts →</a></div>
+  <div class="tabs" role="tablist" aria-label="Topics">{tabs}</div>
+  {panels}
+</div></section>
+{shop_band}
 {watch}
 {follow}"""
     site_ld = json.dumps([
@@ -847,7 +914,7 @@ def build():
         {"@context": "https://schema.org", "@type": "Person", "name": "Mohamed Fahim", "alternateName": "Bruzi", "url": URL + "/about/",
          "image": URL + "/assets/icon-512.png", "sameAs": [YOUTUBE, INSTAGRAM, FACEBOOK, X]}], ensure_ascii=False)
     write("index.html", shell(NAME, home, desc=f"{TAGLINE}. Practical guides on AI & tech, business, food, fitness, style, life, social media and travel by Mohamed Fahim (Bruzi).",
-                              nav="Home", extra_head=(
+                              nav="Home", page="home", extra_head=(
         f'<link rel="preload" as="image" type="image/webp" fetchpriority="high" imagesizes="{HERO_SIZES}" '
         f'imagesrcset="{HERO_SRCSET}">\n'
         f'<script type="application/ld+json">{site_ld}</script>\n')))
@@ -856,20 +923,22 @@ def build():
     filt = "".join(f'<button type="button" aria-pressed="false" data-c="{esc(c)}">{ICONS.get(c, "")} {esc(c)} <small>{len(cats[c])}</small></button>'
                    for c in order)
     blog = f"""<section class="list-head"><div class="wrap">
-  <div class="eyebrow">The blog</div><h1>Every BruziVerse guide</h1>
-  <p>{len(posts)} posts on AI &amp; tech, business, food, fitness, style, life, social media and travel. New ones every morning.</p>
+  <div class="eyebrow">The blog</div><h1>Everything I've written</h1>
+  <p>{len(posts)} guides on AI, business, food, fitness, style, life, social media and travel, from my first posts in 2017 to this morning's.</p>
 </div></section>
 <section class="section tight"><div class="wrap">
   <div class="toolbar"><label class="sr-only" for="q">Search posts</label><input id="q" class="search" type="search" placeholder="Search posts…">
     <div style="display:flex;gap:10px;align-items:center"><span class="count-note" id="count"></span>
-    <label class="sr-only" for="sort">Sort posts</label><select id="sort" class="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option></select></div></div>
+    <label class="sr-only" for="sort">Sort posts</label><select id="sort" class="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option><option value="short">Quick reads first</option></select>
+    <div class="view-sw" role="group" aria-label="Layout"><button type="button" class="icon-btn" data-view="grid" aria-pressed="true" aria-label="Grid view">{ICON_SVG["grid"]}</button><button type="button" class="icon-btn" data-view="list" aria-pressed="false" aria-label="List view">{ICON_SVG["list"]}</button></div></div></div>
   <div class="filters" role="group" aria-label="Filter by topic"><button type="button" class="on" aria-pressed="true" data-c="">All <small>{len(posts)}</small></button>{filt}</div>
+  <div class="filters mine" role="group" aria-label="Your posts"><button type="button" class="tog" id="only-saved" aria-pressed="false">{ICON_SVG["bookmark"]} Saved only</button><button type="button" class="tog" id="hide-read" aria-pressed="false">✓ Hide posts I've read</button></div>
   <div class="grid" id="posts">{"".join(card(p) for p in posts)}</div>
   <p id="none" hidden style="color:var(--muted)">No posts match that search. Try a shorter word.</p>
   <div class="load-more"><button class="btn" type="button" id="more">Load more posts</button></div>
 </div></section>"""
     write("blog/index.html", shell("Blog", blog, desc=f"All {len(posts)} BruziVerse blog posts: practical guides on AI, business, food, fitness, style, life, social media and travel.",
-                                   path="/blog/", nav="Blog"))
+                                   path="/blog/", nav="Blog", page="blog"))
 
     # ------------------------------------------------ category pages
     for c, items in cats.items():
@@ -888,7 +957,7 @@ def build():
   <h2 style="margin:56px 0 14px;font-size:22px">More topics</h2><div class="follow-list">{others}</div>
 </div></section>"""
         write(f"category/{cat_slug(c)}/index.html", shell(c, cpage, desc=f"BruziVerse {c} guides: {CAT_BLURB.get(c, '')}",
-                                                          path=f"/category/{cat_slug(c)}/", nav="Blog",
+                                                          path=f"/category/{cat_slug(c)}/", nav="Blog", page="category",
                                                           extra_head=f'<script type="application/ld+json">{bc}</script>\n'))
 
     # ------------------------------------------------ privacy
@@ -911,9 +980,36 @@ def build():
   <h2>Contact</h2><p>Questions? Email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 </div></div></section>""", desc="BruziVerse privacy policy: no cookies or ads, privacy-friendly visitor counts, how comments and saved theme settings work.", path="/privacy/"))
 
+    # ------------------------------------------------ BruziVerse Uploader for Android: its privacy policy (linked from the app and Google Play)
+    write("uploader/privacy/index.html", shell("BruziVerse Uploader privacy policy", f"""<section class="section"><div class="wrap page-box"><div class="prose">
+  <h1>BruziVerse Uploader for Android: privacy policy</h1><p>Last updated: 23 December 2026</p>
+  <p>BruziVerse Uploader (“the app”) is made by BruziVerse (Mohamed Fahim), Chennai, India. Contact: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+  <h2>What the app keeps</h2><p>The app has no server of its own and no account with us. Everything it keeps stays on your phone, in the app's own storage:</p>
+  <ul><li>your settings (folders, days and times, where Shorts go, language and look)</li>
+  <li>the plan of which video goes out when, and what has been uploaded</li>
+  <li>the name of your YouTube channel, to show it in the app</li>
+  <li>your Google Gemini key, if you add one</li>
+  <li>whether you unlocked Pro, and the times of this week's uploads (for the free plan's limit of 10 a week)</li>
+  <li>small pictures of your videos for the lists</li></ul>
+  <p>The app does not back this up to any cloud. Uninstalling the app deletes all of it.</p>
+  <h2>What leaves your phone, and where it goes</h2>
+  <ul><li><b>YouTube (Google).</b> When the app uploads, it sends the video you chose, its title, description, tags and thumbnail to your own YouTube channel through the YouTube Data API, after you sign in with Google. The Reach page reads the view, like and comment counts of your channel's videos from YouTube. The app uses YouTube API Services: see the <a href="https://www.youtube.com/t/terms" rel="noopener">YouTube Terms of Service</a> and <a href="https://policies.google.com/privacy" rel="noopener">Google's Privacy Policy</a>. The app never sees your Google password; Google's own sign-in screen handles it.</li>
+  <li><b>Google Gemini (only if you add your own key).</b> When you press “Write with AI”, the video's working title and the notes you typed go to Google's Gemini service to write a title and description.</li>
+  <li><b>Instagram, Facebook, TikTok.</b> The app never posts there for you. When you tap “Post now”, Android's share sheet hands the video to that app on your phone, and you post it yourself.</li>
+  <li><b>Google Play (only if you buy Pro).</b> The purchase happens on Google Play's own payment screen, under Google's terms. The app asks Google Play only whether this Google account owns the Pro unlock, and keeps that yes or no on the phone. It never sees your card or payment details.</li>
+  <li><b>Your Windows PC (only if you use “Connect to my PC”).</b> The app opens your own BruziVerse Uploader for Windows on your home Wi-Fi.</li></ul>
+  <p>We (BruziVerse) receive none of this data. The app has no ads, no analytics and no tracking.</p>
+  <h2>Your control</h2>
+  <ul><li>Remove the app's access to your YouTube account at any time: in the app, Settings &gt; YouTube account &gt; Sign out, or in your Google Account at <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>.</li>
+  <li>Delete everything the app keeps by uninstalling it, or in Android Settings &gt; Apps &gt; BruziVerse Uploader &gt; Storage &gt; Clear storage.</li>
+  <li>Videos already uploaded are in your YouTube channel; delete or change them in YouTube Studio.</li></ul>
+  <h2>Children</h2><p>The app is for creators aged 18 and over and is not made for children.</p>
+  <h2>Changes</h2><p>If this policy changes, the new version will be on this page with a new date.</p>
+</div></div></section>""", desc="Privacy policy of the BruziVerse Uploader Android app: what stays on your phone, what goes to YouTube and Google, and how to remove access.", path="/uploader/privacy/"))
+
     write("site.webmanifest", json.dumps({"name": "BruziVerse", "short_name": "BruziVerse", "start_url": "/",
-                                          "description": TAGLINE, "display": "standalone", "background_color": "#0b0716",
-                                          "theme_color": "#0b0716",
+                                          "description": TAGLINE, "display": "standalone", "background_color": "#07081a",
+                                          "theme_color": "#07081a",
                                           "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
                                                     {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
 
@@ -953,12 +1049,14 @@ def build():
   <a href="https://t.me/share/url?url={purl}&amp;text={ptxt}" target="_blank" rel="noopener" style="--b:#17739e">Telegram</a>
   <button type="button" class="copy copy-link">{ICON_SVG["link"]} Copy link</button></div>"""
         tools = f"""<div class="tools" role="toolbar" aria-label="Reading tools">
+  <button type="button" class="tool save-post" aria-pressed="false">{ICON_SVG["bookmark"]}<span class="lbl">Save</span></button>
   <button type="button" class="tool listen" aria-pressed="false">{ICON_SVG["listen"]}<span class="lbl">Listen</span></button>
   <button type="button" class="tool" data-size="-1" aria-label="Smaller text">A−</button><button type="button" class="tool" data-size="1" aria-label="Larger text">A+</button>
   <span class="sep"></span>
   <button type="button" class="tool native-share">{ICON_SVG["share"]}<span class="lbl">Share</span></button>
   <button type="button" class="tool copy-link">{ICON_SVG["link"]}<span class="lbl">Copy link</span></button>
-  <button type="button" class="tool print-btn">{ICON_SVG["print"]}<span class="lbl">Print</span></button></div>"""
+  <button type="button" class="tool print-btn">{ICON_SVG["print"]}<span class="lbl">Print</span></button>
+  <button type="button" class="tool focus-btn" aria-pressed="false" title="Focus mode (F)">{ICON_SVG["focus"]}<span class="lbl">Focus</span></button></div>"""
         crumbs = (f'<nav class="crumbs post-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog/">Blog</a> › '
                   f'<a href="/category/{cat_slug(p["cat"])}/">{esc(p["cat"])}</a></nav>')
         img_abs = URL + (p["thumb"] if p["thumb"] and p["thumb"].startswith("/") else "/assets/og.jpg")
@@ -978,9 +1076,10 @@ def build():
                 {"@type": "Question", "name": str(q), "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs if a]})
         ld_s = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
         side = f"""<aside class="post-side">{toc}
-  <div class="side-card"><h4>📺 Watch BruziVerse</h4><p>Daily Shorts on AI, food, fitness and life.</p><a class="btn small yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a></div></aside>"""
+  <div class="side-card"><h4>📺 Watch me on YouTube</h4><p>A new Short every day on AI, food, fitness and life.</p><a class="btn small yt" href="{YOUTUBE}?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a></div></aside>"""
         body = f"""<div class="progress" id="progress"></div>
-<article class="wrap">
+<article class="wrap post" data-slug="{esc(p["slug"])}" data-t="{esc(p["title"])}" data-c="{esc(p["cat"])}" data-i="{esc(card_img(p))}" data-m="{p["mins"]}">
+  <div class="left-pill" aria-hidden="true"></div>
   {crumbs}
   <header class="post-head"><span class="chip" style="{cat_style(p["cat"])}">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</span><h1>{esc(p["title"])}</h1>
   <p class="dek">{esc(p["excerpt"])}</p>
@@ -992,9 +1091,10 @@ def build():
   {f'<div class="toc-inline">{toc}</div>' if toc else ""}
   <div class="prose">{p_body}</div>
   {tags}
+  <div class="helpful" data-slug="{esc(p["slug"])}"><span>Did this help you?</span><button type="button" class="btn small" data-v="yes">👍 Yes</button><button type="button" class="btn small" data-v="no">👎 Not really</button><span class="thanks" hidden>Thank you! It tells me what to write more of.</span></div>
   {share}
-  <div class="author"><img src="/assets/logo.jpg" alt="" width="68" height="68"><div><strong>Mohamed Fahim (Bruzi)</strong>
-  <p>Creator of BruziVerse. New videos every day on <a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a>, plus Reels on <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>. <a href="/about/">More about me</a>.</p></div></div>
+  <div class="author"><img src="/assets/logo.jpg" alt="" width="68" height="68"><div><strong>Written by Bruzi (Mohamed Fahim)</strong>
+  <p>Hi, I'm the person behind BruziVerse. I write these guides from Chennai and post Shorts every day on <a href="{YOUTUBE}" target="_blank" rel="noopener">YouTube</a> and Reels on <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>. If this helped, say hi there. <a href="/about/">More about me</a>.</p></div></div>
   {pager}
   {f'''<section class="comments"><h2>Comments</h2><p>Questions or your own tips? Comment below (sign in with GitHub), or message me on
   <a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>.</p>
@@ -1006,14 +1106,15 @@ def build():
 {f'<section class="section related"><div class="wrap"><div class="section-head"><div><h2>Keep reading</h2><p>More guides like this one.</p></div><a class="more" href="/category/{cat_slug(p["cat"])}/">More {esc(p["cat"])} →</a></div><div class="grid">{"".join(card(q) for q in rel)}</div></div></section>' if rel else ""}"""
         write(f"blog/{p['slug']}/index.html", shell(p["title"], body, desc=p["excerpt"], path=f"/blog/{p['slug']}/",
                                                     image=p["thumb"] if p["thumb"] and p["thumb"].startswith("/images/") else None,
-                                                    nav="Blog", kind="article",
+                                                    nav="Blog", kind="article", page="post",
                                                     extra_head=(f'<meta property="article:published_time" content="{p["date"].isoformat()}">\n'
                                                                 f'<meta property="article:section" content="{esc(p["cat"])}">\n'
                                                                 f'<script type="application/ld+json">{ld_s}</script>\n')))
 
     # ------------------------------------------------ search index
-    write("search.json", json.dumps([{"t": p["title"], "u": f"/blog/{p['slug']}/", "c": p["cat"], "col": CAT_HEX.get(p["cat"], "#a855f7"),
-                                      "e": p["excerpt"], "k": " ".join(p["tags"])} for p in posts], ensure_ascii=False, separators=(",", ":")))
+    write("search.json", json.dumps([{"t": p["title"], "u": f"/blog/{p['slug']}/", "s": p["slug"], "c": p["cat"], "col": CAT_HEX.get(p["cat"], "#a855f7"),
+                                      "e": p["excerpt"], "k": " ".join(p["tags"]), "i": card_img(p), "d": p["date_h"], "m": p["mins"],
+                                      "ic": ICONS.get(p["cat"], "✨")} for p in posts], ensure_ascii=False, separators=(",", ":")))
 
     # ------------------------------------------------ about / contact / 404
     about = f"""<section class="section"><div class="wrap page-box">
@@ -1057,19 +1158,68 @@ def build():
   <h1 style="font-size:72px;margin:0" class="grad-text">404</h1><p style="color:var(--muted);font-size:18px">This page drifted outside the wall.</p>
   <p><a class="btn primary" href="/">Back home</a> <a class="btn" href="/blog/">Browse the blog</a> <button class="btn search-btn" type="button">Search</button></p></div></section>""", path="/404.html"))
 
+    # ------------------------------------------------ shop (user 20-12: "add shop and digital product BruziVerse Uploader";
+    # "dont mention merch now": merch in shop.json stays, merch_html is kept for later but not shown)
+    shop = json.load(open(os.path.join(CONTENT, "shop.json"), encoding="utf-8"))
+    os.makedirs(os.path.join(SITE, "shop"), exist_ok=True)
+    for f in os.listdir(os.path.join(CONTENT, "shop")):
+        shutil.copyfile(os.path.join(CONTENT, "shop", f), os.path.join(SITE, "shop", f))
+    def digital_html(d):
+        shots = "".join(f'<button type="button" class="shot" aria-label="View screenshot {i + 1} full size"><img src="/shop/{esc(x)}" alt="{esc(d["name"])} screenshot {i + 1}" loading="{"eager" if i == 0 else "lazy"}" width="1400" height="881"></button>'
+                        for i, x in enumerate(d["shots"]))
+        live = d.get("status") == "live" and d.get("url")
+        buy = (f'<a class="btn primary" href="{esc(d["url"])}" target="_blank" rel="noopener">{esc(d.get("button") or "Buy")} · ₹{d["price"]}</a>' if live
+               else f'<a class="btn" href="mailto:{EMAIL}?subject={urllib.parse.quote("Notify me: " + d["name"])}">Notify me</a>')
+        return f"""<article class="dprod" data-k="digital" id="{esc(d["id"])}">
+  <div class="dp-shots"><div class="shotrail">{shots}</div><p class="hint-s">Tap a screenshot to see it bigger.</p></div>
+  <div class="dp-info"><div class="dp-name"><img src="/shop/{esc(d["logo"])}" alt="" width="56" height="56"><div><span class="chip">💾 Digital product · Windows app{f' · Version {esc(d["version"])}' if d.get("version") else ""}</span><h2>{esc(d["name"])}</h2></div></div>
+    <p class="tag">{esc(d["tagline"])}</p><p>{esc(d["desc"])}</p>
+    <div class="price"><b>₹{d["price"]}</b>{f' <s>₹{d["was"]}</s>' if d.get("was") else ""} <small>{esc(d["billing"])}</small></div>
+    {buy}
+    {f'<p class="new-in"><strong>New in version {esc(d.get("version", ""))}</strong></p><ul class="ticks">{"".join(f"<li>{esc(x)}</li>" for x in d["new"])}</ul>' if d.get("new") else ""}
+    <ul class="ticks">{"".join(f"<li>{esc(x)}</li>" for x in d["features"])}</ul>
+    <div class="needs"><strong>What you need</strong>{"".join(f'<span class="pill">{esc(x)}</span>' for x in d["needs"])}</div>
+    <p class="fine">{esc(d["note"])}</p></div>
+</article>"""
+    def merch_html(m):
+        opts = "".join(f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}">{esc(o)}</button>' for i, o in enumerate(m.get("options", [])))
+        live = m.get("status") == "live" and m.get("url")
+        price = f'₹{m["price"]}' if m.get("price") else "Price coming soon"
+        act = (f'<a class="btn small primary" href="{esc(m["url"])}" target="_blank" rel="noopener">Buy</a>' if live
+               else f'<a class="btn small notify" href="mailto:{EMAIL}?subject={urllib.parse.quote("Notify me: " + m["name"])}" data-name="{esc(m["name"])}">Notify me</a>')
+        return (f'<article class="mcard" data-k="merch" style="--c:{esc(m.get("color", "#7c3aed"))}"><div class="mock"><span>{m.get("emoji", "✨")}</span>'
+                f'<em>{"Available" if live else "Coming soon"}</em></div><div class="body"><h3>{esc(m["name"])}</h3><p>{esc(m["desc"])}</p>'
+                f'{f"<div class=opts role=group aria-label=Options>{opts}</div>" if opts else ""}<div class="mrow"><b>{price}</b>{act}</div></div></article>')
+    digs = shop.get("digital", [])
+    shop_ld = json.dumps([{"@context": "https://schema.org", "@type": "Product", "name": d["name"], "description": d["desc"],
+                           "image": URL + "/shop/" + d["shots"][0], "brand": {"@type": "Brand", "name": NAME},
+                           "offers": {"@type": "Offer", "price": str(d["price"]), "priceCurrency": "INR", "url": d.get("url") or URL + "/shop/",
+                                      "availability": "https://schema.org/InStock" if d.get("status") == "live" else "https://schema.org/PreOrder"}}
+                          for d in digs], ensure_ascii=False).replace("</", "<\\/")
+    shop_page = f"""<section class="list-head"><div class="wrap">
+  <h1>BruziVerse <span class="grad-text">Shop</span></h1>
+  <p>Things I made to make a creator's life easier. Right now that's one app.</p>
+</div></section>
+<section class="section tight"><div class="wrap">
+  {"".join(digital_html(d) for d in digs)}
+</div></section>"""
+    write("shop/index.html", shell("Shop", shop_page, desc="BruziVerse shop: the BruziVerse Uploader, a Windows app that schedules your YouTube videos, Shorts, Instagram Reels and Facebook Reels.",
+                                   path="/shop/", nav="Shop", page="shop", extra_head=f'<script type="application/ld+json">{shop_ld}</script>\n'))
+
     # ------------------------------------------------ feed, sitemap, robots, CNAME
     items = "".join(f"""<item><title>{esc(p["title"])}</title><link>{URL}/blog/{p["slug"]}/</link><guid>{URL}/blog/{p["slug"]}/</guid>
 <pubDate>{format_datetime(p["date"])}</pubDate><category>{esc(p["cat"])}</category><description>{esc(p["excerpt"])}</description></item>""" for p in posts[:30])
     write("feed.xml", f"""<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><link>{URL}/</link>
 <description>{TAGLINE}</description><language>en-in</language>{items}</channel></rss>""")
     today = dt.date.today().isoformat()
-    urls = ([("/", today), ("/blog/", today), ("/about/", None), ("/contact/", None), ("/privacy/", None)]
+    urls = ([("/", today), ("/blog/", today), ("/shop/", today), ("/about/", None), ("/contact/", None), ("/privacy/", None), ("/uploader/privacy/", "2026-12-23")]
             + [(f"/category/{cat_slug(c)}/", today) for c in cats]
             + [(f"/blog/{p['slug']}/", p["date"].date().isoformat()) for p in posts])
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
           + "".join(f"<url><loc>{URL}{u}</loc>{f'<lastmod>{m}</lastmod>' if m else ''}</url>" for u, m in urls) + "</urlset>")
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n")
     write("CNAME", "bruziverse.com\n")
+    write("google5cb7460349a3f734.html", "google-site-verification: google5cb7460349a3f734.html")  # Search Console ownership (Play Console website check); keep it
     n_img = len(os.listdir(os.path.join(SITE, "images"))) if os.path.isdir(os.path.join(SITE, "images")) else 0
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(SITE) for f in fs)
     print(f"built {len(posts)} posts ({len(hidden)} hidden), {n_img} local images, {size / 1e6:.1f} MB -> {SITE}")
