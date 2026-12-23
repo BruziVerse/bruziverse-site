@@ -21,13 +21,13 @@ const themeBtn = d.querySelector('.theme-btn');
 const label = t => themeBtn && themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
 let theme = store.get('bv-theme') === 'light' ? 'light' : 'dark';
 const tc = d.querySelector('meta[name=theme-color]');
-root.dataset.theme = theme; label(theme); if (tc) tc.content = theme === 'dark' ? '#0b0716' : '#faf8ff';
+root.dataset.theme = theme; label(theme); if (tc) tc.content = theme === 'dark' ? '#07081a' : '#f6f4ff';
 new MutationObserver(() => { if (root.dataset.theme !== theme) root.dataset.theme = theme; })
 .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 themeBtn && themeBtn.addEventListener('click', () => {
 const t = theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
 root.dataset.theme = t; store.set('bv-theme', t); label(t);
-d.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0b0716' : '#faf8ff';
+d.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#07081a' : '#f6f4ff';
 const f = d.querySelector('iframe.giscus-frame');
 f && f.contentWindow.postMessage({ giscus: { setConfig: { theme: t === 'dark' ? 'transparent_dark' : 'light' } } }, 'https://giscus.app');
 });

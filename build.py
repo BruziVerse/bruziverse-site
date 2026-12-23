@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CONTENT = os.path.join(HERE, "content")
 SITE = os.path.join(HERE, "docs")  # GitHub Pages serves main:/docs (pushes to a gh-pages branch kept timing out)
 CACHE = os.path.join(HERE, "cache", "images")
-BRANDING = os.path.join(HERE, "..", "AI-Diet-Video", "claude_series", "output", "branding")
+BRANDING = os.path.join(HERE, "theme", "brand")  # BruziVerse brand kit (Dec 2026): logos, profile picture, app icon, banner
 
 URL = "https://bruziverse.com"
 NAME = "BruziVerse"
@@ -236,7 +236,7 @@ SKY = _sky()
 
 
 def cat_style(c):
-    return f'--c:{CAT_HEX.get(c, "#a855f7")}'
+    return f'--c:{CAT_HEX.get(c, "#8b6bff")}'
 
 
 # ---------------------------------------------------------------- page shell
@@ -276,13 +276,13 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 <meta name="twitter:title" content="{esc(full)}">
 <meta name="twitter:description" content="{esc(desc or TAGLINE)}">
 <meta name="twitter:image" content="{esc(img_abs)}">
-<meta name="theme-color" content="#0b0716">
+<meta name="theme-color" content="#07081a">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/icon-192.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="/feed.xml">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/spacegrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/unbounded-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css?v={ASSET_V}">
 {f'<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if GOATCOUNTER else ""}
 {extra_head}</head>
@@ -290,7 +290,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 {SKY}
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
-  <a class="brand" href="/" aria-label="BruziVerse home"><img src="/assets/logo.jpg" alt="" width="38" height="38"><span>BRUZIVERSE</span></a>
+  <a class="brand" href="/" aria-label="BruziVerse home"><img class="logo-d" src="/assets/logo-horizontal.svg" alt="BruziVerse" width="150" height="34"><img class="logo-l" src="/assets/logo-horizontal-light.svg" alt="BruziVerse" width="150" height="34"></a>
   <nav class="nav" aria-label="Main">{nav_html}</nav>
   <div class="head-tools">
     <button class="icon-btn search-btn" type="button" aria-label="Search posts">{ICON_SVG["search"]}<span>Search</span><kbd>Ctrl K</kbd></button>
@@ -304,7 +304,7 @@ def shell(title, body, *, desc="", path="/", image=None, nav="", kind="website",
 {body}
 </main>
 <footer class="site-foot"><div class="wrap">
-  <div class="about-f"><a class="brand" href="/"><img src="/assets/logo.jpg" alt="" width="38" height="38"><span>BRUZIVERSE</span></a>
+  <div class="about-f"><a class="brand" href="/" aria-label="BruziVerse home"><img class="logo-d" src="/assets/logo-horizontal.svg" alt="BruziVerse" width="150" height="34"><img class="logo-l" src="/assets/logo-horizontal-light.svg" alt="BruziVerse" width="150" height="34"></a>
     <p>{TAGLINE}. I'm Bruzi (Mohamed Fahim), and I write simple, practical guides from Chennai on AI, money, food, fitness, style, life and travel.</p></div>
   <div><h2>Topics</h2>{"".join(f'<a href="/category/{cat_slug(c)}/">{ICONS.get(c, "")} {esc(c)}</a>' for c in FOOT_CATS)}</div>
   <div><h2>Explore</h2><a href="/blog/">All posts</a><a href="/shop/">Shop</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a><button type="button" class="link-btn install-btn" hidden>Install the app</button><button type="button" class="link-btn keys-btn">Keyboard shortcuts</button></div>
@@ -546,15 +546,18 @@ def assets():
     write("assets/style.css", css)
     write("assets/site.js", js)
     write("sw.js", SERVICE_WORKER)
-    fonts = os.path.join(HERE, "theme", "fonts")      # self-hosted Inter + Space Grotesk (see theme/style.css)
+    fonts = os.path.join(HERE, "theme", "fonts")      # self-hosted Inter + Unbounded (see theme/style.css)
     os.makedirs(os.path.join(a, "fonts"), exist_ok=True)
     for f in os.listdir(fonts):
         shutil.copyfile(os.path.join(fonts, f), os.path.join(a, "fonts", f))
     # branding images are made once and cached in cache/brand-<hash>/; the hash covers the source files and the
     # settings below, so a new banner/logo (or new settings) re-makes them and the old folder is removed
-    src_pic, src_ban = os.path.join(BRANDING, "profile_picture.jpg"), os.path.join(BRANDING, "banner.jpg")
-    h = hashlib.sha1(f"brand-v6|{HERO_W}".encode())
-    for p in (src_pic, src_ban):
+    src_pic, src_ban = os.path.join(BRANDING, "profile_picture.png"), os.path.join(BRANDING, "banner.jpg")
+    src_icon = os.path.join(BRANDING, "app-icon-1024.png")
+    for f in ("logo-horizontal.svg", "logo-horizontal-light.svg"):   # header + footer logo (dark and light theme)
+        shutil.copyfile(os.path.join(BRANDING, f), os.path.join(a, f))
+    h = hashlib.sha1(f"brand-v7|{HERO_W}".encode())
+    for p in (src_pic, src_ban, src_icon):
         with open(p, "rb") as f:
             h.update(f.read())
     bdir = os.path.join(HERE, "cache", "brand-" + h.hexdigest()[:10])
@@ -565,12 +568,13 @@ def assets():
         os.makedirs(bdir)
         pic = Image.open(src_pic).convert("RGB")
         pic.resize((192, 192), Image.LANCZOS).save(os.path.join(bdir, "logo.jpg"), quality=90, optimize=True)  # 38-68 px on screen
-        pic.resize((96, 96), Image.LANCZOS).save(os.path.join(bdir, "favicon.png"), optimize=True)
-        for s in (192, 512):   # 256-colour PNG (still PNG for iPhones): 26 KB / 128 KB instead of 71 KB / 424 KB
+        icon = Image.open(src_icon).convert("RGBA")   # brand kit app icon (rounded corners, transparent outside)
+        icon.resize((96, 96), Image.LANCZOS).save(os.path.join(bdir, "favicon.png"), optimize=True)
+        for s in (192, 512):   # 256-colour PNG (still PNG for iPhones); profile picture is square, so no see-through corners
             pic.resize((s, s), Image.LANCZOS).quantize(colors=256, method=Image.Quantize.MEDIANCUT,
                                                        dither=Image.Dither.FLOYDSTEINBERG).save(
                 os.path.join(bdir, f"icon-{s}.png"), optimize=True)
-        ban = remove_banner_handles(Image.open(src_ban).convert("RGB"))
+        ban = Image.open(src_ban).convert("RGB")   # brand kit banner has no handle text, so nothing to remove
         ban.resize((1600, 900), Image.LANCZOS).save(os.path.join(bdir, "hero.jpg"), quality=82, optimize=True, progressive=True)
         # HD banner (user 29-11 "image is not clear, make it HD"): sharp WebP sizes so phones (about 1200 px wide
         # at 3x) and big screens each get a crisp copy
@@ -654,20 +658,20 @@ def remove_banner_handles(ban):
 
 
 def galaxy_background():
-    """full-page galaxy background (dark theme), drawn once and cached: nebula clouds in the banner colours
-    (purple, magenta, orange), a milky-way band and a star field. Fixed seed, so every build makes the same file."""
+    """full-page galaxy background (dark theme), drawn once and cached: nebula clouds in the brand kit colours
+    (cyan, violet, magenta), a milky-way band and a star field. Fixed seed, so every build makes the same file."""
     import random
     from PIL import ImageDraw, ImageFilter, ImageChops
-    cache = os.path.join(HERE, "cache", "galaxy-v2.png")
+    cache = os.path.join(HERE, "cache", "galaxy-v3.png")
     if not os.path.exists(cache):
         rnd = random.Random(7)
         W, H = 1800, 1100
-        img = Image.new("RGB", (W, H), (8, 5, 18))
+        img = Image.new("RGB", (W, H), (7, 8, 26))
         # nebula clouds: big soft clouds, then smaller brighter knots for texture
-        for col, n, (lo, hi), alpha, blur in (((110, 40, 190), 8, (300, 560), 60, 150), ((200, 45, 140), 6, (260, 460), 55, 140),
-                                              ((230, 120, 40), 3, (200, 340), 38, 130), ((60, 55, 170), 6, (300, 520), 50, 150),
-                                              ((170, 70, 230), 26, (60, 180), 70, 45), ((235, 80, 170), 18, (50, 150), 60, 40),
-                                              ((250, 160, 70), 8, (40, 110), 45, 35)):
+        for col, n, (lo, hi), alpha, blur in (((80, 55, 200), 8, (300, 560), 60, 150), ((200, 50, 130), 6, (260, 460), 55, 140),
+                                              ((40, 170, 200), 3, (200, 340), 38, 130), ((43, 29, 107), 6, (300, 520), 60, 150),
+                                              ((125, 95, 245), 26, (60, 180), 70, 45), ((230, 80, 160), 18, (50, 150), 60, 40),
+                                              ((60, 200, 225), 8, (40, 110), 45, 35)):
             layer = Image.new("RGB", (W, H), (0, 0, 0))
             d = ImageDraw.Draw(layer)
             for _ in range(n):
@@ -1004,8 +1008,8 @@ def build():
 </div></div></section>""", desc="Privacy policy of the BruziVerse Uploader Android app: what stays on your phone, what goes to YouTube and Google, and how to remove access.", path="/uploader/privacy/"))
 
     write("site.webmanifest", json.dumps({"name": "BruziVerse", "short_name": "BruziVerse", "start_url": "/",
-                                          "description": TAGLINE, "display": "standalone", "background_color": "#0b0716",
-                                          "theme_color": "#0b0716",
+                                          "description": TAGLINE, "display": "standalone", "background_color": "#07081a",
+                                          "theme_color": "#07081a",
                                           "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
                                                     {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
 
