@@ -1168,10 +1168,11 @@ def build():
                else f'<a class="btn" href="mailto:{EMAIL}?subject={urllib.parse.quote("Notify me: " + d["name"])}">Notify me</a>')
         return f"""<article class="dprod" data-k="digital" id="{esc(d["id"])}">
   <div class="dp-shots"><div class="shotrail">{shots}</div><p class="hint-s">Tap a screenshot to see it bigger.</p></div>
-  <div class="dp-info"><div class="dp-name"><img src="/shop/{esc(d["logo"])}" alt="" width="56" height="56"><div><span class="chip">💾 Digital product · Windows app</span><h2>{esc(d["name"])}</h2></div></div>
+  <div class="dp-info"><div class="dp-name"><img src="/shop/{esc(d["logo"])}" alt="" width="56" height="56"><div><span class="chip">💾 Digital product · Windows app{f' · Version {esc(d["version"])}' if d.get("version") else ""}</span><h2>{esc(d["name"])}</h2></div></div>
     <p class="tag">{esc(d["tagline"])}</p><p>{esc(d["desc"])}</p>
     <div class="price"><b>₹{d["price"]}</b>{f' <s>₹{d["was"]}</s>' if d.get("was") else ""} <small>{esc(d["billing"])}</small></div>
     {buy}
+    {f'<p class="new-in"><strong>New in version {esc(d.get("version", ""))}</strong></p><ul class="ticks">{"".join(f"<li>{esc(x)}</li>" for x in d["new"])}</ul>' if d.get("new") else ""}
     <ul class="ticks">{"".join(f"<li>{esc(x)}</li>" for x in d["features"])}</ul>
     <div class="needs"><strong>What you need</strong>{"".join(f'<span class="pill">{esc(x)}</span>' for x in d["needs"])}</div>
     <p class="fine">{esc(d["note"])}</p></div>
