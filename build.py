@@ -1214,6 +1214,7 @@ def build():
           + "".join(f"<url><loc>{URL}{u}</loc>{f'<lastmod>{m}</lastmod>' if m else ''}</url>" for u, m in urls) + "</urlset>")
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n")
     write("CNAME", "bruziverse.com\n")
+    write("google5cb7460349a3f734.html", "google-site-verification: google5cb7460349a3f734.html")  # Search Console ownership (Play Console website check); keep it
     n_img = len(os.listdir(os.path.join(SITE, "images"))) if os.path.isdir(os.path.join(SITE, "images")) else 0
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(SITE) for f in fs)
     print(f"built {len(posts)} posts ({len(hidden)} hidden), {n_img} local images, {size / 1e6:.1f} MB -> {SITE}")
