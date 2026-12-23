@@ -1007,6 +1007,11 @@ def build():
   <h2>Changes</h2><p>If this policy changes, the new version will be on this page with a new date.</p>
 </div></div></section>""", desc="Privacy policy of the BruziVerse Uploader Android app: what stays on your phone, what goes to YouTube and Google, and how to remove access.", path="/uploader/privacy/"))
 
+    # ------------------------------------------------ BruziVerse Uploader guides (interactive page + PDF, made from app screenshots; linked from the apps and two blog posts)
+    gsrc = os.path.join(CONTENT, "uploader-guide")
+    if os.path.isdir(gsrc):
+        shutil.copytree(gsrc, os.path.join(SITE, "uploader", "guide"), dirs_exist_ok=True)
+
     write("site.webmanifest", json.dumps({"name": "BruziVerse", "short_name": "BruziVerse", "start_url": "/",
                                           "description": TAGLINE, "display": "standalone", "background_color": "#07081a",
                                           "theme_color": "#07081a",
@@ -1212,7 +1217,7 @@ def build():
     write("feed.xml", f"""<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><link>{URL}/</link>
 <description>{TAGLINE}</description><language>en-in</language>{items}</channel></rss>""")
     today = dt.date.today().isoformat()
-    urls = ([("/", today), ("/blog/", today), ("/shop/", today), ("/about/", None), ("/contact/", None), ("/privacy/", None), ("/uploader/privacy/", "2026-12-23")]
+    urls = ([("/", today), ("/blog/", today), ("/shop/", today), ("/about/", None), ("/contact/", None), ("/privacy/", None), ("/uploader/privacy/", "2026-12-23"), ("/uploader/guide/windows/", "2026-12-23"), ("/uploader/guide/android/", "2026-12-23")]
             + [(f"/category/{cat_slug(c)}/", today) for c in cats]
             + [(f"/blog/{p['slug']}/", p["date"].date().isoformat()) for p in posts])
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
