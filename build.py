@@ -976,6 +976,33 @@ def build():
   <h2>Contact</h2><p>Questions? Email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 </div></div></section>""", desc="BruziVerse privacy policy: no cookies or ads, privacy-friendly visitor counts, how comments and saved theme settings work.", path="/privacy/"))
 
+    # ------------------------------------------------ BruziVerse Uploader for Android: its privacy policy (linked from the app and Google Play)
+    write("uploader/privacy/index.html", shell("BruziVerse Uploader privacy policy", f"""<section class="section"><div class="wrap page-box"><div class="prose">
+  <h1>BruziVerse Uploader for Android: privacy policy</h1><p>Last updated: 23 December 2026</p>
+  <p>BruziVerse Uploader (“the app”) is made by BruziVerse (Mohamed Fahim), Chennai, India. Contact: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+  <h2>What the app keeps</h2><p>The app has no server of its own and no account with us. Everything it keeps stays on your phone, in the app's own storage:</p>
+  <ul><li>your settings (folders, days and times, where Shorts go, language and look)</li>
+  <li>the plan of which video goes out when, and what has been uploaded</li>
+  <li>the name of your YouTube channel, to show it in the app</li>
+  <li>your Google Gemini key, if you add one</li>
+  <li>whether you unlocked Pro, and the times of this week's uploads (for the free plan's limit of 10 a week)</li>
+  <li>small pictures of your videos for the lists</li></ul>
+  <p>The app does not back this up to any cloud. Uninstalling the app deletes all of it.</p>
+  <h2>What leaves your phone, and where it goes</h2>
+  <ul><li><b>YouTube (Google).</b> When the app uploads, it sends the video you chose, its title, description, tags and thumbnail to your own YouTube channel through the YouTube Data API, after you sign in with Google. The Reach page reads the view, like and comment counts of your channel's videos from YouTube. The app uses YouTube API Services: see the <a href="https://www.youtube.com/t/terms" rel="noopener">YouTube Terms of Service</a> and <a href="https://policies.google.com/privacy" rel="noopener">Google's Privacy Policy</a>. The app never sees your Google password; Google's own sign-in screen handles it.</li>
+  <li><b>Google Gemini (only if you add your own key).</b> When you press “Write with AI”, the video's working title and the notes you typed go to Google's Gemini service to write a title and description.</li>
+  <li><b>Instagram, Facebook, TikTok.</b> The app never posts there for you. When you tap “Post now”, Android's share sheet hands the video to that app on your phone, and you post it yourself.</li>
+  <li><b>Google Play (only if you buy Pro).</b> The purchase happens on Google Play's own payment screen, under Google's terms. The app asks Google Play only whether this Google account owns the Pro unlock, and keeps that yes or no on the phone. It never sees your card or payment details.</li>
+  <li><b>Your Windows PC (only if you use “Connect to my PC”).</b> The app opens your own BruziVerse Uploader for Windows on your home Wi-Fi.</li></ul>
+  <p>We (BruziVerse) receive none of this data. The app has no ads, no analytics and no tracking.</p>
+  <h2>Your control</h2>
+  <ul><li>Remove the app's access to your YouTube account at any time: in the app, Settings &gt; YouTube account &gt; Sign out, or in your Google Account at <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>.</li>
+  <li>Delete everything the app keeps by uninstalling it, or in Android Settings &gt; Apps &gt; BruziVerse Uploader &gt; Storage &gt; Clear storage.</li>
+  <li>Videos already uploaded are in your YouTube channel; delete or change them in YouTube Studio.</li></ul>
+  <h2>Children</h2><p>The app is for creators aged 18 and over and is not made for children.</p>
+  <h2>Changes</h2><p>If this policy changes, the new version will be on this page with a new date.</p>
+</div></div></section>""", desc="Privacy policy of the BruziVerse Uploader Android app: what stays on your phone, what goes to YouTube and Google, and how to remove access.", path="/uploader/privacy/"))
+
     write("site.webmanifest", json.dumps({"name": "BruziVerse", "short_name": "BruziVerse", "start_url": "/",
                                           "description": TAGLINE, "display": "standalone", "background_color": "#0b0716",
                                           "theme_color": "#0b0716",
@@ -1180,7 +1207,7 @@ def build():
     write("feed.xml", f"""<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><link>{URL}/</link>
 <description>{TAGLINE}</description><language>en-in</language>{items}</channel></rss>""")
     today = dt.date.today().isoformat()
-    urls = ([("/", today), ("/blog/", today), ("/shop/", today), ("/about/", None), ("/contact/", None), ("/privacy/", None)]
+    urls = ([("/", today), ("/blog/", today), ("/shop/", today), ("/about/", None), ("/contact/", None), ("/privacy/", None), ("/uploader/privacy/", "2026-12-23")]
             + [(f"/category/{cat_slug(c)}/", today) for c in cats]
             + [(f"/blog/{p['slug']}/", p["date"].date().isoformat()) for p in posts])
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
