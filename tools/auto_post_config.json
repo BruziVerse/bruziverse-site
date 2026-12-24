@@ -1,11 +1,17 @@
 {
  "enabled": true,
- "daily_mode": "publish",
- "writers": ["claude", "gemini"],
- "trend_regions": ["IN", "US"],
+ "daily_mode": "draft",
+ "writers": [
+  "claude",
+  "gemini"
+ ],
+ "trend_regions": [
+  "IN",
+  "US"
+ ],
  "min_words": 1700,
  "max_words": 2000,
- "niches": "AI tools and tech tips, creator tools and growing on YouTube/Instagram, food and recipes, fitness and healthy habits, lifestyle, ASMR, gadgets, money-smart everyday tips, travel in India",
+ "niches": "AI tools and tech tips, creator tools and growing on YouTube/Instagram, food and recipes, fitness and healthy habits, lifestyle, ASMR, gadgets, money-smart everyday tips, travel in India, AI Models, AI Shortcuts, AI Hacks, New AI technology",
  "avoid": "politics, elections, government disputes, wars, deaths, accidents, crimes, court cases, disasters, religion disputes, gossip about private people, betting or gambling, adult content, medical treatment claims",
  "claude_model": "",
  "gemini_model": "gemini-2.5-flash",

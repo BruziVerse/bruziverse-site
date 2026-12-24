@@ -1,0 +1,11 @@
+[
+ {
+  "day": "2026-12-24",
+  "started": "2026-12-24T01:21:59+05:30",
+  "by": "hand",
+  "trend": "cybercab",
+  "category": "AI & Tech",
+  "status": "failed",
+  "reason": "writing: claude: Claude Code error: You've hit your monthly spend limit · raise it at clau.de/usage-credits · your 5-hour limit resets 2:50am (Asia/Kolkata); gemini: GEMINI_API_KEY is not set"
+ }
+]
