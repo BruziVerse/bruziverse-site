@@ -329,7 +329,7 @@ spent = {"usd": 0.0}
 def claude_client(cfg):
     key = stored_key("claude")
     if not key:
-        raise WriterError("no Claude API key is saved")
+        raise WriterError("none is saved")
     try:
         import anthropic
     except ImportError:
@@ -423,7 +423,7 @@ def check_gemini_key(cfg):
 def ask_gemini(prompt, cfg, research=True):
     key = stored_key("gemini") or os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
-        raise WriterError("no Gemini API key is saved")
+        raise WriterError("no key is saved")
     body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.8, "maxOutputTokens": 8192}}
     if research:
@@ -446,6 +446,7 @@ def ask_gemini(prompt, cfg, research=True):
 
 
 WRITERS = {"claude": ask_claude, "claude_key": ask_claude_key, "gemini": ask_gemini}
+NAMES = {"claude": "Claude plan", "claude_key": "Claude API key", "gemini": "Gemini"}
 
 
 def ask(prompt, cfg, state, research=True):
@@ -460,8 +461,8 @@ def ask(prompt, cfg, state, research=True):
             state["writer"] = w
             return text
         except WriterError as e:
-            errors.append(f"{w}: {e}")
-            say("  writer", w, "failed:", e)
+            errors.append(f"{NAMES[w]}: {e}")
+            say(f"  {NAMES[w]} could not write: {e}")
     raise WriterError("; ".join(errors) or "no writer configured")
 
 
@@ -502,7 +503,11 @@ Answer with JSON only, no other text:
  "title": "<working title, plain and specific, under 70 characters>",
  "angle": "<one sentence: what the reader gets>", "category": "<one site category>",
  "why_trending": "<one sentence>"}}"""
-    return json_from(ask(prompt, cfg, state, research=True))
+    t = json_from(ask(prompt, cfg, state, research=True))
+    if not isinstance(t.get("title"), str) or not t["title"].strip() or not t.get("angle"):
+        raise ValueError("the answer had no title or angle")
+    t["trend"] = str(t.get("trend") or t["title"])
+    return t
 
 
 def own_topic(idea, category, cfg, state):
