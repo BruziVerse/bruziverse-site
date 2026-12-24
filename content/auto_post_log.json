@@ -7,5 +7,43 @@
   "category": "AI & Tech",
   "status": "failed",
   "reason": "writing: claude: Claude Code error: You've hit your monthly spend limit · raise it at clau.de/usage-credits · your 5-hour limit resets 2:50am (Asia/Kolkata); gemini: GEMINI_API_KEY is not set"
+ },
+ {
+  "day": "2026-12-24",
+  "started": "2026-12-24T09:19:12+05:30",
+  "by": "hand",
+  "trend": "carlsberg share price",
+  "category": "Business",
+  "status": "draft",
+  "title": "How to Check IPO Allotment Status Online in India",
+  "slug": "how-to-check-ipo-allotment-status-online-india",
+  "file": "tools/drafts/20261224-0925-how-to-check-ipo-allotment-status-online-india.md",
+  "words": 1908,
+  "writer": "claude",
+  "sources": [
+   "https://www.chittorgarh.com/ipo/carlsberg-india-ipo/3190/",
+   "https://www.chittorgarh.com/faq_pg/why-i-am-not-getting-an-ipo-allotment-/6179/",
+   "https://www.indmoney.com/learn/ipo/ipo-listing-day-strategy",
+   "https://www.msei.in/SX-Content/Company-Circulars/2022/April/SEBI-20-Apr-2022-STREAMLINING-THE-PROCESS-OF-PUBLIC-ISSUES-AND-REDRESSAL-OF-INVESTOR-GRIEVANCES..pdf"
+  ]
+ },
+ {
+  "day": "2026-12-24",
+  "started": "2026-12-24T09:47:00+05:30",
+  "trend": "carlsberg share price",
+  "category": "Business",
+  "status": "saved",
+  "title": "How to Check IPO Allotment Status Online in India",
+  "slug": "how-to-check-ipo-allotment-status-online-india",
+  "file": "content/new/business/49-how-to-check-ipo-allotment-status-online-india.md",
+  "words": 1908,
+  "writer": "claude",
+  "sources": [
+   "https://www.chittorgarh.com/ipo/carlsberg-india-ipo/3190/",
+   "https://www.chittorgarh.com/faq_pg/why-i-am-not-getting-an-ipo-allotment-/6179/",
+   "https://www.indmoney.com/learn/ipo/ipo-listing-day-strategy",
+   "https://www.msei.in/SX-Content/Company-Circulars/2022/April/SEBI-20-Apr-2022-STREAMLINING-THE-PROCESS-OF-PUBLIC-ISSUES-AND-REDRESSAL-OF-INVESTOR-GRIEVANCES..pdf"
+  ],
+  "by": "draft"
  }
 ]

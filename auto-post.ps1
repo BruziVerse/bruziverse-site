@@ -8,6 +8,11 @@ $ErrorActionPreference = "Continue"
 Set-Location $PSScriptRoot
 $env:Path = "C:\Program Files\Git\cmd;C:\Program Files\GitHub CLI;$env:USERPROFILE\.local\bin;$env:APPDATA\npm;" + $env:Path
 $env:PYTHONUTF8 = "1"
+# The Blog Maker app brings its own Python with everything the scripts need; the venv is the way without the app.
+$engine = $env:BBM_ENGINE
+if (-not $engine) { $engine = Get-Content "..\apps\BruziVerse-Blog-Maker\data\engine.txt" -Encoding UTF8 -ErrorAction SilentlyContinue }
+$venv = "..\AI-Diet-Video\.venv\Scripts\python.exe"
+$py = $venv; if ($engine -and (Test-Path $engine)) { $py = $engine }
 $log = "tools\auto_post_last_run.txt"
 "=== Auto post run $(Get-Date -Format 'yyyy-MM-dd HH:mm')" | Out-File $log -Encoding utf8
 
@@ -27,7 +32,7 @@ if ($Send) {
     exit 0
 }
 $more = @(); if ($Publish) { $more = @("--publish", $Publish) }
-$out = & ..\AI-Diet-Video\.venv\Scripts\python.exe tools\auto_post.py $more 2>&1
+$out = & $py tools\auto_post.py $more 2>&1
 $code = $LASTEXITCODE
 $out | Out-File $log -Append -Encoding utf8
 $out | ForEach-Object { Write-Host $_ }
@@ -41,7 +46,7 @@ if ($code -eq 0 -and $new) {
     $pub | ForEach-Object { Write-Host $_ }
     if ($Publish) {     # the site could not be built: the post goes back to the drafts
         $end = @("--settle", $Publish); if (-not ("$pub" -like "*BUILD FAILED*")) { $end += "--worked" }
-        & ..\AI-Diet-Video\.venv\Scripts\python.exe tools\auto_post.py $end
+        & $py tools\auto_post.py $end
     }
 } elseif ($code -ne 0) {
     $msg = "No post today. The reason is above and in content\auto_post_log.json."

@@ -1,13 +1,12 @@
 {
  "enabled": true,
- "daily_mode": "draft",
+ "daily_mode": "publish",
  "writers": [
   "claude",
   "gemini"
  ],
  "trend_regions": [
-  "IN",
-  "US"
+  "IN"
  ],
  "min_words": 1700,
  "max_words": 2000,

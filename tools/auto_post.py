@@ -8,8 +8,10 @@ publish.ps1.
 Who writes the text (tools/auto_post_config.json -> "writers", tried in order):
   "claude"  Claude Code installed on this PC (`claude -p`). Uses your Claude plan,
             no API key, no extra bill. Can search the web while writing.
-  "gemini"  Google Gemini API with Google Search. Needs your own key in the
-            GEMINI_API_KEY environment variable (free key from Google AI Studio).
+  "claude_key"  the Claude API with your own key: works without a Claude plan, Anthropic bills what is used.
+            Needs the `anthropic` package, which the Blog Maker app brings along (blog-engine.exe).
+  "gemini"  Google Gemini API with Google Search, with your own key from Google AI Studio.
+Keys are typed into the Blog Maker app and kept encrypted for this Windows user, outside this folder.
 
 Checks before anything is saved:
   - the topic is not one the site already covered (titles + this tool's log)
@@ -23,7 +25,7 @@ Turn it off: set "enabled": false in tools/auto_post_config.json (you can edit
 that file on github.com from your phone; the PC pulls before each run), or run
 tools\\auto_post_off.ps1 on the PC.
 
-Standard library only, so it runs with the same Python as build.py.
+Standard library only (except "claude_key"), so it runs with the same Python as build.py.
 Usage:  python tools/auto_post.py            (normal daily run)
         python tools/auto_post.py --dry-run  (does everything, saves nothing)
         python tools/auto_post.py --force    (run even if today's post exists)
@@ -33,6 +35,7 @@ Usage:  python tools/auto_post.py            (normal daily run)
 "daily_mode": "draft" in the config makes the daily run keep a draft too. The window for all this is the
 BruziVerse Blog Maker app.
 """
+import base64
 import datetime as dt
 import html
 import json
@@ -74,7 +77,8 @@ DEFAULT_CONFIG = {
              "religion disputes, gossip about private people, betting or gambling, adult content, "
              "medical treatment claims",
     "claude_model": "",
-    "gemini_model": "gemini-2.5-flash",
+    "claude_key_model": "claude-opus-5-6",
+    "gemini_model": "gemini-2.5-flash-lite",
     "timeout_minutes": 15,
 }
 
@@ -104,6 +108,8 @@ def load_config():
     if os.path.exists(CONFIG):
         with open(CONFIG, encoding="utf-8-sig") as f:
             cfg.update(json.load(f))
+    if cfg["gemini_model"] == "gemini-2.5-flash":       # retired in December 2026; -lite still searches with a free key
+        cfg["gemini_model"] = DEFAULT_CONFIG["gemini_model"]
     return cfg
 
 
@@ -244,10 +250,180 @@ def ask_claude(prompt, cfg, research=True):
     return data["result"]
 
 
-def ask_gemini(prompt, cfg, research=True):
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
+# keys: one small file, encrypted by Windows for this user (DPAPI), never inside the website folder
+KEYS = os.path.join(os.environ.get("BBM_DATA") or os.path.join(os.path.dirname(ROOT), "apps", "BruziVerse-Blog-Maker", "data"),
+                    "keys.json")
+
+
+def dpapi(data, lock):
+    import ctypes
+    from ctypes import wintypes
+
+    class Blob(ctypes.Structure):
+        _fields_ = [("n", wintypes.DWORD), ("p", ctypes.POINTER(ctypes.c_char))]
+    a, b = Blob(len(data), ctypes.cast(ctypes.create_string_buffer(data, len(data)), ctypes.POINTER(ctypes.c_char))), Blob()
+    f = ctypes.windll.crypt32.CryptProtectData if lock else ctypes.windll.crypt32.CryptUnprotectData
+    if not f(ctypes.byref(a), None, None, None, None, 1, ctypes.byref(b)):
+        raise WriterError("Windows could not open the saved API key. Save it again in the Blog Maker app.")
+    out = ctypes.string_at(b.p, b.n)
+    ctypes.windll.kernel32.LocalFree(ctypes.cast(b.p, ctypes.c_void_p))
+    return out
+
+
+def load_keys():
+    try:
+        with open(KEYS, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def stored_key(name):
+    k = load_keys().get(name)
+    return dpapi(base64.b64decode(k), False).decode() if k else ""
+
+
+def save_key(name, key):
+    """from the app, which sends the key through stdin; an empty one removes it. A key the service refuses is not kept."""
+    if name not in ("claude", "gemini"):
+        return 2
+    old = load_keys()
+
+    def put(keys):
+        os.makedirs(os.path.dirname(KEYS), exist_ok=True)
+        with open(KEYS + ".part", "w", encoding="utf-8") as f:
+            json.dump(keys, f)
+        os.replace(KEYS + ".part", KEYS)
     if not key:
-        raise WriterError("GEMINI_API_KEY is not set")
+        put({k: v for k, v in old.items() if k != name})
+        say("KEY REMOVED")
+        return 0
+    if not re.fullmatch(r"[\x21-\x7e]{20,400}", key):
+        say("KEY REFUSED|That does not look like an API key. Copy the whole key and try again.")
+        return 1
+    put({**old, name: base64.b64encode(dpapi(key.encode(), True)).decode()})
+    try:
+        check_claude_key(load_config()) if name == "claude" else check_gemini_key(load_config())
+    except KeyRefused as e:
+        put(old)
+        say(f"KEY REFUSED|{e}")
+        return 1
+    except WriterError as e:
+        say(f"KEY SAVED|Saved, but it could not be checked: {e}")
+        return 0
+    say("KEY SAVED|The key works.")
+    return 0
+
+
+class KeyRefused(WriterError):
+    pass
+
+
+# ---- Claude with an API key (official SDK, inside blog-engine.exe)
+
+PRICES = {"claude-opus-5-6": (4, 20, 0.2), "claude-sonnet-5-6": (2, 10, 0.1)}  # dollars per million tokens: in, out, cache read
+SEARCH_PRICE = 0.01
+spent = {"usd": 0.0}
+
+
+def claude_client(cfg):
+    key = stored_key("claude")
+    if not key:
+        raise WriterError("no Claude API key is saved")
+    try:
+        import anthropic
+    except ImportError:
+        raise WriterError("writing with a Claude API key needs the BruziVerse Blog Maker app")
+    os.environ.pop("ANTHROPIC_AUTH_TOKEN", None)
+    return anthropic, anthropic.Anthropic(api_key=key, base_url=os.environ.get("BBM_CLAUDE_URL") or "https://api.anthropic.com",
+                                          timeout=int(cfg["timeout_minutes"]) * 60)
+
+
+def claude_call(cfg, f):
+    """f(client), with every way it can go wrong said in plain words"""
+    anthropic, client = claude_client(cfg)
+    try:
+        return f(client)
+    except anthropic.AuthenticationError:
+        raise KeyRefused("Anthropic does not accept this Claude API key")
+    except anthropic.NotFoundError:
+        raise WriterError(f"this Claude API key cannot use {cfg['claude_key_model']}")
+    except anthropic.RateLimitError:
+        raise WriterError("the Claude API key is at its limit for now, try again later")
+    except anthropic.APIStatusError as e:
+        if e.status_code == 402 or "credit balance" in str(e.message).lower():
+            raise WriterError("the Claude API account has no credits left. Add some at platform.claude.com, under Billing")
+        raise WriterError(f"Claude API {e.status_code}: {str(e.message)[:300]}")
+    except anthropic.APIConnectionError:
+        raise WriterError("no connection to the Claude API")
+
+
+def check_claude_key(cfg):
+    claude_call(cfg, lambda c: c.models.retrieve(cfg["claude_key_model"]))      # free
+
+
+def ask_claude_key(prompt, cfg, research=True):
+    model, end = cfg["claude_key_model"], time.time() + int(cfg["timeout_minutes"]) * 60
+    more, messages, blocks = {}, [{"role": "user", "content": prompt}], []
+    if research:
+        more["tools"] = [
+            {"type": "web_search_20260318", "name": "web_search", "max_uses": 8, "response_inclusion": "excluded",
+             "user_location": {"type": "approximate", "country": "IN", "timezone": "Asia/Kolkata"}},
+            {"type": "web_fetch_20260318", "name": "web_fetch", "max_uses": 8, "max_content_tokens": 15000,
+             "response_inclusion": "excluded"}]
+
+    def turn(client):
+        # "default" fallbacks: when a safety check stops the model by mistake, another Claude model answers
+        with client.beta.messages.stream(model=model, max_tokens=64000, messages=messages, output_config={"effort": "medium"},
+                                         betas=["server-side-fallback-2026-07-01"], fallbacks="default", **more) as s:
+            return s.get_final_message()
+
+    while True:
+        r = claude_call(cfg, turn)
+        u, (p_in, p_out, p_read) = r.usage, PRICES.get(model, PRICES["claude-opus-5-6"])
+        spent["usd"] += ((u.input_tokens + 1.25 * (u.cache_creation_input_tokens or 0)) * p_in + (u.cache_read_input_tokens or 0) * p_read
+                         + u.output_tokens * p_out) / 1e6 + (u.server_tool_use.web_search_requests if u.server_tool_use else 0) * SEARCH_PRICE
+        blocks += r.content
+        if r.stop_reason != "pause_turn":
+            break
+        if time.time() > end or any(b.type == "fallback" for b in r.content):
+            raise WriterError("the Claude API took too long")
+        messages.append({"role": "assistant", "content": r.content})        # a long search: the API goes on where it was
+        if r.container:
+            more["container"] = r.container.id
+    if r.stop_reason == "refusal":
+        raise WriterError("Claude did not want to write about this topic")
+    if r.stop_reason != "end_turn":
+        raise WriterError(f"the answer was cut off ({r.stop_reason})")
+    parts = [""]        # text between two searches is a remark, the longest piece is the answer
+    for b in blocks:
+        if b.type == "text":
+            parts[-1] += b.text
+        elif "tool" in b.type:
+            parts.append("")
+    text = max(parts, key=len)
+    if not text.strip():
+        raise WriterError("the Claude API gave no text")
+    return text
+
+
+def check_gemini_key(cfg):
+    req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(cfg['gemini_model'])}",
+                                 headers={"x-goog-api-key": stored_key("gemini")})
+    try:
+        urllib.request.urlopen(req, timeout=30).close()
+    except urllib.error.HTTPError as e:
+        if e.code in (400, 401, 403):
+            raise KeyRefused("Google does not accept this Gemini API key")
+        raise WriterError(f"Gemini answered {e.code}")
+    except OSError:
+        raise WriterError("no connection to Google")
+
+
+def ask_gemini(prompt, cfg, research=True):
+    key = stored_key("gemini") or os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        raise WriterError("no Gemini API key is saved")
     body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.8, "maxOutputTokens": 8192}}
     if research:
@@ -269,7 +445,7 @@ def ask_gemini(prompt, cfg, research=True):
         raise WriterError("Gemini gave no text: " + json.dumps(data)[:300])
 
 
-WRITERS = {"claude": ask_claude, "gemini": ask_gemini}
+WRITERS = {"claude": ask_claude, "claude_key": ask_claude_key, "gemini": ask_gemini}
 
 
 def ask(prompt, cfg, state, research=True):
@@ -540,6 +716,8 @@ def settle_draft(path, worked):
 # ---------------------------------------------------------------- main
 
 def run():
+    if "--save-key" in sys.argv:
+        return save_key(arg("--save-key"), sys.stdin.readline().strip())
     if "--settle" in sys.argv:
         return settle_draft(arg("--settle"), "--worked" in sys.argv)
     if PUBLISH:
@@ -675,4 +853,7 @@ def run():
 
 
 if __name__ == "__main__":
-    sys.exit(run())
+    code = run()
+    if spent["usd"]:
+        say(f"API cost: about ${spent['usd']:.2f}")
+    sys.exit(code)
