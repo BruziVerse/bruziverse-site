@@ -226,6 +226,27 @@ def make_anim_small(anim_path, w=480):
     return out
 
 
+# redesign 24-12-2026: every guide is a planet. The round picture with its orbiting dot, cut out of the animated thumbnail
+# (same frames, same speed), so lists load a small file instead of the whole 16:9 one
+ORB = 240
+ORB_CX, ORB_CY, ORB_R = 0.2062, 0.4385, 0.153    # centre and radius of the medallion, as parts of the picture's width / height / width
+
+
+def make_orb(anim_path):
+    from PIL import ImageSequence
+    out = anim_path[:-len(".webp")] + "-orb.webp"
+    if not os.path.exists(out):
+        im = Image.open(anim_path)
+        w, h = im.size
+        cx, cy, r = w * ORB_CX, h * ORB_CY, w * ORB_R
+        box = tuple(round(v) for v in (cx - r, cy - r, cx + r, cy + r))
+        frames = [f.convert("RGB").crop(box).resize((ORB, ORB), Image.LANCZOS) for f in ImageSequence.Iterator(im)]
+        tmp = out + f".{os.getpid()}.tmp"
+        frames[0].save(tmp, "WEBP", save_all=True, append_images=frames[1:], duration=MS, loop=0, quality=70, method=4)
+        os.replace(tmp, out)
+    return out
+
+
 if __name__ == "__main__":
     import sys
     t = sys.argv[1] if len(sys.argv) > 1 else "It Sounded Exactly Like My Cousin: How to Spot a Deepfake Voice Call"

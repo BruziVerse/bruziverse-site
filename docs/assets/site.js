@@ -1,5 +1,7 @@
 (() => {
 const d = document, root = d.documentElement;
+const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const orb = src => `<span class="orb">${src ? `<img src="${escA(src)}" alt="" loading="lazy" width="240" height="240">` : ''}</span>`;
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
 set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 root.classList.add('js');
@@ -33,6 +35,7 @@ f && f.contentWindow.postMessage({ giscus: { setConfig: { theme: t === 'dark' ? 
 });
 const menuBtn = d.querySelector('.menu-btn'), nav = d.querySelector('.nav');
 menuBtn && menuBtn.addEventListener('click', () => menuBtn.setAttribute('aria-expanded', nav.classList.toggle('open')));
+d.addEventListener('click', e => { if (nav && nav.classList.contains('open') && !e.target.closest('.nav, .menu-btn')) { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); } });
 const top = d.querySelector('.to-top'), bar = d.getElementById('progress');
 addEventListener('scroll', () => {
 top && top.classList.toggle('show', scrollY > 700);
@@ -64,7 +67,7 @@ if (!q) {
 const recent = jget('bv-recent', []);
 sres.innerHTML = '<div class="hint">Type to search ' + index.length + ' posts. Try “rice”, “Goa”, “AI” or “budget”.</div>' +
 (recent.length ? '<div class="qa"><span>Recent</span>' + recent.map(r => `<button type="button" data-q="${escA(r)}">${escA(r)}</button>`).join('') + '</div>' : '') +
-'<div class="qa"><span>Quick</span><button type="button" data-act="random">🎲 Surprise me</button><button type="button" data-act="saved">🔖 Saved posts</button><button type="button" data-act="theme">🌓 Switch theme</button><button type="button" data-act="keys">⌨ Shortcuts</button></div>';
+'<div class="qa"><span>Quick</span><button type="button" data-act="random">Surprise me</button><button type="button" data-act="saved">Saved posts</button><button type="button" data-act="theme">Switch theme</button><button type="button" data-act="keys">Shortcuts</button></div>';
 return;
 }
 const words = q.split(/\s+/);
@@ -74,7 +77,7 @@ if (!words.every(w => all.includes(w))) return null;
 return [p, words.reduce((s, w) => s + (t.includes(w) ? 3 : 0) + (p.k.toLowerCase().includes(w) ? 1 : 0), 0)];
 }).filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, 14);
 sel = 0;
-sres.innerHTML = hits.length ? hits.map(([p], i) => `<a href="${p.u}" class="${i ? '' : 'sel'}" style="--c:${p.col}"><span class="c">${escH(p.c)}</span><br>${mark(p.t, words)}<small>${mark(p.e, words)}</small></a>`).join('')
+sres.innerHTML = hits.length ? hits.map(([p], i) => `<a href="${p.u}" class="${i ? '' : 'sel'}"><span class="c">${escH(p.c)}</span><br>${mark(p.t, words)}<small>${mark(p.e, words)}</small></a>`).join('')
 : '<div class="hint">No posts found. Try a shorter word.</div>';
 }
 if (sbox) {
@@ -133,17 +136,19 @@ if (navigator.share) b.addEventListener('click', () => navigator.share({ title: 
 else b.remove();
 });
 const tocLinks = [...d.querySelectorAll('.post-side .toc a')];
-if (tocLinks.length && 'IntersectionObserver' in window) {
-const map = new Map(tocLinks.map(a => [a.getAttribute('href').slice(1), a]));
-const io = new IntersectionObserver(es => es.forEach(e => {
-if (e.isIntersecting) { tocLinks.forEach(a => a.classList.remove('on')); const a = map.get(e.target.id); a && a.classList.add('on'); }
-}), { rootMargin: '-15% 0px -70% 0px' });
-prose.querySelectorAll('h2[id]').forEach(h => io.observe(h));
+if (tocLinks.length) {
+const map = new Map(tocLinks.map(a => [a.getAttribute('href').slice(1), a])), heads = [...prose.querySelectorAll('h2[id]')].filter(h => map.has(h.id));
+let now = null, due = 0;
+const mark = () => { due = 0; let h = null; for (const x of heads) { if (x.getBoundingClientRect().top > innerHeight * 0.3) break; h = x; }
+const a = h && map.get(h.id); if (a === now) return;
+if (now) { now.classList.remove('on'); now.removeAttribute('aria-current'); }
+now = a; if (a) { a.classList.add('on'); a.setAttribute('aria-current', 'true'); } };
+addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(mark); }, { passive: true }); mark();
 }
 }
 d.querySelectorAll('.print-btn').forEach(b => b.addEventListener('click', () => print()));
 d.querySelectorAll('.copy-link').forEach(b => b.addEventListener('click', () => {
-const done = () => toast('Link copied ✓');
+const done = () => toast('Link copied');
 navigator.clipboard ? navigator.clipboard.writeText(location.href).then(done, done) : done();
 }));
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -175,7 +180,7 @@ function toggleSave(slug, title) {
 if (!slug) return;
 const s = saved(), i = s.indexOf(slug);
 if (i >= 0) { s.splice(i, 1); jset('bv-saved', s); paintSaved(); toast('Removed from saved', { label: 'Undo', run: () => toggleSave(slug, title) }); }
-else { s.unshift(slug); jset('bv-saved', s.slice(0, 300)); paintSaved(); toast('Saved for later 🔖', { label: 'View', run: () => openDrawer('saved') }); }
+else { s.unshift(slug); jset('bv-saved', s.slice(0, 300)); paintSaved(); toast('Saved for later', { label: 'View', run: () => openDrawer('saved') }); }
 }
 d.addEventListener('click', e => {
 const b = e.target.closest('[data-slug] > .save'); if (b) { e.preventDefault(); toggleSave(b.parentNode.dataset.slug); return; }
@@ -184,17 +189,17 @@ const sp = e.target.closest('.save-post'); if (sp) { const a = d.querySelector('
 paintSaved();
 addEventListener('storage', e => { if (/^bv-(saved|read)$/.test(e.key)) paintSaved(); });
 const drawer = d.createElement('div'); drawer.className = 'drawer'; drawer.setAttribute('role', 'dialog'); drawer.setAttribute('aria-modal', 'true'); drawer.setAttribute('aria-label', 'Your reading');
-drawer.innerHTML = '<div class="dpanel"><div class="dhead"><div class="dtabs" role="tablist"><button type="button" role="tab" data-t="saved">🔖 Saved</button><button type="button" role="tab" data-t="hist">🕘 History</button></div><button type="button" class="icon-btn dclose" aria-label="Close">✕</button></div><div class="dlist"></div><p class="dnote">Kept in this browser only. Nothing is sent anywhere.</p></div>';
+drawer.innerHTML = '<div class="dpanel"><div class="dhead"><div class="dtabs" role="tablist"><button type="button" role="tab" data-t="saved">Saved</button><button type="button" role="tab" data-t="hist">History</button></div><button type="button" class="icon-btn dclose" aria-label="Close">' + X + '</button></div><div class="dlist"></div><p class="dnote">Kept in this browser only. Nothing is sent anywhere.</p></div>';
 d.body.appendChild(drawer);
 let dTab = 'saved', dOpener = null;
-const row = (p, extra) => `<li><a href="${escA(p.u)}" style="--c:${escA(p.col)}"><span class="di">${p.i ? `<img src="${escA(p.i)}" alt="" loading="lazy">` : escA(p.ic)}</span><span class="dt"><small>${escA(p.ic)} ${escA(p.c)}</small>${escA(p.t)}${extra || ''}</span></a><button type="button" class="drm" data-s="${escA(p.s)}" aria-label="Remove">✕</button></li>`;
+const row = (p, extra) => `<li><a href="${escA(p.u)}">${orb(p.i)}<span class="dt"><small>${escA(p.c)}</small>${escA(p.t)}${extra || ''}</span></a><button type="button" class="drm" data-s="${escA(p.s)}" aria-label="Remove ${escA(p.t)}">Remove</button></li>`;
 async function paintDrawer() {
 d.querySelectorAll('.dtabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === dTab));
 const list = drawer.querySelector('.dlist'), idx = await getIndex(), by = new Map(idx.map(p => [p.s, p]));
 if (dTab === 'saved') {
 const items = saved().map(s => by.get(s)).filter(Boolean);
 list.innerHTML = items.length ? '<ul>' + items.map(p => row(p)).join('') + '</ul>'
-: '<div class="empty">No saved posts yet. Tap the 🔖 on any post to keep it here for later.</div>';
+: '<div class="empty">No saved posts yet. Tap the bookmark on any post to keep it here for later.</div>';
 } else {
 const items = hist().map(h => [by.get(h.s), h]).filter(x => x[0]);
 list.innerHTML = items.length ? '<ul>' + items.map(([p, h]) => row(p, `<i class="bar"><b style="width:${Math.round(h.p * 100)}%"></b></i>`)).join('') + '</ul><button type="button" class="link-btn dclear">Clear history</button>'
@@ -215,7 +220,7 @@ d.querySelectorAll('.saved-btn').forEach(b => b.addEventListener('click', () => 
 async function randomPost() {
 const idx = await getIndex(), r = readSet(), here = location.pathname;
 const pool = idx.filter(p => !r.has(p.s) && p.u !== here); const list = pool.length ? pool : idx;
-if (!list.length) return; toast('🎲 Opening a surprise…'); location.href = list[Math.floor(Math.random() * list.length)].u;
+if (!list.length) return; toast('Opening a surprise…'); location.href = list[Math.floor(Math.random() * list.length)].u;
 }
 d.querySelectorAll('.random-btn').forEach(b => b.addEventListener('click', randomPost));
 const post = d.querySelector('article.post');
@@ -231,7 +236,7 @@ if (best > .8) { const r = readSet(); if (!r.has(slug)) { r.add(slug); jset('bv-
 }
 addEventListener('scroll', () => {
 const p = where(), left = Math.ceil(mins * (1 - p));
-if (pill) { pill.textContent = p > .98 ? 'Finished ✓' : left + ' min left'; pill.classList.toggle('show', p > .03 && scrollY > 300); }
+if (pill) { pill.textContent = p > .98 ? 'Finished' : left + ' min left'; pill.classList.toggle('show', p > .03 && scrollY > 300); }
 clearTimeout(tmr); tmr = setTimeout(saveHist, 400);
 }, { passive: true });
 setTimeout(saveHist, 3000);
@@ -255,7 +260,7 @@ pop.addEventListener('mousedown', e => e.preventDefault());
 pop.addEventListener('click', e => {
 const k = (e.target.closest('[data-q]') || {}).dataset; if (!k) return;
 const text = `“${qtext}”`, url = location.origin + location.pathname;
-if (k.q === 'copy') { const ok = () => toast('Quote copied ✓'); navigator.clipboard ? navigator.clipboard.writeText(text + ' ' + url).then(ok, ok) : ok(); }
+if (k.q === 'copy') { const ok = () => toast('Quote copied'); navigator.clipboard ? navigator.clipboard.writeText(text + ' ' + url).then(ok, ok) : ok(); }
 else open(k.q === 'x' ? `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&via=BruziVerse`
 : `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank', 'noopener');
 pop.hidden = true;
@@ -282,7 +287,7 @@ d.querySelectorAll('.focus-btn').forEach(b => b.setAttribute('aria-pressed', on)
 toast(on ? 'Focus mode on. Press F or Esc to leave.' : 'Focus mode off');
 }
 const box = d.createElement('div'); box.className = 'lbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Viewer');
-box.innerHTML = '<div class="lin"></div><button type="button" class="icon-btn lclose" aria-label="Close">✕</button>';
+box.innerHTML = '<div class="lin"></div><button type="button" class="icon-btn lclose" aria-label="Close">' + X + '</button>';
 d.body.appendChild(box);
 let bOpener = null;
 function openBox(htmlStr, kind) { bOpener = d.activeElement; box.querySelector('.lin').innerHTML = htmlStr; box.dataset.k = kind; box.classList.add('open'); d.body.style.overflow = 'hidden'; box.querySelector('.lclose').focus(); }
@@ -290,47 +295,18 @@ function closeBox() { box.classList.remove('open'); box.querySelector('.lin').in
 box.addEventListener('click', e => { if (e.target === box || e.target.closest('.lclose')) closeBox(); });
 d.querySelectorAll('.vid[data-yt]').forEach(v => v.addEventListener('click', e => {
 if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault();
-openBox(`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.dataset.yt)}?autoplay=1&rel=0&modestbranding=1" title="${escA(v.textContent.trim())}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><a class="lyt" href="${escA(v.href)}" target="_blank" rel="noopener">Open on YouTube ↗</a>`, 'vid');
+openBox(`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.dataset.yt)}?autoplay=1&rel=0&modestbranding=1" title="${escA(v.textContent.trim())}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><a class="lyt" href="${escA(v.href)}" target="_blank" rel="noopener">Open on YouTube</a>`, 'vid');
 }));
-const rot = d.querySelector('.rotator');
-if (rot && !reduce) {
-const words = rot.dataset.words.split('|'); let wi = 0;
-setInterval(() => { rot.classList.add('out'); setTimeout(() => { wi = (wi + 1) % words.length; rot.textContent = words[wi]; rot.classList.remove('out'); }, 300); }, 2400);
-}
-const counters = d.querySelectorAll('[data-count]');
-if (counters.length && 'IntersectionObserver' in window && !reduce) {
-const cio = new IntersectionObserver(es => es.forEach(e => {
-if (!e.isIntersecting) return; cio.unobserve(e.target);
-const el = e.target, end = +el.dataset.count, start = end > 1900 ? end - 9 : 0, t0 = performance.now();
-const step = t => { const k = Math.min(1, (t - t0) / 1200), v = Math.round(start + (end - start) * (1 - Math.pow(1 - k, 3))); el.textContent = v; if (k < 1) requestAnimationFrame(step); };
-requestAnimationFrame(step);
-}), { threshold: .6 });
-counters.forEach(c => cio.observe(c));
-}
-const rail = d.querySelector('.rail');
-if (rail) {
-const slides = [...rail.children], dots = d.querySelector('.dots');
-dots.innerHTML = slides.map(() => '<i></i>').join('');
-const cur = () => Math.round(rail.scrollLeft / Math.max(1, slides[0].offsetWidth + 20));
-const go = i => { const s = slides[(i + slides.length) % slides.length]; rail.scrollTo({ left: s.offsetLeft - rail.offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); };
-const mark = () => [...dots.children].forEach((x, i) => x.classList.toggle('on', i === Math.min(cur(), slides.length - 1)));
-rail.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true }); mark();
-d.querySelector('.rail-nav .prev').addEventListener('click', () => go(cur() - 1));
-d.querySelector('.rail-nav .next').addEventListener('click', () => go(cur() + 1));
-rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(cur() + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur() - 1); } });
-let hold = false; ['pointerenter', 'focusin', 'touchstart'].forEach(ev => rail.addEventListener(ev, () => hold = true, { passive: true }));
-['pointerleave', 'focusout'].forEach(ev => rail.addEventListener(ev, () => hold = false));
-if (!reduce) setInterval(() => { if (!hold && !d.hidden && rail.getBoundingClientRect().top < innerHeight) go(cur() + 1 >= slides.length ? 0 : cur() + 1); }, 6500);
-}
 const tabs = [...d.querySelectorAll('.tabs [role=tab]')];
 if (tabs.length) {
 const pick = (t, focus) => {
 tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; d.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
-if (focus) t.focus(); t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+if (focus) t.focus();
+const strip = t.parentNode; if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: t.offsetLeft - strip.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
 };
 tabs.forEach((t, i) => {
 t.addEventListener('click', () => pick(t));
-t.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); pick(tabs[(i + k + tabs.length) % tabs.length], true); }
+t.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (k) { e.preventDefault(); pick(tabs[(i + k + tabs.length) % tabs.length], true); }
 else if (e.key === 'Home') { e.preventDefault(); pick(tabs[0], true); } else if (e.key === 'End') { e.preventDefault(); pick(tabs[tabs.length - 1], true); } });
 });
 }
@@ -341,23 +317,15 @@ const h = hist().filter(x => x.p < .92).slice(0, 4);
 if (!h.length) { resume.hidden = true; return; }
 const idx = await getIndex(), by = new Map(idx.map(p => [p.s, p])), items = h.map(x => [by.get(x.s), x]).filter(x => x[0]);
 if (!items.length) { resume.hidden = true; return; }
-resume.querySelector('.resume-row').innerHTML = items.map(([p, x]) => `<a class="resume" href="${escA(p.u)}" style="--c:${escA(p.col)}"><span class="di">${p.i ? `<img src="${escA(p.i)}" alt="" loading="lazy">` : escA(p.ic)}</span><span class="dt"><small>${escA(p.ic)} ${escA(p.c)} · ${Math.max(1, Math.ceil(p.m * (1 - x.p)))} min left</small>${escA(p.t)}<i class="bar"><b style="width:${Math.round(x.p * 100)}%"></b></i></span></a>`).join('');
+resume.querySelector('.resume-row').innerHTML = items.map(([p, x]) => `<a class="resume" href="${escA(p.u)}">${orb(p.i)}<span class="dt"><small>${escA(p.c)}, ${Math.max(1, Math.ceil(p.m * (1 - x.p)))} min left</small>${escA(p.t)}<i class="bar"><b style="width:${Math.round(x.p * 100)}%"></b></i></span></a>`).join('');
 resume.hidden = false;
 }
 renderResume();
-if ('IntersectionObserver' in window && !reduce) {
-const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-d.querySelectorAll('.reveal').forEach(el => rio.observe(el));
-} else d.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
-d.addEventListener('pointermove', e => {
-const c = e.target.closest && e.target.closest('.card, .slide'); if (!c) return;
-const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-}, { passive: true });
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; d.querySelectorAll('.install-btn').forEach(b => b.hidden = false); });
 d.querySelectorAll('.install-btn').forEach(b => b.addEventListener('click', async () => {
 if (!installEvt) return; installEvt.prompt(); const r = await installEvt.userChoice.catch(() => ({}));
-if (r.outcome === 'accepted') { toast('BruziVerse is on your home screen 🎉'); d.querySelectorAll('.install-btn').forEach(x => x.hidden = true); } installEvt = null;
+if (r.outcome === 'accepted') { toast('BruziVerse is on your home screen'); d.querySelectorAll('.install-btn').forEach(x => x.hidden = true); } installEvt = null;
 }));
 const keys = d.createElement('div'); keys.className = 'lbox keys'; keys.setAttribute('role', 'dialog'); keys.setAttribute('aria-modal', 'true'); keys.setAttribute('aria-label', 'Keyboard shortcuts');
 keys.innerHTML = '<div class="kpanel"><h2>Keyboard shortcuts</h2><dl>' + [['/ or Ctrl K', 'Search'], ['R', 'Surprise me (random post)'], ['B', 'Saved posts and history'], ['S', 'Save this post'], ['F', 'Focus mode'], ['J / K', 'Older / newer post'], ['G then H', 'Home'], ['?', 'This list'], ['Esc', 'Close']].map(([k, v]) => `<div><dt>${k.split(' ').map(x => /^(or|then|\/)$/.test(x) ? x : `<kbd>${x}</kbd>`).join(' ')}</dt><dd>${v}</dd></div>`).join('') +
