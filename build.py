@@ -1212,7 +1212,7 @@ def build():
     <p class="tag">{esc(d["tagline"])}</p><p>{esc(d["desc"])}</p>
     <p class="price"><b>₹{d["price"]}</b>{f' <s>₹{d["was"]}</s>' if d.get("was") else ""} <span>{esc(d["billing"])}</span></p>
     {buy}
-    {f'<p class="new-in"><strong>New in version {esc(d.get("version", ""))}</strong></p><ul class="ticks">{"".join(f"<li>{esc(x)}</li>" for x in d["new"])}</ul>' if d.get("new") else ""}
+    {f'<p class="new-in"><strong>New in version {esc(".".join(d.get("version", "").split(".")[:2]))}</strong></p><ul class="ticks">{"".join(f"<li>{esc(x)}</li>" for x in d["new"])}</ul>' if d.get("new") else ""}
     <ul class="ticks">{"".join(f"<li>{esc(x)}</li>" for x in d["features"])}</ul>
     <div class="needs"><strong>What you need</strong>{"".join(f'<span>{esc(x)}</span>' for x in d["needs"])}</div>
     <p class="fine">{esc(d["note"])}</p></div>
