@@ -429,13 +429,19 @@ def card_img(p):
     return p["thumb"] or ""
 
 
+# guides that always stand first on the home page, in the blog list and on their topic page (user, 24-12-2026).
+# Take a slug out to unpin it. The feed, the sitemap and next / previous stay in date order.
+PINNED = ["bruziverse-uploader-windows-guide"]
+PIN_CHIP = '<span class="chip">📌 Pinned</span> '
+
+
 def card(p):
     t = thumb_html(p)
     thumb = f'<div class="thumb">{t}</div>' if t else f'<div class="thumb noimg">{ICONS.get(p["cat"], "✨")}</div>'
     return (f'<article class="card" style="{cat_style(p["cat"])}" data-cat="{esc(p["cat"])}" data-slug="{esc(p["slug"])}" data-m="{p["mins"]}" '
             f'data-t="{esc(p["title"].lower())}" data-q="{esc((p["title"] + " " + p["excerpt"] + " " + " ".join(p["tags"])).lower())}">'
             f'<a class="card-a" href="/blog/{p["slug"]}/">'
-            f'{thumb}<div class="body"><span><span class="chip">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</span></span>'
+            f'{thumb}<div class="body"><span>{PIN_CHIP if p.get("pinned") else ""}<span class="chip">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</span></span>'
             f'<h3>{esc(p["title"])}</h3><p>{esc(p["excerpt"])}</p>'
             f'<span class="meta">{p["date_h"]} · {p["mins"]} min read</span></div></a>'
             f'<button type="button" class="save" aria-pressed="false" aria-label="Save for later: {esc(p["title"])}">{ICON_SVG["bookmark"]}</button></article>')
@@ -816,8 +822,13 @@ def build():
         else:
             p["thumb_v"] = web_variants(p["thumb"])
     print(f"  {n_gen} topic thumbnails (still + animated + card size)")
+    by_slug = {p["slug"]: p for p in posts}
+    pinned = [by_slug[x] for x in PINNED if x in by_slug]
+    for p in pinned:
+        p["pinned"] = True
+    listed = pinned + [p for p in posts if not p.get("pinned")]   # the order used in lists
     cats = {}
-    for p in posts:
+    for p in listed:
         cats.setdefault(p["cat"], []).append(p)
     order = [c for c in FOOT_CATS if c in cats] + [c for c in cats if c not in FOOT_CATS]
     vids = youtube_videos()
@@ -825,7 +836,7 @@ def build():
 
     # ------------------------------------------------ home
     # user 29-11: HD banner on top, topic buttons, then only the newest 8 posts
-    latest = posts[:8]
+    latest = listed[:8]
     # redesign v3 (20-12-2026, user: "redesign with every plugin available, make it more interactive")
     rot_words = "|".join(order)
     hours = round(sum(p["mins"] for p in posts) / 60)
@@ -834,7 +845,7 @@ def build():
     slides = "".join(
         f'<article class="slide" style="{cat_style(p["cat"])}" data-slug="{esc(p["slug"])}"><a href="/blog/{p["slug"]}/">'
         f'<div class="s-img">{thumb_html(p) or ICONS.get(p["cat"], "✨")}</div>'
-        f'<div class="s-txt"><span class="chip">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</span><h3>{esc(p["title"])}</h3>'
+        f'<div class="s-txt"><span>{PIN_CHIP if p.get("pinned") else ""}<span class="chip">{ICONS.get(p["cat"], "")} {esc(p["cat"])}</span></span><h3>{esc(p["title"])}</h3>'
         f'<p>{esc(p["excerpt"])}</p><span class="meta">{p["date_h"]} · {p["mins"]} min read</span></div></a></article>'
         for p in latest)
     tabs = "".join(f'<button type="button" role="tab" id="tab-{cat_slug(c)}" aria-controls="tp-{cat_slug(c)}" '
@@ -894,7 +905,7 @@ def build():
   <div class="resume-row"></div>
 </div></section>
 <section class="section tight"><div class="wrap">
-  <div class="section-head"><div><h2>New this morning</h2><p>My latest {len(latest)} guides. Swipe, or use the arrows.</p></div>
+  <div class="section-head"><div><h2>New this morning</h2><p>My latest guides{", with one pinned at the front" if pinned else ""}. Swipe, or use the arrows.</p></div>
     <div class="rail-nav"><button class="icon-btn prev" type="button" aria-label="Previous post">←</button><button class="icon-btn next" type="button" aria-label="Next post">→</button></div></div>
   <div class="rail" tabindex="0" aria-label="Newest posts" aria-roledescription="carousel">{slides}</div>
   <div class="dots" aria-hidden="true"></div>
@@ -933,7 +944,7 @@ def build():
     <div class="view-sw" role="group" aria-label="Layout"><button type="button" class="icon-btn" data-view="grid" aria-pressed="true" aria-label="Grid view">{ICON_SVG["grid"]}</button><button type="button" class="icon-btn" data-view="list" aria-pressed="false" aria-label="List view">{ICON_SVG["list"]}</button></div></div></div>
   <div class="filters" role="group" aria-label="Filter by topic"><button type="button" class="on" aria-pressed="true" data-c="">All <small>{len(posts)}</small></button>{filt}</div>
   <div class="filters mine" role="group" aria-label="Your posts"><button type="button" class="tog" id="only-saved" aria-pressed="false">{ICON_SVG["bookmark"]} Saved only</button><button type="button" class="tog" id="hide-read" aria-pressed="false">✓ Hide posts I've read</button></div>
-  <div class="grid" id="posts">{"".join(card(p) for p in posts)}</div>
+  <div class="grid" id="posts">{"".join(card(p) for p in listed)}</div>
   <p id="none" hidden style="color:var(--muted)">No posts match that search. Try a shorter word.</p>
   <div class="load-more"><button class="btn" type="button" id="more">Load more posts</button></div>
 </div></section>"""
@@ -1029,7 +1040,7 @@ def build():
             if s:
                 scored.append((s, q["date"], q))
         scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
-        return [q for _, _, q in scored[:3]]
+        return [{**q, "pinned": False} for _, _, q in scored[:3]]   # no "Pinned" mark in Keep reading
 
     for i, p in enumerate(posts):
         newer, older = (posts[i - 1] if i else None), (posts[i + 1] if i + 1 < len(posts) else None)
