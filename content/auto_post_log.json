@@ -127,5 +127,47 @@
    "https://www.onmanorama.com/news/kerala/2026/07/19/fastag-fraud-recovery.html"
   ],
   "by": "draft"
+ },
+ {
+  "day": "2026-12-25",
+  "started": "2026-12-25T20:11:39+05:30",
+  "by": "hand",
+  "trend": "ছুটির দিন (Christmas and year-end holiday list)",
+  "category": "Travel",
+  "status": "draft",
+  "title": "Long Weekends 2027 in India: How to Plan Your Leave and Trips",
+  "slug": "long-weekends-2027-india-leave-trip-planner",
+  "file": "tools/drafts/20261225-2013-long-weekends-2027-india-leave-trip-planner.md",
+  "words": 1926,
+  "writer": "claude",
+  "sources": [
+   "https://www.staffnews.in/2026/07/list-of-holidays-for-the-year-2027-gazetted.html",
+   "https://www.staffnews.in/2026/07/list-of-restricted-holidays-for-the-year-2027.html",
+   "https://www.devdiscourse.com/article/business/4024516-nse-releases-trading-holidays-schedule-for-calendar-year-2027",
+   "https://clickpe.ai/blog/bank-holidays-2027",
+   "https://thelivenagpur.com/2026/12/17/irctc-new-rules-60-day-booking-window-aadhaar-mandatory-for-tatkal-tickets/",
+   "https://www.scconline.com/blog/post/2026/02/27/dgca-new-airline-ticket-refund-rules-2026/"
+  ]
+ },
+ {
+  "day": "2026-12-25",
+  "started": "2026-12-25T21:36:00+05:30",
+  "trend": "ছুটির দিন (Christmas and year-end holiday list)",
+  "category": "Travel",
+  "status": "saved",
+  "title": "Long Weekends 2027 in India: How to Plan Your Leave and Trips",
+  "slug": "long-weekends-2027-india-leave-trip-planner",
+  "file": "content/new/travel/49-long-weekends-2027-india-leave-trip-planner.md",
+  "words": 1926,
+  "writer": "claude",
+  "sources": [
+   "https://www.staffnews.in/2026/07/list-of-holidays-for-the-year-2027-gazetted.html",
+   "https://www.staffnews.in/2026/07/list-of-restricted-holidays-for-the-year-2027.html",
+   "https://www.devdiscourse.com/article/business/4024516-nse-releases-trading-holidays-schedule-for-calendar-year-2027",
+   "https://clickpe.ai/blog/bank-holidays-2027",
+   "https://thelivenagpur.com/2026/12/17/irctc-new-rules-60-day-booking-window-aadhaar-mandatory-for-tatkal-tickets/",
+   "https://www.scconline.com/blog/post/2026/02/27/dgca-new-airline-ticket-refund-rules-2026/"
+  ],
+  "by": "draft"
  }
 ]
