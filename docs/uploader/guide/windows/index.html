@@ -84,6 +84,7 @@ th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}th{f
 @media(max-width:760px){.figs.duo,.defs{grid-template-columns:1fr}.meter span{display:none}.bar{padding:10px 14px}.brand span{display:none}.meter i{width:60px}}
 @media(max-width:480px){.brand{display:none}.btn.main{padding:8px 12px;font-size:13px}.pin{width:22px;height:22px;font-size:10px}}
 @media print{
+  .cover h1 em,.toc b{background:none;color:var(--violet)}   /* some PDF viewers draw gradient letters as a solid block */
  @page{size:A4;margin:0}
  html,body{background:var(--void)!important}body{font-size:10.5pt;line-height:1.5}
  .bar,.lb,.noprint{display:none!important}.pdfonly{display:block}
