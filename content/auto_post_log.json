@@ -250,5 +250,25 @@
    "https://viakashmir.in/gulmarg-gondola-ticket-booking"
   ],
   "by": "draft"
+ },
+ {
+  "day": "2026-12-27",
+  "started": "2026-12-27T03:18:00+05:30",
+  "trend": "New Year 2027 goal planning with AI tools",
+  "category": "AI & Tech",
+  "status": "saved",
+  "title": "How to Use AI to Plan Your 2027 Goals and Actually Keep Them",
+  "slug": "use-ai-to-plan-2027-goals-and-keep-them",
+  "file": "content/new/ai-tech/52-use-ai-to-plan-2027-goals-and-keep-them.md",
+  "words": 1857,
+  "writer": "claude",
+  "sources": [
+   "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+   "https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions",
+   "https://eprints.whiterose.ac.uk/id/eprint/87431/",
+   "https://support.google.com/tasks/answer/12132599?hl=en",
+   "https://support.google.com/docs/answer/7684717"
+  ],
+  "by": "draft"
  }
 ]
