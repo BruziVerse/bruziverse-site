@@ -188,5 +188,67 @@
    "https://caa.co.uk/commercial-industry/airlines/dangerous-goods/changes-to-rules-on-the-carriage-of-lithium-cellsbatteries-and-power-banks",
    "https://www.apple.com/batteries/maximizing-performance/"
   ]
+ },
+ {
+  "day": "2026-12-26",
+  "started": "2026-12-26T23:24:15+05:30",
+  "by": "hand",
+  "trend": "gulmarg weather",
+  "category": "Travel",
+  "status": "draft",
+  "title": "Gulmarg in Winter: Plan a Snow Trip Around the Weather",
+  "slug": "gulmarg-winter-snow-trip-weather-plan",
+  "file": "tools/drafts/20261226-2325-gulmarg-winter-snow-trip-weather-plan.md",
+  "words": 1867,
+  "writer": "claude",
+  "sources": [
+   "https://kashmirlife.net/gulmarg-gondola-closed-due-to-inclement-weather-tourists-to-get-full-refund-466978/",
+   "https://www.thehansindia.com/news/national/rain-snow-likely-to-continue-in-jk-till-dec-28-1155986",
+   "https://www.thedailyjagran.com/india/news/jammu-kashmir-snowfall-latest-updates-srinagar-flights-cancelled-for-second-day-vaishno-devi-yatra-suspended-10341373",
+   "https://kashmirlife.net/jammu-kashmir-police-issue-winter-travel-advisory-for-tourists-visiting-gulmarg-pahalgam-465645/",
+   "https://kashmirlife.net/north-kashmir-police-urges-tourists-to-report-overcharging-harassment-455037/",
+   "https://viakashmir.in/gulmarg-gondola-ticket-booking"
+  ]
+ },
+ {
+  "day": "2026-12-27",
+  "started": "2026-12-27T00:02:16+05:30",
+  "by": "hand",
+  "trend": "New Year 2027 goal planning with AI tools",
+  "category": "AI & Tech",
+  "status": "draft",
+  "title": "How to Use AI to Plan Your 2027 Goals and Actually Keep Them",
+  "slug": "use-ai-to-plan-2027-goals-and-keep-them",
+  "file": "tools/drafts/20261227-0001-use-ai-to-plan-2027-goals-and-keep-them.md",
+  "words": 1857,
+  "writer": "claude",
+  "sources": [
+   "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+   "https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions",
+   "https://eprints.whiterose.ac.uk/id/eprint/87431/",
+   "https://support.google.com/tasks/answer/12132599?hl=en",
+   "https://support.google.com/docs/answer/7684717"
+  ]
+ },
+ {
+  "day": "2026-12-27",
+  "started": "2026-12-27T00:03:00+05:30",
+  "trend": "gulmarg weather",
+  "category": "Travel",
+  "status": "saved",
+  "title": "Gulmarg in Winter: Plan a Snow Trip Around the Weather",
+  "slug": "gulmarg-winter-snow-trip-weather-plan",
+  "file": "content/new/travel/50-gulmarg-winter-snow-trip-weather-plan.md",
+  "words": 1867,
+  "writer": "claude",
+  "sources": [
+   "https://kashmirlife.net/gulmarg-gondola-closed-due-to-inclement-weather-tourists-to-get-full-refund-466978/",
+   "https://www.thehansindia.com/news/national/rain-snow-likely-to-continue-in-jk-till-dec-28-1155986",
+   "https://www.thedailyjagran.com/india/news/jammu-kashmir-snowfall-latest-updates-srinagar-flights-cancelled-for-second-day-vaishno-devi-yatra-suspended-10341373",
+   "https://kashmirlife.net/jammu-kashmir-police-issue-winter-travel-advisory-for-tourists-visiting-gulmarg-pahalgam-465645/",
+   "https://kashmirlife.net/north-kashmir-police-urges-tourists-to-report-overcharging-harassment-455037/",
+   "https://viakashmir.in/gulmarg-gondola-ticket-booking"
+  ],
+  "by": "draft"
  }
 ]
