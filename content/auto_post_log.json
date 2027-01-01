@@ -368,5 +368,24 @@
    "https://gulfnews.com/technology/perseids-2026-in-the-uae-how-to-actually-catch-a-meteor-on-an-iphone-or-android-phone-1.500628394",
    "https://www.businesstoday.in/india/story/new-years-first-weekend-planning-a-jan-2-3-getaway-imd-issues-rain-dense-fog-alert-576592-2026-12-31"
   ]
+ },
+ {
+  "day": "2027-01-01",
+  "started": "2027-01-01T21:28:21+05:30",
+  "trend": "यातायात (traffic challans, car insurance premiums and re-registration rules)",
+  "category": "Business",
+  "status": "saved",
+  "title": "Traffic Challans and Car Insurance: Keep Your Premium Low",
+  "slug": "traffic-challans-car-insurance-keep-premium-low",
+  "file": "content/new/business/55-traffic-challans-car-insurance-keep-premium-low.md",
+  "words": 1906,
+  "writer": "claude",
+  "sources": [
+   "https://www.aajtak.in/auto/news/story/morth-proposes-higher-insurance-premium-traffic-violations-auam-dskc-2736354-2027-01-01",
+   "https://thebengalurulive.com/traffic-violations-third-party-vehicle-insurance-premium-draft-rules-morth/",
+   "https://www.cardekho.com/hi/news/general/moving-states-with-your-car-you-may-get-5-years-to-reregister-it-not-12-months-37233.htm",
+   "https://www.autocarindia.com/auto-features/how-to-dispute-a-wrong-e-challan-441225",
+   "https://www.acko.com/articles/car-insurance/why-is-ncb-so-important-in-car-insurance"
+  ]
  }
 ]
